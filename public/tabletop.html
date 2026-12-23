@@ -133,6 +133,7 @@
         id: "aerithar", name: "Aerithar", country: "Elareth", accent: "var(--chart-1)",
         sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Levegő", eng: "Air" },
         trait: { hun: "Igazodás, Túlélés", eng: "Adaptation, Survival" }, philosophy: { hun: "Súly", eng: "Weight" },
+        divineDomain: { hun: "Tudás — Egó / Fejlesztés", eng: "Knowledge — Ego / Upgrade" },
         light: { hun: "Sétabot", eng: "Walking Cane" }, heavy: { hun: "Kalapács", eng: "Hammer" },
         mat1: { hun: "Kenyér", eng: "Bread" }, mat2: { hun: "Arany", eng: "Gold" },
         job: { hun: "Mágus", eng: "Mage" }, currency: { hun: "Mágia", eng: "Magic" },
@@ -153,6 +154,7 @@
         id: "gorhun", name: "Gorhûn", country: "Gorventhar", accent: "var(--chart-2)",
         sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Föld", eng: "Earth" },
         trait: { hun: "Állandó, Erény, Előny, Erő", eng: "Constant, Virtue, Advantage, Strength" }, philosophy: { hun: "Anyag", eng: "Matter" },
+        divineDomain: { hun: "Erő — Túlélés / Becsület", eng: "Power — Survival / Honor" },
         light: { hun: "Bunkó", eng: "Club" }, heavy: { hun: "Fejsze", eng: "Axe" },
         mat1: { hun: "Só", eng: "Salt" }, mat2: { hun: "Kő", eng: "Stone" },
         job: { hun: "Kovács", eng: "Blacksmith" }, currency: { hun: "Vas", eng: "Iron" },
@@ -173,6 +175,7 @@
         id: "drahmari", name: "Drahmari", country: "Khelldomar", accent: "var(--chart-5)",
         sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Tűz", eng: "Fire" },
         trait: { hun: "Kegyetlen, unfair", eng: "Cruel, Unfair" }, philosophy: { hun: "Mozgás", eng: "Motion" },
+        divineDomain: { hun: "Háború — Ellentétek", eng: "War — Opposites" },
         light: { hun: "Tőr", eng: "Dagger" }, heavy: { hun: "Kard", eng: "Sword" },
         mat1: { hun: "Arany", eng: "Gold" }, mat2: { hun: "Lélek", eng: "Soul" },
         job: { hun: "Törvényenkívüli", eng: "Outlaw" }, currency: { hun: "Arany", eng: "Gold" },
@@ -193,6 +196,7 @@
         id: "xerian", name: "Xerián", country: "Evoxira", accent: "var(--chart-3)",
         sex: { hun: "Nő", eng: "Female" }, element: { hun: "Víz", eng: "Water" },
         trait: { hun: "Változás, Formálódás", eng: "Change, Shaping" }, philosophy: { hun: "Élet", eng: "Life" },
+        divineDomain: { hun: "Élet — Alkalmazkodás / Evolúció", eng: "Life — Adaptation / Evolution" },
         light: { hun: "Íj", eng: "Bow" }, heavy: { hun: "Lándzsa", eng: "Spear" },
         mat1: { hun: "Kő", eng: "Stone" }, mat2: { hun: "Levél", eng: "Leaf" },
         job: { hun: "Sámán", eng: "Shaman" }, currency: { hun: "Lélek", eng: "Soul" },
@@ -213,6 +217,7 @@
         id: "stelmar", name: "Stelmar", country: "Drahquloth", accent: "var(--chart-4)",
         sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Sötét", eng: "Dark" },
         trait: { hun: "Túlélés, El nem engedés, Kitartás", eng: "Survival, Never Letting Go, Perseverance" }, philosophy: { hun: "Idő", eng: "Time" },
+        divineDomain: { hun: "Halál — Mozdulatlanság", eng: "Death — Stillness" },
         light: { hun: "Sarló", eng: "Sickle" }, heavy: { hun: "Kasza", eng: "Scythe" },
         mat1: { hun: "Lélek", eng: "Soul" }, mat2: { hun: "Só", eng: "Salt" },
         job: { hun: "Harcos", eng: "Warrior" }, currency: { hun: "Vér", eng: "Blood" },
@@ -233,6 +238,7 @@
         id: "heliark", name: "Heliark", country: "Cealmyra", accent: "var(--chart-6)",
         sex: { hun: "Nő", eng: "Female" }, element: { hun: "Fény", eng: "Light" },
         trait: { hun: "Szerencse", eng: "Luck" }, philosophy: { hun: "Tudat", eng: "Consciousness" },
+        divineDomain: { hun: "Fény — Jóslás / Kinyilatkoztatás", eng: "Light — Divination" },
         light: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavy: { hun: "Bot", eng: "Staff" },
         mat1: { hun: "Levél", eng: "Leaf" }, mat2: { hun: "Kenyér", eng: "Bread" },
         job: { hun: "Bölcs", eng: "Sage" }, currency: { hun: "IQ", eng: "IQ" },
@@ -253,6 +259,7 @@
         id: "paraloid", name: "Paraloid", country: "Valendor", accent: "var(--primary)",
         sex: { hun: "Nő", eng: "Female" }, element: { hun: "Lélek", eng: "Soul" },
         trait: { hun: "Eredet (Titkos Narrátor)", eng: "Origin (Secret Narrator)" }, philosophy: { hun: "Tér", eng: "Space" },
+        divineDomain: { hun: "Lét — Teremtés", eng: "Being — Creation" },
         light: { hun: "Ostor", eng: "Whip" }, heavy: { hun: "Lánc", eng: "Chain" },
         mat1: { hun: "Üveg", eng: "Glass" }, mat2: { hun: "Lélek, Kő", eng: "Soul, Stone" },
         job: { hun: "Létté Lét - Lenni", eng: "Be Being" }, currency: { hun: "Pszi", eng: "Psy" },
@@ -614,11 +621,10 @@
                   <div>&bull; ${esc(u.set4)}</div>
                   <div>&bull; ${esc(u.set7)}</div>
                   <div class="pt-1 border-t border-[var(--card-border)]">
-                    <strong>${isHun ? "Végjáték (6. szint):" : "Endgame (Level 6):"}</strong> ${
-                      isHun
-                        ? "Lépj Valendor magjába: egyesülj Bemével (Rend / Egyensúly / Káosz), vagy utasítsd el és győzd le a titkos főellenfelet a Magányos Szuverén befejezésért és a Paraloid NG+ faj feloldásáért!"
-                        : "Enter Valendor's core: unite with Beme (Order / Balance / Chaos), or refuse and defeat the secret final boss for the Solitary Sovereign ending and NG+ Paraloid unlock!"
-                    }
+                    <strong>${isHun ? "6. Szintű Istenek (Isteni Szférák):" : "Level 6 Ascended Gods (Divine Domains):"}</strong>
+                    <div class="mt-1 space-y-0.5">
+                      ${RACES.map((r) => `<div>&bull; <strong>${esc(t(r.evos[5].name))}</strong> (${esc(r.name)}): ${esc(t(r.divineDomain))}</div>`).join("")}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -645,6 +651,7 @@
                         <h3 class="text-base font-bold">${esc(r.name)}</h3>
                         <span class="print-box text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(r.country)}</span>
                         <span class="print-box text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(t(r.element))} · ${esc(t(r.philosophy))}</span>
+                        <span class="print-box text-xs px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-semibold">✦ Lv6: ${esc(t(r.divineDomain))}</span>
                       </div>
                       <div class="print-muted text-xs text-[var(--muted-foreground)]">${esc(t(r.trait))} · ${esc(t(r.job))} · ${esc(t(r.origin))}</div>
                     </div>
@@ -716,6 +723,7 @@
                     <span class="print-muted text-[var(--muted-foreground)]">${esc(t(evo.form))}</span>
                   </div>
                   <div class="print-muted text-[var(--muted-foreground)]">${esc(s.lifeLabel)} (${esc(s.years)})</div>
+                  ${evo.lv === 6 && race.divineDomain ? `<div class="print-box px-1.5 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-semibold">✦ ${esc(t(race.divineDomain))}</div>` : ""}
                 </div>
 
                 <div class="print-box grid grid-cols-5 gap-1 text-center font-mono tabular-nums rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-1">

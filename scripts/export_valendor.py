@@ -145,6 +145,7 @@ def extract_data(wb_path: Path) -> dict[str, Any]:
                 }
             )
 
+            divine_domain = parse_bilingual(ws[f"W{r}"].value)
             evo: dict[str, Any] = {
                 "level": lvl,
                 "name": parse_bilingual(ws[f"E{r}"].value),
@@ -170,8 +171,11 @@ def extract_data(wb_path: Path) -> dict[str, Any]:
                     "materials_label": evo_materials,
                 },
             }
+            if divine_domain:
+                evo["divine_domain"] = divine_domain
             evolutions.append(evo)
 
+        lv6_domain = parse_bilingual(ws[f"W{block_start + 5}"].value)
         races.append(
             {
                 "id": slugify(race_name),
@@ -181,6 +185,7 @@ def extract_data(wb_path: Path) -> dict[str, Any]:
                 "element": parse_bilingual(ws[f"I{block_start}"].value),
                 "trait": parse_bilingual(ws[f"J{block_start}"].value),
                 "philosophy": parse_bilingual(ws[f"K{block_start}"].value),
+                "divine_domain": lv6_domain,
                 "light_weapon": parse_bilingual(ws[f"L{block_start}"].value),
                 "heavy_weapon": parse_bilingual(ws[f"M{block_start}"].value),
                 "main_material": main_mat,

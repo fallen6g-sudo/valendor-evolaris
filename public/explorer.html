@@ -96,6 +96,7 @@
           sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Levegő", eng: "Air" },
           trait: { hun: "Igazodás, Túlélés", eng: "Adaptation, Survival" },
           philosophy: { hun: "Súly", eng: "Weight" },
+          divine_domain: { hun: "Tudás — Egó / Fejlesztés", eng: "Knowledge — Ego / Upgrade" },
           light_weapon: { hun: "Sétabot", eng: "Walking Cane" }, heavy_weapon: { hun: "Kalapács", eng: "Hammer" },
           main_material: { hun: "Kenyér", eng: "Bread" }, secondary_material: { hun: "Arany", eng: "Gold" },
           job: { hun: "Mágus", eng: "Mage" }, currency: { hun: "Mágia", eng: "Magic" },
@@ -116,6 +117,7 @@
           sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Föld", eng: "Earth" },
           trait: { hun: "Állandó, Erény, Előny, Erő", eng: "Constant, Virtue, Advantage, Strength" },
           philosophy: { hun: "Anyag", eng: "Matter" },
+          divine_domain: { hun: "Erő — Túlélés / Becsület", eng: "Power — Survival / Honor" },
           light_weapon: { hun: "Bunkó", eng: "Club" }, heavy_weapon: { hun: "Fejsze", eng: "Axe" },
           main_material: { hun: "Só", eng: "Salt" }, secondary_material: { hun: "Kő", eng: "Stone" },
           job: { hun: "Kovács", eng: "Blacksmith" }, currency: { hun: "Vas", eng: "Iron" },
@@ -136,6 +138,7 @@
           sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Tűz", eng: "Fire" },
           trait: { hun: "Kegyetlen, unfair", eng: "Cruel, Unfair" },
           philosophy: { hun: "Mozgás", eng: "Motion" },
+          divine_domain: { hun: "Háború — Ellentétek", eng: "War — Opposites" },
           light_weapon: { hun: "Tőr", eng: "Dagger" }, heavy_weapon: { hun: "Kard", eng: "Sword" },
           main_material: { hun: "Arany", eng: "Gold" }, secondary_material: { hun: "Lélek", eng: "Soul" },
           job: { hun: "Törvényenkívüli", eng: "Outlaw" }, currency: { hun: "Arany", eng: "Gold" },
@@ -156,6 +159,7 @@
           sex: { hun: "Nő", eng: "Female" }, element: { hun: "Víz", eng: "Water" },
           trait: { hun: "Változás, Formálódás", eng: "Change, Shaping" },
           philosophy: { hun: "Élet", eng: "Life" },
+          divine_domain: { hun: "Élet — Alkalmazkodás / Evolúció", eng: "Life — Adaptation / Evolution" },
           light_weapon: { hun: "Íj", eng: "Bow" }, heavy_weapon: { hun: "Lándzsa", eng: "Spear" },
           main_material: { hun: "Kő", eng: "Stone" }, secondary_material: { hun: "Levél", eng: "Leaf" },
           job: { hun: "Sámán", eng: "Shaman" }, currency: { hun: "Lélek", eng: "Soul" },
@@ -176,6 +180,7 @@
           sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Sötét", eng: "Dark" },
           trait: { hun: "Túlélés, El nem engedés, Kitartás", eng: "Survival, Never Letting Go, Perseverance" },
           philosophy: { hun: "Idő", eng: "Time" },
+          divine_domain: { hun: "Halál — Mozdulatlanság", eng: "Death — Stillness" },
           light_weapon: { hun: "Sarló", eng: "Sickle" }, heavy_weapon: { hun: "Kasza", eng: "Scythe" },
           main_material: { hun: "Lélek", eng: "Soul" }, secondary_material: { hun: "Só", eng: "Salt" },
           job: { hun: "Harcos", eng: "Warrior" }, currency: { hun: "Vér", eng: "Blood" },
@@ -196,6 +201,7 @@
           sex: { hun: "Nő", eng: "Female" }, element: { hun: "Fény", eng: "Light" },
           trait: { hun: "Szerencse", eng: "Luck" },
           philosophy: { hun: "Tudat", eng: "Consciousness" },
+          divine_domain: { hun: "Fény — Jóslás / Kinyilatkoztatás", eng: "Light — Divination" },
           light_weapon: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavy_weapon: { hun: "Bot", eng: "Staff" },
           main_material: { hun: "Levél", eng: "Leaf" }, secondary_material: { hun: "Kenyér", eng: "Bread" },
           job: { hun: "Bölcs", eng: "Sage" }, currency: { hun: "IQ", eng: "IQ" },
@@ -216,6 +222,7 @@
           sex: { hun: "Nő", eng: "Female" }, element: { hun: "Lélek", eng: "Soul" },
           trait: { hun: "Eredet", eng: "Origin" },
           philosophy: { hun: "Tér", eng: "Space" },
+          divine_domain: { hun: "Lét — Teremtés", eng: "Being — Creation" },
           light_weapon: { hun: "Ostor", eng: "Whip" }, heavy_weapon: { hun: "Lánc", eng: "Chain" },
           main_material: { hun: "Üveg", eng: "Glass" }, secondary_material: { hun: "Lélek, Kő", eng: "Soul, Stone" },
           job: { hun: "Létté Lét - Lenni", eng: "Be Being" }, currency: { hun: "Pszi", eng: "Psy" },
@@ -698,6 +705,11 @@
                   <span class="text-xs font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${esc(u.power)} ${s.power_rating}</span>
                 </div>
                 <div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(t(evo.form))}</div>
+                ${
+                  evo.level === 6 && race.divine_domain
+                    ? `<div class="mt-1 px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--primary)] text-xs font-semibold text-[var(--foreground)]">✦ ${state.lang === "hun" ? "Isteni szféra" : "Divine Domain"}: ${esc(t(race.divine_domain))}</div>`
+                    : ""
+                }
               </div>
 
               <!-- Compact RPG Stat Grid -->
@@ -742,6 +754,11 @@
             <div class="flex flex-wrap gap-1.5 text-xs">
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-medium">${esc(u.element)}: <strong>${esc(t(race.element))}</strong></span>
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-medium">${esc(u.philosophy)}: <strong>${esc(t(race.philosophy))}</strong></span>
+              ${
+                race.divine_domain
+                  ? `<span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--primary)] font-medium">✦ Lv6: <strong>${esc(t(race.divine_domain))}</strong></span>`
+                  : ""
+              }
             </div>
           </div>
 

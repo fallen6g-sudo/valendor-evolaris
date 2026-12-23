@@ -80,6 +80,10 @@
         "hun": "Súly",
         "eng": "Weight"
       },
+      "divine_domain": {
+        "hun": "Tudás — Egó / Fejlesztés",
+        "eng": "Knowledge — Ego / Upgrade"
+      },
       "light_weapon": {
         "hun": "Sétabot",
         "eng": "Walking Cane"
@@ -401,6 +405,10 @@
               "hun": "300 Kenyér + 200 Arany",
               "eng": "300 Bread + 200 Gold"
             }
+          },
+          "divine_domain": {
+            "hun": "Tudás — Egó / Fejlesztés",
+            "eng": "Knowledge — Ego / Upgrade"
           }
         }
       ]
@@ -424,6 +432,10 @@
       "philosophy": {
         "hun": "Anyag",
         "eng": "Matter"
+      },
+      "divine_domain": {
+        "hun": "Erő — Túlélés / Becsület",
+        "eng": "Power — Survival / Honor"
       },
       "light_weapon": {
         "hun": "Bunkó",
@@ -746,6 +758,10 @@
               "hun": "300 Só + 200 Kő",
               "eng": "300 Salt + 200 Stone"
             }
+          },
+          "divine_domain": {
+            "hun": "Erő — Túlélés / Becsület",
+            "eng": "Power — Survival / Honor"
           }
         }
       ]
@@ -769,6 +785,10 @@
       "philosophy": {
         "hun": "Mozgás",
         "eng": "Motion"
+      },
+      "divine_domain": {
+        "hun": "Háború — Ellentétek",
+        "eng": "War — Opposites"
       },
       "light_weapon": {
         "hun": "Tőr",
@@ -1091,6 +1111,10 @@
               "hun": "300 Arany + 200 Lélek",
               "eng": "300 Gold + 200 Soul"
             }
+          },
+          "divine_domain": {
+            "hun": "Háború — Ellentétek",
+            "eng": "War — Opposites"
           }
         }
       ]
@@ -1114,6 +1138,10 @@
       "philosophy": {
         "hun": "Élet",
         "eng": "Life"
+      },
+      "divine_domain": {
+        "hun": "Élet — Alkalmazkodás / Evolúció",
+        "eng": "Life — Adaptation / Evolution"
       },
       "light_weapon": {
         "hun": "Íj",
@@ -1436,6 +1464,10 @@
               "hun": "300 Kő + 200 Levél",
               "eng": "300 Stone + 200 Leaf"
             }
+          },
+          "divine_domain": {
+            "hun": "Élet — Alkalmazkodás / Evolúció",
+            "eng": "Life — Adaptation / Evolution"
           }
         }
       ]
@@ -1459,6 +1491,10 @@
       "philosophy": {
         "hun": "Idő",
         "eng": "Time"
+      },
+      "divine_domain": {
+        "hun": "Halál — Mozdulatlanság",
+        "eng": "Death — Stillness"
       },
       "light_weapon": {
         "hun": "Sarló",
@@ -1781,6 +1817,10 @@
               "hun": "300 Lélek + 200 Só",
               "eng": "300 Soul + 200 Salt"
             }
+          },
+          "divine_domain": {
+            "hun": "Halál — Mozdulatlanság",
+            "eng": "Death — Stillness"
           }
         }
       ]
@@ -1804,6 +1844,10 @@
       "philosophy": {
         "hun": "Tudat",
         "eng": "Consciousness"
+      },
+      "divine_domain": {
+        "hun": "Fény — Jóslás / Kinyilatkoztatás",
+        "eng": "Light — Divination"
       },
       "light_weapon": {
         "hun": "Pálca / Könyv",
@@ -2126,6 +2170,10 @@
               "hun": "300 Levél + 200 Kenyér",
               "eng": "300 Leaf + 200 Bread"
             }
+          },
+          "divine_domain": {
+            "hun": "Fény — Jóslás / Kinyilatkoztatás",
+            "eng": "Light — Divination"
           }
         }
       ]
@@ -2149,6 +2197,10 @@
       "philosophy": {
         "hun": "Tér",
         "eng": "Space"
+      },
+      "divine_domain": {
+        "hun": "Lét — Teremtés",
+        "eng": "Being — Creation"
       },
       "light_weapon": {
         "hun": "Ostor",
@@ -2486,6 +2538,10 @@
               "hun": "300 Üveg + 200 Lélek, Kő",
               "eng": "300 Glass + 200 Soul, Stone"
             }
+          },
+          "divine_domain": {
+            "hun": "Lét — Teremtés",
+            "eng": "Being — Creation"
           }
         }
       ]

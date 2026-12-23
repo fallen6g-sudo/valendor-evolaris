@@ -47,7 +47,7 @@ def main() -> None:
                 else:
                     bad_formulas.append(f"Worldbuilding!{cell.coordinate}: {v}")
     assert not bad_formulas, f"Unexpected non-standard formulas: {bad_formulas[:5]}"
-    assert bilingual_count == 872, f"Expected 872 bilingual formulas on Worldbuilding, got {bilingual_count}"
+    assert bilingual_count == 880, f"Expected 880 bilingual formulas on Worldbuilding, got {bilingual_count}"
 
     # Verify dropdown data validation on Worldbuilding!X2
     dv_ok = any(

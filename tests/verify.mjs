@@ -95,6 +95,7 @@ function testCodexJsonIntegrity() {
 
   assert.equal(codex.races.length, 7);
   for (const race of codex.races) {
+    assert.ok(race.divine_domain?.hun && race.divine_domain?.eng, `Missing Lv6 divine_domain on ${race.name}`);
     assert.equal(race.evolutions.length, 6, `Race ${race.name} must have 6 evolution tiers`);
     for (const evo of race.evolutions) {
       assert.ok(evo.mount?.hun && evo.mount?.eng, `Missing bilingual mount on ${race.name} Lv${evo.level}`);

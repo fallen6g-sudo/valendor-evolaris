@@ -106,6 +106,7 @@
       {
         id: "aerithar", name: "Aerithar", country: "Elareth", accent: "var(--chart-1)", allianceId: "balance",
         element: { hun: "Levegő", eng: "Air" }, philosophy: { hun: "Súly", eng: "Weight" },
+        divineDomain: { hun: "Tudás — Egó / Fejlesztés", eng: "Knowledge — Ego / Upgrade" },
         lightWpn: { hun: "Sétabot", eng: "Walking Cane" }, heavyWpn: { hun: "Kalapács", eng: "Hammer" },
         mat1: { hun: "Kenyér", eng: "Bread" }, mat2: { hun: "Arany", eng: "Gold" },
         currency: { hun: "Mágia", eng: "Magic" }, job: { hun: "Mágus", eng: "Mage" },
@@ -124,6 +125,7 @@
       {
         id: "gorhun", name: "Gorhûn", country: "Gorventhar", accent: "var(--chart-2)", allianceId: "balance",
         element: { hun: "Föld", eng: "Earth" }, philosophy: { hun: "Anyag", eng: "Matter" },
+        divineDomain: { hun: "Erő — Túlélés / Becsület", eng: "Power — Survival / Honor" },
         lightWpn: { hun: "Bunkó", eng: "Club" }, heavyWpn: { hun: "Fejsze", eng: "Axe" },
         mat1: { hun: "Só", eng: "Salt" }, mat2: { hun: "Kő", eng: "Stone" },
         currency: { hun: "Vas", eng: "Iron" }, job: { hun: "Kovács", eng: "Blacksmith" },
@@ -142,6 +144,7 @@
       {
         id: "drahmari", name: "Drahmari", country: "Khelldomar", accent: "var(--chart-5)", allianceId: "order",
         element: { hun: "Tűz", eng: "Fire" }, philosophy: { hun: "Mozgás", eng: "Motion" },
+        divineDomain: { hun: "Háború — Ellentétek", eng: "War — Opposites" },
         lightWpn: { hun: "Tőr", eng: "Dagger" }, heavyWpn: { hun: "Kard", eng: "Sword" },
         mat1: { hun: "Arany", eng: "Gold" }, mat2: { hun: "Lélek", eng: "Soul" },
         currency: { hun: "Arany", eng: "Gold" }, job: { hun: "Törvényenkívüli", eng: "Outlaw" },
@@ -160,6 +163,7 @@
       {
         id: "xerian", name: "Xerián", country: "Evoxira", accent: "var(--chart-3)", allianceId: "chaos",
         element: { hun: "Víz", eng: "Water" }, philosophy: { hun: "Élet", eng: "Life" },
+        divineDomain: { hun: "Élet — Alkalmazkodás / Evolúció", eng: "Life — Adaptation / Evolution" },
         lightWpn: { hun: "Íj", eng: "Bow" }, heavyWpn: { hun: "Lándzsa", eng: "Spear" },
         mat1: { hun: "Kő", eng: "Stone" }, mat2: { hun: "Levél", eng: "Leaf" },
         currency: { hun: "Lélek", eng: "Soul" }, job: { hun: "Sámán", eng: "Shaman" },
@@ -178,6 +182,7 @@
       {
         id: "stelmar", name: "Stelmar", country: "Drahquloth", accent: "var(--chart-4)", allianceId: "chaos",
         element: { hun: "Sötét", eng: "Dark" }, philosophy: { hun: "Idő", eng: "Time" },
+        divineDomain: { hun: "Halál — Mozdulatlanság", eng: "Death — Stillness" },
         lightWpn: { hun: "Sarló", eng: "Sickle" }, heavyWpn: { hun: "Kasza", eng: "Scythe" },
         mat1: { hun: "Lélek", eng: "Soul" }, mat2: { hun: "Só", eng: "Salt" },
         currency: { hun: "Vér", eng: "Blood" }, job: { hun: "Harcos", eng: "Warrior" },
@@ -196,6 +201,7 @@
       {
         id: "heliark", name: "Heliark", country: "Cealmyra", accent: "var(--chart-6)", allianceId: "order",
         element: { hun: "Fény", eng: "Light" }, philosophy: { hun: "Tudat", eng: "Consciousness" },
+        divineDomain: { hun: "Fény — Jóslás / Kinyilatkoztatás", eng: "Light — Divination" },
         lightWpn: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavyWpn: { hun: "Bot", eng: "Staff" },
         mat1: { hun: "Levél", eng: "Leaf" }, mat2: { hun: "Kenyér", eng: "Bread" },
         currency: { hun: "IQ", eng: "IQ" }, job: { hun: "Bölcs", eng: "Sage" },
@@ -214,6 +220,7 @@
       {
         id: "paraloid", name: "Paraloid", country: "Valendor", accent: "var(--primary)", allianceId: "balance", secret: true,
         element: { hun: "Lélek", eng: "Soul" }, philosophy: { hun: "Tér", eng: "Space" },
+        divineDomain: { hun: "Lét — Teremtés", eng: "Being — Creation" },
         lightWpn: { hun: "Ostor", eng: "Whip" }, heavyWpn: { hun: "Lánc", eng: "Chain" },
         mat1: { hun: "Üveg", eng: "Glass" }, mat2: { hun: "Lélek, Kő", eng: "Soul, Stone" },
         currency: { hun: "Pszi", eng: "Psy" }, job: { hun: "Létté Lét - Lenni", eng: "Be Being" },
@@ -2054,6 +2061,7 @@
                   <span class="text-sm sm:text-base font-bold text-[var(--foreground)]">${esc(st.evo.name)}</span>
                   <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Lv ${G.level} (&times;${st.mult}) · ${esc(t(st.evo.form))}</span>
                   <span class="text-xs text-[var(--muted-foreground)]">${esc(G.race.name)} · ${esc(G.currentRealm || G.race.country)}</span>
+                  ${G.level === 6 && G.race.divineDomain ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] border border-[var(--primary)] font-semibold text-[var(--foreground)]">✦ ${esc(t(G.race.divineDomain))}</span>` : ""}
                   ${st.homeBiomeBonus ? `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:var(--success);color:var(--success)">${G.lang === "hun" ? "Hazai Biom +15% SPD" : "Home Biome +15% SPD"}</span>` : ""}
                   ${G.nextBattleShield > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:var(--chart-1);color:var(--chart-1)">+${G.nextBattleShield} ${G.lang === "hun" ? "Kezdő Pajzs" : "Next Shield"}</span>` : ""}
                 </div>
@@ -2545,13 +2553,21 @@
 
     function renderEndgame() {
       const u = TXT[G.lang];
+      const isHun = G.lang === "hun";
+      const myDomain = G.race && G.race.divineDomain ? t(G.race.divineDomain) : "";
+      const bemeDomain = isHun ? "Lét — Teremtés" : "Being — Creation";
       return `
         ${renderChampionBar()}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
           <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
             <img src="${ART_MAP.evos.paraloid}" alt="Paraloid — Beme" class="w-full max-h-60 object-contain mx-auto" />
           </div>
-          <h2 class="text-lg font-bold text-[var(--foreground)]">${esc(u.endgameTitle)}</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-[var(--foreground)]">${esc(u.endgameTitle)}</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] border border-[var(--primary)] font-semibold text-[var(--foreground)]">
+              ✦ ${esc(myDomain)} &harr; ${esc(bemeDomain)}
+            </span>
+          </div>
           <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border-l-4 rounded-lg p-4" style="border-left-color:var(--primary)">
             ${esc(u.endgameIntro)}
           </p>

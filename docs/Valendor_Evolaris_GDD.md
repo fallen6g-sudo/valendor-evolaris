@@ -117,6 +117,19 @@ Because factions share overlapping **Primary** and **Secondary Materials**, scar
 | **Heliark** | Cealmyra | Light (`Fény`) | 100 | 9 | 23 | 13 | 15 | `70 → 700` | Control & Order Arch-Sage |
 | **Paraloid** | Valendor | Soul (`Lélek`) | 110 | 10 | 25 | 11 | 20 | `77 → 770` | Cosmic Meta-Narrator *(Secret)* |
 
+### Level 6 Divine Pantheon (`A 6. Szintű Istenek — Isteni Szférák`)
+At **Level 6 (×10)**, each race's apex evolution ascends into one of Valendor's **Six Divine Beings**, with **Beme (`Paraloid`)** standing at the center as the seventh — **Being / Creation** — capable of uniting with any ascended god to forge the next World Order:
+
+| Race | Lv 6 Ascended God | Element | Divine Domain (ENG) | Isteni Szféra (HUN) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Aerithar** | **E** *(Alien)* | Air | **Knowledge — Ego / Upgrade** | **Tudás — Egó / Fejlesztés** |
+| **Gorhûn** | **Gorth** *(Titan)* | Earth | **Power — Survival / Honor** | **Erő — Túlélés / Becsület** |
+| **Drahmari** | **Dlord** *(Devil)* | Fire | **War — Opposites** | **Háború — Ellentétek** |
+| **Xerián** | **Re'zh** *(Falcon)* | Water | **Life — Adaptation / Evolution** | **Élet — Alkalmazkodás / Evolúció** |
+| **Stelmar** | **Still** *(Death)* | Dark | **Death — Stillness** | **Halál — Mozdulatlanság** |
+| **Heliark** | **F'hadark** *(God)* | Light | **Light — Divination** | **Fény — Jóslás / Kinyilatkoztatás** |
+| **Paraloid** | **Beme** *(Be)* | Soul | **Being — Creation** | **Lét — Teremtés** |
+
 ### Faction Mechanics & Evolution Ladders
 
 1. **Aerithar (`Elareth` — Air · Weight · Humanoid · Mage)**
