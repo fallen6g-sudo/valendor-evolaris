@@ -1,0 +1,331 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const DATA_JSON = path.join(ROOT, 'data', 'valendor_evolaris.json');
+
+const EXPECTED_ASSETS = [
+  '01_Valendor_World_Map.jpg',
+  '02_Faction_Emblems.jpg',
+  '03_Horsemen_Relics.jpg',
+  '04_Horsemen_Portraits.jpg',
+  '05_Sense_Demons_True_Forms.jpg',
+  '06_Sense_Demons_Human_Guises.jpg',
+  '07_Evolution_Aerithar.jpg',
+  '08_Evolution_Gorhun.jpg',
+  '09_Evolution_Drahmari.jpg',
+  '10_Evolution_Xerian.jpg',
+  '11_Evolution_Stelmar.jpg',
+  '12_Evolution_Heliark.jpg',
+  '13_Evolution_Paraloid.jpg',
+];
+
+const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html'];
+
+function extractInlineScripts(html) {
+  const scripts = [];
+  const regex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    const code = match[1].trim();
+    if (code) scripts.push(code);
+  }
+  return scripts;
+}
+
+function testHtmlScriptSyntax() {
+  for (const file of HTML_PAGES) {
+    const fullPath = path.join(PUBLIC_DIR, file);
+    assert.ok(fs.existsSync(fullPath), `Missing public page: ${file}`);
+    const html = fs.readFileSync(fullPath, 'utf8');
+    const scripts = extractInlineScripts(html);
+    assert.ok(scripts.length > 0, `Expected inline <script> in ${file}`);
+    scripts.forEach((code, idx) => {
+      // vm.Script parses JS syntax without executing it
+      new vm.Script(code, { filename: `${file}#script-${idx + 1}` });
+    });
+  }
+  console.log(`PASS [1/5] JS syntax verified across ${HTML_PAGES.length} HTML apps`);
+}
+
+function testConceptArtAssets() {
+  const assetsDir = path.join(PUBLIC_DIR, 'assets');
+  for (const asset of EXPECTED_ASSETS) {
+    const fullPath = path.join(assetsDir, asset);
+    assert.ok(fs.existsSync(fullPath), `Missing concept art sheet: ${asset}`);
+    const stat = fs.statSync(fullPath);
+    assert.ok(stat.size > 10_000, `Asset ${asset} looks unexpectedly small (${stat.size} bytes)`);
+  }
+
+  // Verify every /assets/*.jpg reference across all HTML apps resolves to a real file
+  const refRegex = /\/assets\/([A-Za-z0-9_.-]+\.(?:jpg|jpeg|png|webp|svg))/g;
+  const refs = new Set();
+  for (const file of HTML_PAGES) {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
+    let m;
+    while ((m = refRegex.exec(html)) !== null) {
+      refs.add(m[1]);
+      const target = path.join(assetsDir, m[1]);
+      assert.ok(fs.existsSync(target), `Broken asset reference /assets/${m[1]} in ${file}`);
+    }
+  }
+  assert.equal(refs.size, EXPECTED_ASSETS.length, `Expected all ${EXPECTED_ASSETS.length} sheets referenced, found ${refs.size}`);
+  console.log(`PASS [2/5] All ${EXPECTED_ASSETS.length} concept art sheets exist and are referenced cleanly`);
+}
+
+function testCodexJsonIntegrity() {
+  assert.ok(fs.existsSync(DATA_JSON), 'Missing data/valendor_evolaris.json');
+  const codex = JSON.parse(fs.readFileSync(DATA_JSON, 'utf8'));
+
+  assert.deepEqual(codex.meta.counts, {
+    races: 7,
+    evolution_tiers: 42,
+    sense_demons: 8,
+    horsemen: 7,
+    fauna_entries: 29,
+  });
+
+  assert.equal(codex.races.length, 7);
+  for (const race of codex.races) {
+    assert.equal(race.evolutions.length, 6, `Race ${race.name} must have 6 evolution tiers`);
+    for (const evo of race.evolutions) {
+      assert.ok(evo.mount?.hun && evo.mount?.eng, `Missing bilingual mount on ${race.name} Lv${evo.level}`);
+      assert.ok(
+        evo.preferred_environment?.hun && evo.preferred_environment?.eng,
+        `Missing preferred_environment on ${race.name} Lv${evo.level}`
+      );
+      assert.ok(evo.stats && evo.stats.hp > 0 && evo.stats.power_rating > 0, `Missing stats on ${race.name} Lv${evo.level}`);
+    }
+  }
+
+  assert.equal(codex.sense_demons.length, 8);
+  const yellow = codex.sense_demons.find((d) => d.name === 'Yell"Owe');
+  assert.ok(yellow, 'Canonical spelling Yell"Owe must be preserved');
+  for (const demon of codex.sense_demons) {
+    assert.ok(demon.forms?.human_guise?.hun && demon.forms?.human_guise?.eng, `Missing human_guise on ${demon.name}`);
+    assert.ok(demon.forms?.hidden_tell?.hun && demon.forms?.hidden_tell?.eng, `Missing hidden_tell on ${demon.name}`);
+    assert.ok(demon.forms?.other_race_guise?.hun && demon.forms?.other_race_guise?.eng, `Missing other_race_guise on ${demon.name}`);
+  }
+
+  assert.equal(codex.horsemen.length, 7);
+  console.log('PASS [3/5] Codex JSON schema, 42 evolutions, 8 Sense-Demons (3 forms each), and 7 Horsemen verified');
+}
+
+function testPlayableRpgSimulation() {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'play.html'), 'utf8');
+  const scripts = extractInlineScripts(html);
+  // The main game script is the largest inline script block
+  const gameScript = scripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+
+  const elements = new Map();
+  const makeEl = (id) => ({
+    id,
+    innerHTML: '',
+    textContent: '',
+    className: '',
+    classList: { toggle() {}, add() {}, remove() {} },
+    addEventListener() {},
+  });
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, makeEl(id));
+    return elements.get(id);
+  };
+
+  const storage = new Map();
+  const sandbox = {
+    console,
+    Math,
+    Number,
+    String,
+    Array,
+    Object,
+    JSON,
+    setTimeout,
+    clearTimeout,
+    localStorage: {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => storage.set(k, String(v)),
+    },
+    document: {
+      documentElement: { lang: 'hu', classList: { toggle() {}, contains: () => false } },
+      getElementById: getEl,
+      addEventListener() {},
+      querySelectorAll: () => [],
+    },
+    window: {},
+  };
+  sandbox.window = sandbox;
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(
+    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, getStats, startRun, travelToRealm, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, render };`,
+    ctx,
+    { filename: 'play.html' }
+  );
+
+  const api = ctx.__test;
+  const root = getEl('game-root');
+
+  // 1. Initial select screen renders faction emblems & 6 playable evolution sheets
+  assert.equal(api.G.screen, 'select');
+  assert.ok(root.innerHTML.includes('/assets/02_Faction_Emblems.jpg'), 'Select screen missing faction emblems banner');
+  assert.ok(root.innerHTML.includes('/assets/07_Evolution_Aerithar.jpg'), 'Select screen missing Aerithar evolution sheet');
+
+  // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD
+  api.startRun('drahmari');
+  assert.equal(api.G.screen, 'hub');
+  assert.equal(api.G.currentRealm, 'Khelldomar');
+  const homeStats = api.getStats();
+  assert.equal(homeStats.homeBiomeBonus, true);
+  assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 7-Realm World Map');
+
+  // 3. Travel to Elareth -> loses Home-Biome +15% SPD bonus
+  api.travelToRealm('Elareth');
+  assert.equal(api.G.currentRealm, 'Elareth');
+  const awayStats = api.getStats();
+  assert.equal(awayStats.homeBiomeBonus, false);
+  assert.ok(awayStats.spd < homeStats.spd, 'Traveling outside homeland should remove +15% Home-Biome SPD bonus');
+
+  // 4. Attempting to enter Valendor at Lv 1 stays locked in hub
+  api.travelToRealm('Valendor');
+  assert.equal(api.G.screen, 'hub');
+  assert.equal(api.G.currentRealm, 'Elareth');
+
+  // 5. Toggle Evolution Art & Relic Art strips cleanly
+  api.G.showEvoArt = true;
+  api.G.showRelicArt = true;
+  api.render();
+  assert.ok(root.innerHTML.includes('/assets/09_Evolution_Drahmari.jpg'), 'Evolution Art strip missing Drahmari sheet');
+  assert.ok(root.innerHTML.includes('/assets/03_Horsemen_Relics.jpg'), 'Relic Art strip missing Horsemen Relics sheet');
+
+  // 6. Undercover Sense-Demon Spot encounter + Unmask + Combat turn
+  api.openSpotEncounter();
+  assert.equal(api.G.screen, 'spot');
+  assert.ok(root.innerHTML.includes('/assets/'), 'Spot encounter missing guise reference art');
+  const correctIdx = api.G.activeSpot.tells.findIndex((x) => x.ok);
+  assert.ok(correctIdx >= 0, 'Spot encounter must contain one correct hidden tell');
+  api.resolveSpotChoice(correctIdx);
+  assert.equal(api.G.screen, 'combat');
+  assert.equal(api.G.combat.enemy.unmasked, true);
+  assert.ok(root.innerHTML.includes('/assets/05_Sense_Demons_True_Forms.jpg'), 'Demon combat missing True Forms art');
+  const playable = api.G.combat.hand.find((c) => c.cost <= api.G.combat.energy);
+  assert.ok(playable, 'Combat hand must have at least one playable card');
+  api.playCard(playable.uid);
+  if (api.G.combat.status === 'fighting') api.endPlayerTurn();
+
+  // 7. Horseman encounter & relic claim
+  api.G.screen = 'hub';
+  api.openHorsemanEncounter();
+  assert.equal(api.G.screen, 'horseman');
+  assert.ok(root.innerHTML.includes('/assets/04_Horsemen_Portraits.jpg'), 'Horseman encounter missing portraits sheet');
+  api.claimHorsemanRelic(false);
+  assert.equal(api.G.relics.length, 1);
+
+  // 8. Ascend Lv 1 -> Lv 6 & unlock Valendor Core + Divine Union Ending + NG+ Paraloid
+  api.G.currency = 100000;
+  api.G.mat1 = 10000;
+  api.G.mat2 = 10000;
+  for (let target = 2; target <= 6; target++) {
+    api.evolveChampion();
+    assert.equal(api.G.level, target);
+    if (target === 3) {
+      api.forgeAlliance();
+      assert.equal(api.G.alliance, true);
+    }
+  }
+  api.travelToRealm('Valendor');
+  assert.equal(api.G.screen, 'endgame');
+  assert.ok(root.innerHTML.includes('/assets/13_Evolution_Paraloid.jpg'), 'Endgame missing Paraloid art');
+  api.triggerUnionEnding('balance');
+  assert.equal(api.G.screen, 'ending');
+  assert.equal(api.G.paraloidUnlocked, true);
+
+  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Lv6 Ascension -> Endgame -> NG+ Paraloid)');
+}
+
+async function testExpressServerRoutes() {
+  const port = 18089;
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  let stderr = '';
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk.toString();
+  });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error(`Server start timed out. stderr: ${stderr}`)), 6000);
+      child.stdout.on('data', (chunk) => {
+        if (chunk.toString().includes(`:${port}`)) {
+          clearTimeout(timeout);
+          resolve();
+        }
+      });
+      child.once('exit', (code) => {
+        clearTimeout(timeout);
+        reject(new Error(`Server exited early with code ${code}. stderr: ${stderr}`));
+      });
+    });
+
+    const checks = [
+      { path: '/', type: 'text/html', contains: 'Valendor Evolaris' },
+      { path: '/explorer', type: 'text/html', contains: 'Valendor' },
+      { path: '/play', type: 'text/html', contains: '01_Valendor_World_Map.jpg' },
+      { path: '/tabletop', type: 'text/html', contains: 'Valendor' },
+      { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
+      { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
+      { path: '/healthz', type: 'application/json', contains: '"status":"ok"' },
+      { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
+    ];
+
+    for (const c of checks) {
+      const res = await fetch(`http://127.0.0.1:${port}${c.path}`);
+      assert.equal(res.status, 200, `Route ${c.path} returned HTTP ${res.status}`);
+      const ct = res.headers.get('content-type') || '';
+      assert.ok(ct.includes(c.type), `Route ${c.path} expected content-type ${c.type}, got ${ct}`);
+      if (c.contains) {
+        const body = await res.text();
+        assert.ok(body.includes(c.contains), `Route ${c.path} body missing expected text: ${c.contains}`);
+      } else {
+        const buf = await res.arrayBuffer();
+        assert.ok(buf.byteLength > 10_000, `Asset ${c.path} returned unexpectedly small payload`);
+      }
+    }
+    console.log(`PASS [5/5] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((resolve) => {
+      child.once('exit', resolve);
+      setTimeout(() => {
+        child.kill('SIGKILL');
+        resolve();
+      }, 2000);
+    });
+  }
+}
+
+async function main() {
+  testHtmlScriptSyntax();
+  testConceptArtAssets();
+  testCodexJsonIntegrity();
+  testPlayableRpgSimulation();
+  await testExpressServerRoutes();
+  console.log('\nALL NODE VERIFICATION CHECKS PASSED.');
+}
+
+main().catch((err) => {
+  console.error('\nTEST FAILURE:', err);
+  process.exit(1);
+});

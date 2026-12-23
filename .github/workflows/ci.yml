@@ -1,0 +1,36 @@
+name: Valendor Evolaris CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run web app, asset, and RPG simulation tests
+        run: npm test
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python workbook dependencies
+        run: python -m pip install --upgrade pip && pip install openpyxl pyyaml
+
+      - name: Verify workbook formulas and JSON/YAML export parity
+        run: python3 tests/verify_workbook.py

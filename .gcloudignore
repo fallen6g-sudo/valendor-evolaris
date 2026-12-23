@@ -14,5 +14,7 @@ coverage/
 *.d.ts
 *.tsbuildinfo
 scripts/
+tests/
+.github/
 data/Valendor_Evolaris_Cleaned.xlsx
 data/valendor_evolaris.yaml

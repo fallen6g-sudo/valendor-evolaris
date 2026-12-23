@@ -557,13 +557,47 @@
     };
 
     // =========================================================================
+    // =========================================================================
+    // VISUAL ART BIBLE & 7-REALM OVERWORLD MAP NODES
+    // =========================================================================
+    const ART_MAP = {
+      worldMap: "/assets/01_Valendor_World_Map.jpg",
+      emblems: "/assets/02_Faction_Emblems.jpg",
+      relics: "/assets/03_Horsemen_Relics.jpg",
+      horsemen: "/assets/04_Horsemen_Portraits.jpg",
+      demonsTrue: "/assets/05_Sense_Demons_True_Forms.jpg",
+      demonsHuman: "/assets/06_Sense_Demons_Human_Guises.jpg",
+      evos: {
+        aerithar: "/assets/07_Evolution_Aerithar.jpg",
+        gorhun: "/assets/08_Evolution_Gorhun.jpg",
+        drahmari: "/assets/09_Evolution_Drahmari.jpg",
+        xerian: "/assets/10_Evolution_Xerian.jpg",
+        stelmar: "/assets/11_Evolution_Stelmar.jpg",
+        heliark: "/assets/12_Evolution_Heliark.jpg",
+        paraloid: "/assets/13_Evolution_Paraloid.jpg",
+      },
+    };
+
+    const REALM_NODES = [
+      { country: "Cealmyra", raceId: "heliark", left: 21, top: 22, el: { hun: "Fény", eng: "Light" }, accent: "var(--chart-6)" },
+      { country: "Khelldomar", raceId: "drahmari", left: 79, top: 22, el: { hun: "Tűz", eng: "Fire" }, accent: "var(--chart-5)" },
+      { country: "Gorventhar", raceId: "gorhun", left: 16, top: 58, el: { hun: "Föld", eng: "Earth" }, accent: "var(--chart-2)" },
+      { country: "Elareth", raceId: "aerithar", left: 84, top: 58, el: { hun: "Levegő", eng: "Air" }, accent: "var(--chart-1)" },
+      { country: "Evoxira", raceId: "xerian", left: 25, top: 82, el: { hun: "Víz", eng: "Water" }, accent: "var(--chart-3)" },
+      { country: "Drahquloth", raceId: "stelmar", left: 75, top: 82, el: { hun: "Sötét", eng: "Dark" }, accent: "var(--chart-4)" },
+      { country: "Valendor", raceId: "paraloid", left: 50, top: 52, el: { hun: "Lélek · Mag", eng: "Soul · Core" }, accent: "var(--primary)" },
+    ];
+
     // GAME STATE
     // =========================================================================
     const G = {
-      lang: "hun",
+      lang: localStorage.getItem("valendor_lang") || "hun",
       screen: "select", // select | hub | spot | horseman | combat | endgame | ending
       paraloidUnlocked: false,
       race: null,
+      currentRealm: null,
+      showEvoArt: false,
+      showRelicArt: false,
       level: 1,
       hp: 0,
       currency: 60,
@@ -592,12 +626,13 @@
       const relicMult = G.relics.length >= 2 ? 1.1 : 1.0;
       const warMult = hasRelic("war") ? 1.25 : 1.0;
       const longDef = evo.life === "long" ? 1.1 : 1.0;
+      const homeBiomeBonus = !hasRelic("calamity") && (!G.currentRealm || G.currentRealm === G.race.country);
       const maxHp = Math.round(b.hp * tc.mult * relicMult);
       const atk = Math.round(b.atk * tc.mult * relicMult * warMult);
       const mag = Math.round(b.mag * tc.mult * relicMult);
       const def = Math.round(b.def * tc.mult * relicMult * longDef);
-      const spd = Math.round(b.spd * tc.mult * relicMult * (hasRelic("calamity") ? 1.0 : 1.15));
-      return { maxHp, atk, mag, def, spd, mult: tc.mult, evo };
+      const spd = Math.round(b.spd * tc.mult * relicMult * (homeBiomeBonus ? 1.15 : 1.0));
+      return { maxHp, atk, mag, def, spd, mult: tc.mult, evo, homeBiomeBonus };
     }
 
     function getNextEvoCost() {
@@ -613,6 +648,9 @@
 
     function startRun(raceId) {
       G.race = RACES.find((r) => r.id === raceId);
+      G.currentRealm = G.race.country;
+      G.showEvoArt = false;
+      G.showRelicArt = false;
       G.level = 1;
       G.currency = 60;
       G.mat1 = 6;
@@ -628,6 +666,30 @@
           : `${G.race.evos[0].name} (${t(G.race.evos[0].form)}) departs from ${G.race.country}.`,
       ];
       G.screen = "hub";
+      render();
+    }
+
+    function travelToRealm(country) {
+      if (country === "Valendor") {
+        if (G.level >= 6) {
+          G.currentRealm = "Valendor";
+          G.screen = "endgame";
+          render();
+          return;
+        }
+        pushLog(
+          "Valendor középpontja lezárva — érj el 6. Isteni Szintet a belépéshez!",
+          "Valendor's crystalline core is sealed — reach Apex Level 6 to enter!"
+        );
+        render();
+        return;
+      }
+      G.currentRealm = country;
+      const st = getStats();
+      pushLog(
+        `Elutaztál ide: ${country} (${t(st.evo.mount)} hátán)${st.homeBiomeBonus ? " — Hazai biom bónusz aktív (+15% SPD)!" : "."}`,
+        `Traveled to ${country} aboard ${t(st.evo.mount)}${st.homeBiomeBonus ? " — Home-Biome bonus active (+15% SPD)!" : "."}`
+      );
       render();
     }
 
@@ -1238,40 +1300,50 @@
       const available = RACES.filter((r) => !r.secret || G.paraloidUnlocked);
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-          <div class="space-y-1">
-            <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${esc(u.pickTitle)}</h1>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(u.pickSub)}</p>
+          <div class="relative rounded-xl overflow-hidden border border-[var(--card-border)]">
+            <img src="${ART_MAP.emblems}" alt="Valendor Evolaris Faction Heraldry" class="w-full h-36 sm:h-48 object-cover object-center" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-transparent to-transparent flex items-end p-4">
+              <div class="space-y-0.5">
+                <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${esc(u.pickTitle)}</h1>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(u.pickSub)}</p>
+              </div>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${available
               .map((r) => `
-                <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-[var(--primary)]">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>
-                        <h2 class="text-base font-bold text-[var(--foreground)]">${esc(r.name)}</h2>
-                      </div>
-                      <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(r.element))}</span>
-                    </div>
-                    <div class="text-xs text-[var(--muted-foreground)]">
-                      ${esc(r.country)} · Lv1 <strong>${esc(r.evos[0].name)}</strong> (${esc(t(r.evos[0].form))})
-                    </div>
-                    <div class="grid grid-cols-5 gap-1 text-center text-xs font-mono tabular-nums bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5">
-                      <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold">${r.base.hp}</div></div>
-                      <div><div class="text-[var(--muted-foreground)]">ATK</div><div class="font-semibold">${r.base.atk}</div></div>
-                      <div><div class="text-[var(--muted-foreground)]">MAG</div><div class="font-semibold">${r.base.mag}</div></div>
-                      <div><div class="text-[var(--muted-foreground)]">DEF</div><div class="font-semibold">${r.base.def}</div></div>
-                      <div><div class="text-[var(--muted-foreground)]">SPD</div><div class="font-semibold">${r.base.spd}</div></div>
-                    </div>
-                    <div class="text-xs space-y-0.5 text-[var(--muted-foreground)]">
-                      <div><strong class="text-[var(--foreground)]">${esc(t(r.skill))}:</strong> ${esc(t(r.skill.desc))}</div>
-                      <div><strong class="text-[var(--foreground)]">${esc(t(r.passive))}:</strong> ${esc(t(r.passive.desc))}</div>
-                    </div>
+                <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col justify-between hover:border-[var(--primary)]">
+                  <div class="aspect-video w-full overflow-hidden bg-[var(--card)] border-b border-[var(--card-border)]">
+                    <img src="${ART_MAP.evos[r.id]}" alt="${esc(r.name)} Evolution Lineup" loading="lazy" class="w-full h-full object-cover" />
                   </div>
-                  <button type="button" data-pick-race="${r.id}" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-                    ${esc(u.startBtn)} · ${esc(r.name)}
-                  </button>
+                  <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>
+                          <h2 class="text-base font-bold text-[var(--foreground)]">${esc(r.name)}</h2>
+                        </div>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(r.element))}</span>
+                      </div>
+                      <div class="text-xs text-[var(--muted-foreground)]">
+                        ${esc(r.country)} · Lv1 <strong>${esc(r.evos[0].name)}</strong> (${esc(t(r.evos[0].form))})
+                      </div>
+                      <div class="grid grid-cols-5 gap-1 text-center text-xs font-mono tabular-nums bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5">
+                        <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold">${r.base.hp}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">ATK</div><div class="font-semibold">${r.base.atk}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">MAG</div><div class="font-semibold">${r.base.mag}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">DEF</div><div class="font-semibold">${r.base.def}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">SPD</div><div class="font-semibold">${r.base.spd}</div></div>
+                      </div>
+                      <div class="text-xs space-y-0.5 text-[var(--muted-foreground)]">
+                        <div><strong class="text-[var(--foreground)]">${esc(t(r.skill))}:</strong> ${esc(t(r.skill.desc))}</div>
+                        <div><strong class="text-[var(--foreground)]">${esc(t(r.passive))}:</strong> ${esc(t(r.passive.desc))}</div>
+                      </div>
+                    </div>
+                    <button type="button" data-pick-race="${r.id}" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                      ${esc(u.startBtn)} · ${esc(r.name)}
+                    </button>
+                  </div>
                 </article>
               `)
               .join("")}
@@ -1285,6 +1357,7 @@
       const st = getStats();
       const hpPct = Math.round((G.hp / st.maxHp) * 100);
       const lifeText = st.evo.life === "short" ? u.lifespanShort : st.evo.life === "long" ? u.lifespanLong : u.lifespanImmortal;
+      const evoSheet = ART_MAP.evos[G.race.id];
 
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
@@ -1295,19 +1368,38 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm sm:text-base font-bold text-[var(--foreground)]">${esc(st.evo.name)}</span>
                   <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Lv ${G.level} (&times;${st.mult}) · ${esc(t(st.evo.form))}</span>
-                  <span class="text-xs text-[var(--muted-foreground)]">${esc(G.race.name)} · ${esc(G.race.country)}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">${esc(G.race.name)} · ${esc(G.currentRealm || G.race.country)}</span>
+                  ${st.homeBiomeBonus ? `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:var(--success);color:var(--success)">${G.lang === "hun" ? "Hazai Biom +15% SPD" : "Home Biome +15% SPD"}</span>` : ""}
                 </div>
                 <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
                   ${esc(t(st.evo.mount))} · ${esc(t(st.evo.env))} · ${esc(lifeText)}
                 </div>
               </div>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-xs font-mono tabular-nums">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono tabular-nums">
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.currency} ${esc(t(G.race.currency))}</span>
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.mat1} ${esc(t(G.race.mat1))}</span>
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.mat2} ${esc(t(G.race.mat2))}</span>
+              <button type="button" id="btn-toggle-evo-art" class="font-sans px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]">
+                ${G.showEvoArt ? (G.lang === "hun" ? "Evolúciós lap elrejtése" : "Hide Evolution Art") : (G.lang === "hun" ? "Evolúciós lap" : "Evolution Art")}
+              </button>
             </div>
           </div>
+
+          ${
+            G.showEvoArt && evoSheet
+              ? `<div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--content)]">
+                  <img src="${evoSheet}" alt="${esc(G.race.name)} Evolution Lineup" class="w-full max-h-64 object-contain bg-[var(--background)]" />
+                  <div class="grid grid-cols-6 text-center text-xs py-1.5 border-t border-[var(--card-border)]">
+                    ${G.race.evos
+                      .map(
+                        (ev) => `<div class="px-1 truncate ${ev.lv === G.level ? "font-bold" : "text-[var(--muted-foreground)]"}" style="${ev.lv === G.level ? `color:${G.race.accent}` : ""}">Lv${ev.lv} ${esc(ev.name)}</div>`
+                      )
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
             <div class="space-y-1">
@@ -1330,6 +1422,37 @@
       `;
     }
 
+    function renderWorldMap() {
+      const title = G.lang === "hun" ? "A 7 Birodalom Térképe — Kattints az utazáshoz" : "The 7 Realms Overworld — Click a Realm to Travel";
+      return `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(title)}</h2>
+            <span class="text-[var(--muted-foreground)]">${G.lang === "hun" ? "Jelenlegi hely" : "Current Realm"}: <strong class="text-[var(--foreground)]">${esc(G.currentRealm || G.race.country)}</strong></span>
+          </div>
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--content)]">
+            <img src="${ART_MAP.worldMap}" alt="Valendor Evolaris World Map" class="w-full h-full object-cover select-none" />
+            ${REALM_NODES.map((node) => {
+              const isHere = (G.currentRealm || G.race.country) === node.country;
+              const isHome = G.race.country === node.country;
+              const isValendorLocked = node.country === "Valendor" && G.level < 6;
+              return `
+                <button type="button" data-travel-realm="${node.country}"
+                  style="left:${node.left}%; top:${node.top}%; transform:translate(-50%,-50%); border-color:${isHere ? "var(--primary)" : node.accent};"
+                  class="absolute px-2 py-1 sm:px-2.5 sm:py-1 rounded-full border-2 text-xs font-bold shadow-md transition-transform hover:scale-105 ${
+                    isHere
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                      : "bg-[var(--card)]/90 text-[var(--foreground)]"
+                  } ${isValendorLocked ? "opacity-75" : ""}">
+                  <span>${isHere ? "★ " : ""}${esc(node.country)}${isHome && !isHere ? " ⌂" : ""}${isValendorLocked ? " 🔒" : ""}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
     function renderHub() {
       const u = TXT[G.lang];
       const whisper = NARRATOR_WHISPERS[Math.min(G.level - 1, NARRATOR_WHISPERS.length - 1)];
@@ -1346,10 +1469,13 @@
           &ldquo;${esc(t(whisper))}&rdquo;
         </div>
 
+        <!-- Interactive 7-Realm World Map -->
+        ${renderWorldMap()}
+
         <!-- Realm Actions -->
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(u.hubActions)}</h2>
+            <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(u.hubActions)} · ${esc(G.currentRealm || G.race.country)}</h2>
             <span class="text-xs text-[var(--muted-foreground)]">${G.defeatedDemons.length}/8 ${G.lang === "hun" ? "Érzék-Démon" : "Sense-Demons"}</span>
           </div>
 
@@ -1403,10 +1529,20 @@
         <!-- 7 Horsemen Relic Slots + Recent Log -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <section class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(u.relicsTitle)}</h3>
-              <span class="text-xs font-medium text-[var(--foreground)]">${esc(u.relicSet(G.relics.length))}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-[var(--foreground)]">${esc(u.relicSet(G.relics.length))}</span>
+                <button type="button" id="btn-toggle-relic-art" class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  ${G.showRelicArt ? (G.lang === "hun" ? "Kép elrejtése" : "Hide Art") : (G.lang === "hun" ? "Relikvia lap" : "Relic Art")}
+                </button>
+              </div>
             </div>
+            ${
+              G.showRelicArt
+                ? `<div class="rounded-lg overflow-hidden border border-[var(--card-border)]"><img src="${ART_MAP.relics}" alt="Cursed Relics of the Seven Horsemen" class="w-full max-h-56 object-contain bg-[var(--background)]" /></div>`
+                : ""
+            }
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               ${HORSEMEN.map((h) => {
                 const eq = hasRelic(h.id);
@@ -1435,6 +1571,7 @@
       const { demon, guise, tells } = G.activeSpot;
       const scene = guise === "human" ? demon.humanScene : demon.otherScene;
       const homelandHint = guise === "other" && demon.infiltrates === G.race.id;
+      const artSrc = guise === "human" ? ART_MAP.demonsHuman : (ART_MAP.evos[demon.infiltrates] || ART_MAP.emblems);
 
       return `
         ${renderChampionBar()}
@@ -1444,6 +1581,10 @@
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
               ${esc(guise === "human" ? u.spotHumanTag : u.spotOtherTag)}
             </span>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+            <img src="${artSrc}" alt="Undercover Guise Reference" class="w-full max-h-60 object-contain mx-auto" />
           </div>
 
           <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
@@ -1490,6 +1631,15 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+              <img src="${ART_MAP.horsemen}" alt="The Seven Horsemen" class="w-full h-44 object-contain" />
+            </div>
+            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+              <img src="${ART_MAP.relics}" alt="Horsemen Wearable Relics" class="w-full h-44 object-contain" />
+            </div>
+          </div>
+
           <blockquote class="text-sm italic text-[var(--foreground)] leading-relaxed bg-[var(--content)] border-l-4 rounded-lg p-4" style="border-left-color:var(--primary)">
             &ldquo;${esc(t(h.quote))}&rdquo;
           </blockquote>
@@ -1522,6 +1672,15 @@
       const demon = e.demon;
       const curseActive = demon && c.sensoryImmuneTurns <= 0 && c.silenceCurseTurns <= 0;
 
+      const bossArt =
+        e.kind === "demon"
+          ? ART_MAP.demonsTrue
+          : e.kind === "horseman"
+          ? ART_MAP.horsemen
+          : e.kind === "beme"
+          ? ART_MAP.evos.paraloid
+          : ART_MAP.worldMap;
+
       let intentLabel = "";
       if (e.stunned) intentLabel = G.lang === "hun" ? "Megbénítva" : "Stunned";
       else if (curseActive && demon.curseType === "mirror" && !hasRelic("liar")) intentLabel = G.lang === "hun" ? "??? (Tükrözött szándék)" : "??? (Mirrored Intent)";
@@ -1553,6 +1712,10 @@
 
         <!-- Enemy Arena Card -->
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+            <img src="${bossArt}" alt="${esc(e.name)}" class="w-full max-h-48 object-contain mx-auto" />
+          </div>
+
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="text-xs text-[var(--muted-foreground)]">${esc(t(e.subtitle))}</div>
@@ -1645,6 +1808,9 @@
       return `
         ${renderChampionBar()}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+            <img src="${ART_MAP.evos.paraloid}" alt="Paraloid — Beme" class="w-full max-h-60 object-contain mx-auto" />
+          </div>
           <h2 class="text-lg font-bold text-[var(--foreground)]">${esc(u.endgameTitle)}</h2>
           <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border-l-4 rounded-lg p-4" style="border-left-color:var(--primary)">
             ${esc(u.endgameIntro)}
@@ -1663,6 +1829,9 @@
       const u = TXT[G.lang];
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4 text-center">
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] max-w-2xl mx-auto">
+            <img src="${ART_MAP.worldMap}" alt="Valendor Reborn" class="w-full max-h-56 object-cover" />
+          </div>
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(u.endingDone)}</div>
           <h2 class="text-xl font-bold text-[var(--foreground)]">${esc(t(G.endingResult.title))}</h2>
           <p class="text-sm text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">${esc(t(G.endingResult.body))}</p>
@@ -1689,13 +1858,19 @@
     }
 
     // Event Wiring
-    document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; render(); });
-    document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; render(); });
+    document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
+    document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
     document.getElementById("btn-restart").addEventListener("click", () => { G.screen = "select"; render(); });
 
     document.addEventListener("click", (e) => {
       const pick = e.target.closest("[data-pick-race]");
       if (pick) { startRun(pick.dataset.pickRace); return; }
+
+      const travel = e.target.closest("[data-travel-realm]");
+      if (travel) { travelToRealm(travel.dataset.travelRealm); return; }
+
+      if (e.target.closest("#btn-toggle-evo-art")) { G.showEvoArt = !G.showEvoArt; render(); return; }
+      if (e.target.closest("#btn-toggle-relic-art")) { G.showRelicArt = !G.showRelicArt; render(); return; }
 
       if (e.target.closest("#act-forage")) { doForage(); return; }
       if (e.target.closest("#act-demon")) { openSpotEncounter(); return; }
