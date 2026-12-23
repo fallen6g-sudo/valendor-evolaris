@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <link rel="stylesheet" href="/theme.css" />
+  <script>if(localStorage.getItem("valendor_theme")==="light")document.documentElement.classList.add("light");</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valendor Evolaris — Bilingual Lore Codex</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-strip::-webkit-scrollbar { height: 4px; }
+    .tab-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    .svg-node { cursor: pointer; transition: opacity 150ms ease; }
+    .svg-node:hover { opacity: 0.85; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="valendor-backbar no-print">
+    <a href="/">&larr; Valendor Evolaris Hub</a>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <a href="/explorer">Codex</a>
+      <a href="/play">Play RPG</a>
+      <a href="/tabletop">Tabletop A4</a>
+      <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">Valendor Evolaris</h1>
+            <span id="subtitle-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          </div>
+          <p id="stats-line" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
+          <span id="lang-label" class="text-xs text-[var(--muted-foreground)]"></span>
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5" role="group" aria-label="Language">
+            <button id="btn-hun" type="button" class="px-3 py-1 text-xs font-semibold rounded-md transition-colors">HUN</button>
+            <button id="btn-eng" type="button" class="px-3 py-1 text-xs font-semibold rounded-md transition-colors">ENG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs + Search Row -->
+      <div class="flex flex-col md:flex-row md:items-center gap-3 pt-2 border-t border-[var(--card-border)]">
+        <nav id="tab-bar" class="tab-strip flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 md:pb-0 flex-1 min-w-0" role="tablist"></nav>
+        <div class="relative w-full md:w-64 shrink-0">
+          <input
+            id="search-input"
+            type="search"
+            class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+          />
+          <button
+            id="clear-search"
+            type="button"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs px-1.5 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            aria-label="Clear search"
+          >&times;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Results Banner -->
+    <div id="search-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+      <div id="search-summary" class="text-[var(--muted-foreground)]"></div>
+      <div id="search-jump-pills" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Main Dynamic Content -->
+    <main id="app-content" class="min-w-0 space-y-5"></main>
+  </div>
+
+  <script>
+    const RAW = {
+      meta: {
+        title: "Valendor Evolaris",
+        tier_curve: [
+          { level: 1, multiplier: 1, currency_cost: 0, main_material_qty: 0, secondary_material_qty: 0 },
+          { level: 2, multiplier: 3, currency_cost: 100, main_material_qty: 10, secondary_material_qty: 5 },
+          { level: 3, multiplier: 5, currency_cost: 300, main_material_qty: 25, secondary_material_qty: 15 },
+          { level: 4, multiplier: 7, currency_cost: 750, main_material_qty: 60, secondary_material_qty: 35 },
+          { level: 5, multiplier: 9, currency_cost: 1800, main_material_qty: 140, secondary_material_qty: 80 },
+          { level: 6, multiplier: 10, currency_cost: 4000, main_material_qty: 300, secondary_material_qty: 200 },
+        ],
+        counts: { races: 7, evolution_tiers: 42, sense_demons: 8, horsemen: 7, fauna_entries: 29 },
+      },
+      races: [
+        {
+          id: "aerithar", name: "Aerithar", country: "Elareth",
+          sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Levegő", eng: "Air" },
+          trait: { hun: "Igazodás, Túlélés", eng: "Adaptation, Survival" },
+          philosophy: { hun: "Súly", eng: "Weight" },
+          light_weapon: { hun: "Sétabot", eng: "Walking Cane" }, heavy_weapon: { hun: "Kalapács", eng: "Hammer" },
+          main_material: { hun: "Kenyér", eng: "Bread" }, secondary_material: { hun: "Arany", eng: "Gold" },
+          job: { hun: "Mágus", eng: "Mage" }, currency: { hun: "Mágia", eng: "Magic" },
+          main_skill: { hun: "Menekülés", eng: "Escape" }, passive: { hun: "Lehetőség", eng: "Possibility" },
+          origin: { hun: "Humanoid", eng: "Humanoid" },
+          base_stats: { hp: 95, atk: 11, mag_psy: 20, def: 10, spd: 19 },
+          evolutions: [
+            { level: 1, name: { hun: "Tear", eng: "Tear" }, form: { hun: "Manó", eng: "Gnome" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Unikornis", eng: "Unicorn" }, preferred_environment: { hun: "Mező, hegylába, völgy, medence", eng: "Meadow, Foothills, Valley, Basin" } },
+            { level: 2, name: { hun: "Earl", eng: "Earl" }, form: { hun: "Törp", eng: "Dwarf" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Ló", eng: "Horse" }, preferred_environment: { hun: "Hegylábi bányavölgy, kőváros", eng: "Foothill Mining Valley, Stone Town" } },
+            { level: 3, name: { hun: "Eathan", eng: "Eathan" }, form: { hun: "Ember", eng: "Human" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Szajga-csataló", eng: "Saiga Warsteed" }, preferred_environment: { hun: "Folyóparti város, termékeny medence", eng: "Riverside City, Fertile Basin" } },
+            { level: 4, name: { hun: "Ean", eng: "Ean" }, form: { hun: "Elf", eng: "Elf" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Fehér Okapi", eng: "White Okapi" }, preferred_environment: { hun: "Szeles fennsík, ligetes völgy", eng: "Windswept Plateau, Woodland Valley" } },
+            { level: 5, name: { hun: "Ea", eng: "Ea" }, form: { hun: "Félisten", eng: "Nephilim" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Pegazus", eng: "Pegasus" }, preferred_environment: { hun: "Felhőcsúcs, lebegő szentély", eng: "Cloud Peak, Floating Sanctuary" } },
+            { level: 6, name: { hun: "E", eng: "E" }, form: { hun: "Idegen (Szürke)", eng: "Alien" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Éter-gömb (Gravitációs sikló)", eng: "Aether Sphere (Gravity Glider)" }, preferred_environment: { hun: "Sztratoszféra, csillagközi határ", eng: "Stratosphere, Astral Horizon" } },
+          ],
+        },
+        {
+          id: "gorhun", name: "Gorhûn", country: "Gorventhar",
+          sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Föld", eng: "Earth" },
+          trait: { hun: "Állandó, Erény, Előny, Erő", eng: "Constant, Virtue, Advantage, Strength" },
+          philosophy: { hun: "Anyag", eng: "Matter" },
+          light_weapon: { hun: "Bunkó", eng: "Club" }, heavy_weapon: { hun: "Fejsze", eng: "Axe" },
+          main_material: { hun: "Só", eng: "Salt" }, secondary_material: { hun: "Kő", eng: "Stone" },
+          job: { hun: "Kovács", eng: "Blacksmith" }, currency: { hun: "Vas", eng: "Iron" },
+          main_skill: { hun: "Védekezés", eng: "Defend" }, passive: { hun: "Támadás", eng: "Attack" },
+          origin: { hun: "Groteszk", eng: "Grotesque" },
+          base_stats: { hp: 140, atk: 19, mag_psy: 7, def: 23, spd: 11 },
+          evolutions: [
+            { level: 1, name: { hun: "Gobh", eng: "Gobh" }, form: { hun: "Goblin", eng: "Goblin" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Rinocérosz", eng: "Rhinoceros" }, preferred_environment: { hun: "Síkság, hegylába, völgy, medence", eng: "Plains, Foothills, Valley, Basin" } },
+            { level: 2, name: { hun: "Gorh", eng: "Gorh" }, form: { hun: "Ork", eng: "Orc" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Víziló", eng: "Hippo" }, preferred_environment: { hun: "Kősivatag, sós kanyon", eng: "Stone Desert, Salt Canyon" } },
+            { level: 3, name: { hun: "Gollh", eng: "Gollh" }, form: { hun: "Troll", eng: "Troll" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Páncélos Ormányos Medve", eng: "Armored Coati-Bear" }, preferred_environment: { hun: "Sziklás hágó, bányaszurdok", eng: "Rocky Pass, Quarry Gorge" } },
+            { level: 4, name: { hun: "Gogh", eng: "Gogh" }, form: { hun: "Ogre", eng: "Ogre" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Kőmamut", eng: "Stone Mammoth" }, preferred_environment: { hun: "Kopár bazaltfennsík, kovácserőd", eng: "Barren Basalt Plateau, Forge Stronghold" } },
+            { level: 5, name: { hun: "Giah", eng: "Giah" }, form: { hun: "Óriás", eng: "Giant" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Föld-behemót", eng: "Earth Behemoth" }, preferred_environment: { hun: "Magashegyi gerinc, kőóriás-völgy", eng: "High Mountain Ridge, Giantstone Valley" } },
+            { level: 6, name: { hun: "Gorth", eng: "Gorth" }, form: { hun: "Titán", eng: "Titan" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Mozgó monolit (Tektonikus hátas)", eng: "Living Monolith (Tectonic Steed)" }, preferred_environment: { hun: "Hegység szíve, tektonikus törésvonal", eng: "Heart of the Mountain, Tectonic Fault" } },
+          ],
+        },
+        {
+          id: "drahmari", name: "Drahmari", country: "Khelldomar",
+          sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Tűz", eng: "Fire" },
+          trait: { hun: "Kegyetlen, unfair", eng: "Cruel, Unfair" },
+          philosophy: { hun: "Mozgás", eng: "Motion" },
+          light_weapon: { hun: "Tőr", eng: "Dagger" }, heavy_weapon: { hun: "Kard", eng: "Sword" },
+          main_material: { hun: "Arany", eng: "Gold" }, secondary_material: { hun: "Lélek", eng: "Soul" },
+          job: { hun: "Törvényenkívüli", eng: "Outlaw" }, currency: { hun: "Arany", eng: "Gold" },
+          main_skill: { hun: "Lopás", eng: "Steal" }, passive: { hun: "Káosz", eng: "Chaos" },
+          origin: { hun: "Természetfeletti", eng: "Supernatural" },
+          base_stats: { hp: 105, atk: 22, mag_psy: 15, def: 9, spd: 14 },
+          evolutions: [
+            { level: 1, name: { hun: "Domp", eng: "Domp" }, form: { hun: "Imp", eng: "Imp" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Drake", eng: "Drake" }, preferred_environment: { hun: "Barlang", eng: "Cave" } },
+            { level: 2, name: { hun: "Dorm", eng: "Dorm" }, form: { hun: "Vízköpő", eng: "Gargoyle" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Kígyó", eng: "Serpent" }, preferred_environment: { hun: "Hegyi, völgyi barlang egyaránt", eng: "Mountain and Valley Caves Alike" } },
+            { level: 3, name: { hun: "Doma", eng: "Doma" }, form: { hun: "Oni", eng: "Oni" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Tűz-Hydrosaurus", eng: "Ember Hydrosaurus" }, preferred_environment: { hun: "Hamumező, parázsló hasadék", eng: "Ashfield, Smoldering Rift" } },
+            { level: 4, name: { hun: "Drohma", eng: "Drohma" }, form: { hun: "Incubus", eng: "Incubus" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Vörös Repülő Gyík", eng: "Crimson Flying Lizard" }, preferred_environment: { hun: "Obszidián fellegvár, kénes kráter", eng: "Obsidian Citadel, Sulfur Crater" } },
+            { level: 5, name: { hun: "Drahma", eng: "Drahma" }, form: { hun: "Sárkány", eng: "Dragon" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Lávafőnix", eng: "Magma Phoenix" }, preferred_environment: { hun: "Vulkánkaldera, láva-alagút", eng: "Volcanic Caldera, Lava Tunnel" } },
+            { level: 6, name: { hun: "Dlord", eng: "Dlord" }, form: { hun: "A Gonosz - Ördög", eng: "The Evil - Devil" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Pokoltűz-szekér (Káosz-láng)", eng: "Hellfire Chariot (Chaos Flame)" }, preferred_environment: { hun: "Tűzmélység, Khelldomar trónkrátere", eng: "Abyssal Inferno, Throne Crater of Khelldomar" } },
+          ],
+        },
+        {
+          id: "xerian", name: "Xerián", country: "Evoxira",
+          sex: { hun: "Nő", eng: "Female" }, element: { hun: "Víz", eng: "Water" },
+          trait: { hun: "Változás, Formálódás", eng: "Change, Shaping" },
+          philosophy: { hun: "Élet", eng: "Life" },
+          light_weapon: { hun: "Íj", eng: "Bow" }, heavy_weapon: { hun: "Lándzsa", eng: "Spear" },
+          main_material: { hun: "Kő", eng: "Stone" }, secondary_material: { hun: "Levél", eng: "Leaf" },
+          job: { hun: "Sámán", eng: "Shaman" }, currency: { hun: "Lélek", eng: "Soul" },
+          main_skill: { hun: "Terjedés", eng: "Spread" }, passive: { hun: "Alkalmazkodás", eng: "Adapt" },
+          origin: { hun: "Állatvilág", eng: "Animal Kingdom" },
+          base_stats: { hp: 115, atk: 14, mag_psy: 16, def: 14, spd: 16 },
+          evolutions: [
+            { level: 1, name: { hun: "zZil", eng: "zZil" }, form: { hun: "Drake/Gyíkember", eng: "Lizardman" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Narvál", eng: "Narwhal" }, preferred_environment: { hun: "Sziget", eng: "Island" } },
+            { level: 2, name: { hun: "sSup", eng: "sSup" }, form: { hun: "Hiúz/Macskaember", eng: "Catman" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Strucc", eng: "Ostrich" }, preferred_environment: { hun: "Erdő", eng: "Forest" } },
+            { level: 3, name: { hun: "Wulg'n", eng: "Wulg'n" }, form: { hun: "Kutya/Vérfarkas", eng: "Werewolf" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Óriás Sörényes Farkas", eng: "Giant Maned Wolf" }, preferred_environment: { hun: "Mangrove-mocsár, esőerdei folyópart", eng: "Mangrove Marsh, Rainforest Riverbank" } },
+            { level: 4, name: { hun: "Xie Xie", eng: "Xie Xie" }, form: { hun: "Panda/Medve", eng: "Panda/Bear" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Gaviál-hátas", eng: "Giant Gharial" }, preferred_environment: { hun: "Bambuszerdő, ködös vízesés", eng: "Bamboo Jungle, Misty Waterfall" } },
+            { level: 5, name: { hun: "Kil'ex", eng: "Kil'ex" }, form: { hun: "Orka/Narvál", eng: "Orca/Narwhal" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Óriás Szíjhal", eng: "Giant Oarfish" }, preferred_environment: { hun: "Mélytengeri árok, korallsziget", eng: "Deep-Sea Trench, Coral Archipelago" } },
+            { level: 6, name: { hun: "Re'zh", eng: "Re'zh" }, form: { hun: "Sólyom", eng: "Falcon" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Kéksárkány-áramlat (Vihar-szárny)", eng: "Blue Dragon Current (Storm Wing)" }, preferred_environment: { hun: "Óceáni viharfront, szigetvilág ege", eng: "Oceanic Stormfront, Archipelago Skies" } },
+          ],
+        },
+        {
+          id: "stelmar", name: "Stelmar", country: "Drahquloth",
+          sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Sötét", eng: "Dark" },
+          trait: { hun: "Túlélés, El nem engedés, Kitartás", eng: "Survival, Never Letting Go, Perseverance" },
+          philosophy: { hun: "Idő", eng: "Time" },
+          light_weapon: { hun: "Sarló", eng: "Sickle" }, heavy_weapon: { hun: "Kasza", eng: "Scythe" },
+          main_material: { hun: "Lélek", eng: "Soul" }, secondary_material: { hun: "Só", eng: "Salt" },
+          job: { hun: "Harcos", eng: "Warrior" }, currency: { hun: "Vér", eng: "Blood" },
+          main_skill: { hun: "Idézés", eng: "Summon" }, passive: { hun: "Feltámasztás", eng: "Revive" },
+          origin: { hun: "Halál", eng: "Death" },
+          base_stats: { hp: 125, atk: 17, mag_psy: 16, def: 15, spd: 12 },
+          evolutions: [
+            { level: 1, name: { hun: "Stel", eng: "Stel" }, form: { hun: "Szellem", eng: "Ghost" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Ködholló (Álmosmadár)", eng: "Mist Nightjar (Potoo)" }, preferred_environment: { hun: "Kopár, Romok", eng: "Barren Lands, Ruins" } },
+            { level: 2, name: { hun: "Scell", eng: "Scell" }, form: { hun: "Csontváz", eng: "Skeleton" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Csont-Papucscsőrű", eng: "Skeletal Shoebill" }, preferred_environment: { hun: "Szürke sziklasír, csontvölgy", eng: "Grey Rock Crypt, Bone Valley" } },
+            { level: 3, name: { hun: "Stall", eng: "Sthoul" }, form: { hun: "Zombi", eng: "Ghoul" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Dög-Binturong", eng: "Carrion Binturong" }, preferred_environment: { hun: "Elhagyott csatatér, katakomba", eng: "Abandoned Battlefield, Catacombs" } },
+            { level: 4, name: { hun: "Shatall", eng: "Shatall" }, form: { hun: "Nekromanta", eng: "Necromancer" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Árny-Repülőkutya", eng: "Shadow Flying Fox" }, preferred_environment: { hun: "Obszidián nekropolisz, szürke hegygerinc", eng: "Obsidian Necropolis, Grey Ridge" } },
+            { level: 5, name: { hun: "Stain", eng: "Stain" }, form: { hun: "Ősvámpír", eng: "Elder Vampire" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Éj-Rémparipa", eng: "Nightmare Steed" }, preferred_environment: { hun: "Örök-alkony kastély, ködös szurdok", eng: "Eternal-Dusk Keep, Foggy Gorge" } },
+            { level: 6, name: { hun: "Still", eng: "Still" }, form: { hun: "Halál", eng: "Death" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Idő-fátyol (Halvány árnyparipa)", eng: "Veil of Time (Pale Shade Steed)" }, preferred_environment: { hun: "Időtlen peremvidék, Drahquloth csendje", eng: "Timeless Borderlands, Silence of Drahquloth" } },
+          ],
+        },
+        {
+          id: "heliark", name: "Heliark", country: "Cealmyra",
+          sex: { hun: "Nő", eng: "Female" }, element: { hun: "Fény", eng: "Light" },
+          trait: { hun: "Szerencse", eng: "Luck" },
+          philosophy: { hun: "Tudat", eng: "Consciousness" },
+          light_weapon: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavy_weapon: { hun: "Bot", eng: "Staff" },
+          main_material: { hun: "Levél", eng: "Leaf" }, secondary_material: { hun: "Kenyér", eng: "Bread" },
+          job: { hun: "Bölcs", eng: "Sage" }, currency: { hun: "IQ", eng: "IQ" },
+          main_skill: { hun: "Irányítás", eng: "Control" }, passive: { hun: "Rend", eng: "Order" },
+          origin: { hun: "Vallás", eng: "Religion" },
+          base_stats: { hp: 100, atk: 9, mag_psy: 23, def: 13, spd: 15 },
+          evolutions: [
+            { level: 1, name: { hun: "Fe", eng: "Fe" }, form: { hun: "Tündér", eng: "Fairy" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Selyem-Colugo", eng: "Silk Colugo" }, preferred_environment: { hun: "Zöld erdő", eng: "Green Forest" } },
+            { level: 2, name: { hun: "Fa", eng: "Fa" }, form: { hun: "Tünde", eng: "Elf" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Hófehér Hermelin-szarvas", eng: "Snow Ermine-Stag" }, preferred_environment: { hun: "Fénylő tisztás, város széle", eng: "Sunlit Glade, City Edge" } },
+            { level: 3, name: { hun: "Feather", eng: "Feather" }, form: { hun: "Szent", eng: "Saint" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Arany Íbisz", eng: "Golden Ibis" }, preferred_environment: { hun: "Őserdő szentélye, kolostorkert", eng: "Deep-Forest Sanctuary, Cloister Garden" } },
+            { level: 4, name: { hun: "Fel", eng: "Fel" }, form: { hun: "Kerub", eng: "Cherub" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Fény-Ocelot", eng: "Radiant Ocelot" }, preferred_environment: { hun: "Kristály-katedrális, lombkorona-város", eng: "Crystal Cathedral, Canopy City" } },
+            { level: 5, name: { hun: "Fal (ejtsd: Fél)", eng: "Fal (pronounced: Fél)" }, form: { hun: "Szeráf", eng: "Seraph" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Napszárnyú Griff", eng: "Sunwing Griffin" }, preferred_environment: { hun: "Égi kupola, napsugár-torony", eng: "Celestial Dome, Sunbeam Spire" } },
+            { level: 6, name: { hun: "F'hadark", eng: "F'hadark" }, form: { hun: "Isten", eng: "God" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Fénytrón (Napkör)", eng: "Throne of Light (Solar Halo)" }, preferred_environment: { hun: "Cealmyra zenitje, tiszta tudat tere", eng: "Zenith of Cealmyra, Plane of Pure Mind" } },
+          ],
+        },
+        {
+          id: "paraloid", name: "Paraloid", country: "Valendor",
+          sex: { hun: "Nő", eng: "Female" }, element: { hun: "Lélek", eng: "Soul" },
+          trait: { hun: "Eredet", eng: "Origin" },
+          philosophy: { hun: "Tér", eng: "Space" },
+          light_weapon: { hun: "Ostor", eng: "Whip" }, heavy_weapon: { hun: "Lánc", eng: "Chain" },
+          main_material: { hun: "Üveg", eng: "Glass" }, secondary_material: { hun: "Lélek, Kő", eng: "Soul, Stone" },
+          job: { hun: "Létté Lét - Lenni", eng: "Be Being" }, currency: { hun: "Pszi", eng: "Psy" },
+          main_skill: { hun: "Teleport", eng: "Teleport" }, passive: { hun: "Telekinézis", eng: "Telekinesis" },
+          origin: { hun: "Filozófia", eng: "Philosophy" },
+          base_stats: { hp: 110, atk: 10, mag_psy: 25, def: 11, spd: 20 },
+          evolutions: [
+            { level: 1, name: { hun: "Noiz'se", eng: "Noiz'se" }, form: { hun: "Gondolat - Hang", eng: "Think-Noise" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Visszhang-fodor", eng: "Echo Ripple" }, preferred_environment: { hun: "Mindenhol / Sehol", eng: "Everywhere / Nowhere" } },
+            { level: 2, name: { hun: "Qion'Tues", eng: "Qion'Tues" }, form: { hun: "Kérdés", eng: "Question" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Tükör-prizma", eng: "Mirror Prism" }, preferred_environment: { hun: "Két gondolat közötti rés", eng: "Gap Between Thoughts" } },
+            { level: 3, name: { hun: "Aure", eng: "Aure" }, form: { hun: "Aura", eng: "Aura" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Üveg-fonal (Térhurok)", eng: "Glass Thread (Spatial Loop)" }, preferred_environment: { hun: "Fajok határmezsgyéje, világok aurája", eng: "Borders of All Races, Aura of Worlds" } },
+            { level: 4, name: { hun: "Shadow", eng: "Shadow" }, form: { hun: "Árnyék", eng: "Shadow" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Árnyék-ugrás", eng: "Shadow Fold" }, preferred_environment: { hun: "Minden fény mögötti tér", eng: "Space Behind Every Light" } },
+            { level: 5, name: { hun: "Mean'swer", eng: "Mean'swer" }, form: { hun: "Válasz - Lény", eng: "Answer - Being" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Kibomló krónika", eng: "Unfolding Chronicle" }, preferred_environment: { hun: "Valendor szövete, narratív tér", eng: "Fabric of Valendor, Narrative Space" } },
+            { level: 6, name: { hun: "Beme", eng: "Beme" }, form: { hun: "Lét", eng: "Be" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Maga a Tér (Nincs hátas)", eng: "Space Itself (Transcends Mounts)" }, preferred_environment: { hun: "A teljes Valendor (Összes világrend)", eng: "All of Valendor (Every World Order)" } },
+          ],
+        },
+      ],
+      paraloid_lore: {
+        hun: "A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)",
+        eng: "The Paraloid (Being) is the secret narrator throughout without any sign; in the endgame, a race's divine evolution can unite with it to shape the world order. (Matter, Life, Time, Motion)",
+      },
+      elemental_alliances: [
+        { id: "order", pair: [{ hun: "Fény (Heliark)", eng: "Light (Heliark)" }, { hun: "Tűz (Drahmari)", eng: "Fire (Drahmari)" }], note: { hun: "Egymással kéz a kézben (Ördög - Isten), de távol", eng: "Hand in hand (Devil - God), yet far apart" }, outcome: { hun: "Rend", eng: "Order" } },
+        { id: "balance", pair: [{ hun: "Föld (Gorhûn)", eng: "Earth (Gorhûn)" }, { hun: "Levegő (Aerithar)", eng: "Air (Aerithar)" }], note: { hun: "Legközelebb egymáshoz (Ember - Nem ember )", eng: "Closest to each other (Human - Non-human)" }, outcome: { hun: "Egyensúly / Fejlődés", eng: "Balance / Evolution" } },
+        { id: "chaos", pair: [{ hun: "Víz (Xerián)", eng: "Water (Xerián)" }, { hun: "Sötét (Stelmar)", eng: "Dark (Stelmar)" }], note: { hun: "Természet - és Természet feletti ( Élet -Halál )", eng: "Nature and the Supernatural (Life - Death)" }, outcome: { hun: "Káosz", eng: "Chaos" } },
+      ],
+      sense_demons: [
+        { id: "v_eman", index: 1, name: "V'eman", sense: { hun: "Látás", eng: "Sight" }, organ: { hun: "Szem", eng: "Eye" }, medium: { hun: "Tér", eng: "Space" }, stimulus: { hun: "Fény", eng: "Light" }, measurement: { hun: "Szín", eng: "Color" }, sin_1: { hun: "Félelem", eng: "Fear" }, sin_2: { hun: "Látomás / Ómen", eng: "Vision / Omen" }, deadly_sin: { hun: "Kevélység / Gőg / Önmagasztalás (Belső)", eng: "Pride / Hubris / Self-Exaltation (Internal)" }, latin: "Superbia", primary_element: { hun: "Fény", eng: "Light" }, forms: { human_guise: { hun: "Elefántcsont köpenyes nemesi látnok", eng: "Ivory-robed noble seer" }, hidden_tell: { hun: "Arany prizma-szem kulcscsont-tetoválás és szemformájú monokli/szemüveg", eng: "Golden prism-eye collarbone tattoo & eye-shaped monocle/spectacles" }, other_race_guise: { hun: "Heliark (Fa · Tünde bölcs) — belső köpenyszegélyén hímzett arany szemekkel", eng: "Heliark (Fa · Light Elf Sage) — stitched golden eyes lining the inner cloak hem" } } },
+        { id: "hi_rd", index: 2, name: "Hi'rd", sense: { hun: "Hallás", eng: "Hearing" }, organ: { hun: "Fül", eng: "Ear" }, medium: { hun: "Anyag", eng: "Matter" }, stimulus: { hun: "Rezgés", eng: "Vibration" }, measurement: { hun: "Hz", eng: "Hz" }, sin_1: { hun: "Aggály", eng: "Anxiety" }, sin_2: { hun: "Telhetetlenség", eng: "Insatiability" }, deadly_sin: { hun: "Fösvénység / Kapzsiság (magadnak)", eng: "Greed / Avarice (for yourself)" }, latin: "Avaritia", primary_element: { hun: "Levegő", eng: "Air" }, forms: { human_guise: { hun: "Dörzsölt utazó kereskedő rétegzett okkersárga kabátban", eng: "Shrewd traveling broker in a layered ochre coat" }, hidden_tell: { hun: "Réz tölcsér-fülékszerek és apró csengős sétabot/gyűrűk", eng: "Stacked brass acoustic-horn ear-cuffs & tiny chime-bell cane/rings" }, other_race_guise: { hun: "Aerithar (Earl · Törp mester) — szakállába font apró réz hangvilla-csengőkkel", eng: "Aerithar (Earl · Air Dwarf Artificer) — tiny brass tuning-fork bells braided into his beard" } } },
+        { id: "ari_s", index: 3, name: "Ari's", sense: { hun: "Tapintás", eng: "Touch" }, organ: { hun: "Bőr ideg", eng: "Skin Nerves" }, medium: { hun: "Felület", eng: "Surface" }, stimulus: { hun: "Hő - Nyomás - Fájdalom - Felület (Tér)", eng: "Heat - Pressure - Pain - Surface (Space)" }, measurement: { hun: "Hideg - Meleg", eng: "Cold - Hot" }, sin_1: { hun: "Gyötrelem", eng: "Torment" }, sin_2: { hun: "Undor", eng: "Disgust" }, deadly_sin: { hun: "Bujaság", eng: "Lust" }, latin: "Luxuria", primary_element: { hun: "Tűz", eng: "Fire" }, forms: { human_guise: { hun: "Bársonyruhába öltözött karizmatikus művész", eng: "Velvet-clad charismatic artisan" }, hidden_tell: { hun: "Nyakán és vállán futó izzó vörös-jégkék idegtetoválás és hő-fagy karperecek", eng: "Glowing red-ember & frost-blue nerve tattoo curling up shoulder/neck & twin thermal bracelets" }, other_race_guise: { hun: "Drahmari (Drohma · Incubus) — forró parázs és jégkék szikrákkal izzó mandzsetták", eng: "Drahmari (Drohma · Fire Incubus) — cuffs flickering with both hot ember flames & icy-blue sparks" } } },
+        { id: "yell_owe", index: 4, name: "Yell\"Owe", sense: { hun: "Ízlelés", eng: "Taste" }, organ: { hun: "Nyelv", eng: "Tongue" }, medium: { hun: "Test", eng: "Body" }, stimulus: { hun: "Íz", eng: "Flavor" }, measurement: { hun: "Umami, Savanyú, Keserű, Édes, Csípős/Fűszeres, Sós", eng: "Umami, Sour, Bitter, Sweet, Spicy, Salty" }, sin_1: { hun: "Önzés", eng: "Selfishness" }, sin_2: { hun: "Kétség", eng: "Doubt" }, deadly_sin: { hun: "Irigység (mástól)", eng: "Envy (of others)" }, latin: "Invidia", primary_element: { hun: "Víz", eng: "Water" }, forms: { human_guise: { hun: "Smaragdselyem ruhás előkelő borszakértő / lakomamester", eng: "Emerald-silk banquet sommelier" }, hidden_tell: { hun: "Arany kígyónyelv-nyakék, jáde fűszerfiola és halvány zöld pikkely-henna az ujjakon", eng: "Golden serpent-tongue choker, jade spice-vial charm & faint green scale henna on fingers" }, other_race_guise: { hun: "Xerián (zZil · Gyíkember sámán) — arany kóstolókehely és smaragd fűszeramulett", eng: "Xerián (zZil · Lizardfolk Shaman) — gleaming golden tasting chalice & emerald spice charms" } } },
+        { id: "const_aid", index: 5, name: "Const'aid", sense: { hun: "Szaglás", eng: "Smell" }, organ: { hun: "Orr", eng: "Nose" }, medium: { hun: "Levegő", eng: "Air" }, stimulus: { hun: "Szag", eng: "Scent" }, measurement: { hun: "1000 / intenzitás", eng: "1000 / Intensity" }, sin_1: { hun: "Kétely", eng: "Uncertainty" }, sin_2: { hun: "Káosz", eng: "Chaos" }, deadly_sin: { hun: "Torkosság", eng: "Gluttony" }, latin: "Gula", primary_element: { hun: "Levegő", eng: "Air" }, forms: { human_guise: { hun: "Jókedvű, testes parfümkészítő hímzett szilva-sáfrány kabátban", eng: "Jovial portly perfumer in embroidered plum-and-saffron coat" }, hidden_tell: { hun: "Áttört réz füstölő-medál és színes füstspirál-hímzés a ruhaujjon", eng: "Perforated brass incense-censer locket & swirling colored smoke embroidery on sleeves" }, other_race_guise: { hun: "Xerián (Xie Xie · Panda/Medve sámán) — övéről lógó réz füstölők színes illatfüsttel", eng: "Xerián (Xie Xie · Panda/Bear Shaman) — belt brass censers trailing colorful fragrant smoke" } } },
+        { id: "soolee_th", index: 6, name: "Soolee'th", sense: { hun: "Egyensúly", eng: "Balance" }, organ: { hun: "Csont csiga", eng: "Inner Ear (Cochlea)" }, medium: { hun: "Talaj", eng: "Ground" }, stimulus: { hun: "Bizonyság", eng: "Certainty" }, measurement: { hun: "Stabilitás", eng: "Stability" }, sin_1: { hun: "Csalás", eng: "Deceit" }, sin_2: { hun: "Tévképzet", eng: "Delusion" }, deadly_sin: { hun: "Restség / Lustaság", eng: "Sloth" }, latin: "Acedia", primary_element: { hun: "Föld", eng: "Earth" }, forms: { human_guise: { hun: "Nyugodt, mezítlábas remete-szerzetes kőszürke vászonban", eng: "Calm barefoot hermit-monk in stone-grey linen" }, hidden_tell: { hun: "Csigavonalú nautilus-medál és tökéletesen egyensúlyozó kavics-tetoválás az alkaron", eng: "Nautilus-spiral medallion & perfectly balanced pebble-stack forearm tattoo" }, other_race_guise: { hun: "Gorhûn (Gollh · Kőtroll remete) — bronz vállvértjébe vésett belsőfül-csiga és lebegő kavicsok", eng: "Gorhûn (Gollh · Stone-Troll Hermit) — cochlea-spiral carved into bronze pauldron & floating pebbles" } } },
+        { id: "horelaa_th", index: 7, name: "Horelaa'th", sense: { hun: "Idő", eng: "Time" }, organ: { hun: "Agy", eng: "Brain" }, medium: { hun: "Minden", eng: "Everything" }, stimulus: { hun: "Tudat", eng: "Consciousness" }, measurement: { hun: "Jelen - Múlt - Jövő", eng: "Present - Past - Future" }, sin_1: { hun: "Állandóság", eng: "Permanence" }, sin_2: { hun: "Halál", eng: "Death" }, deadly_sin: { hun: "Harag", eng: "Wrath" }, latin: "Ira", primary_element: { hun: "Sötét", eng: "Dark" }, forms: { human_guise: { hun: "Szigorú, fekete kabátos órásmester / levéltáros", eng: "Stern black-coated watchmaker / archivist" }, hidden_tell: { hun: "Repedt napfogyatkozás-zsebóra lánc és karmazsin óramű-tetoválás a kézfejen", eng: "Fractured eclipse pocket-watch chain & crimson clockwork tattoos across the knuckles" }, other_race_guise: { hun: "Stelmar (Stain · Ősvámpír nemes) — repedt homokóra-napfogyatkozás nyakkendőtűvel", eng: "Stelmar (Stain · Elder Vampire Noble) — fractured eclipse-hourglass cravat pin" } } },
+        { id: "v_ale_ekor", index: 8, name: "V'Ale'Ekor", sense: { hun: "Térérzék (Propriocepció)", eng: "Spatial Sense (Proprioception)" }, organ: { hun: "Izom", eng: "Muscle" }, medium: { hun: "Önmaga", eng: "Self" }, stimulus: { hun: "Tudat", eng: "Consciousness" }, measurement: { hun: "Tudat Test", eng: "Mind & Body" }, sin_1: { hun: "Ártó", eng: "Malice" }, sin_2: { hun: "Hazugság - Pletyka", eng: "Lies - Gossip" }, deadly_sin: { hun: "Hiúság (Külső)", eng: "Vanity (External)" }, latin: "Vanitas", primary_element: { hun: "Lélek", eng: "Soul" }, forms: { human_guise: { hun: "Teátrális, lila brokátba öltözött színész / szabó", eng: "Theatrical aristocratic actor in violet brocade" }, hidden_tell: { hun: "Tükörszilánk hajtókatű, ezüst bábzsinór-kesztyű és geometrikus arcfestés/maszk", eng: "Faceted mirror-shard lapel brooch, silver puppet-thread gloves & theater mask/face lines" }, other_race_guise: { hun: "Paraloid (Aure / Shadow · Prizma-lény) — tükörmaszk és ezüst marionett-szálak", eng: "Paraloid (Aure / Shadow · Astral Prism-Being) — mirrored theater mask & silver marionette threads" } } },
+      ],
+      horsemen: [
+        { id: "pestilence", index: 1, name: { hun: "Pestis", eng: "Pestilence" }, color: { hun: "Fehér", eng: "White" }, symbol: { hun: "üres palackból láthatatlan gőz", eng: "invisible vapor from an empty vial" }, wearable_item: { hun: "Nyaklánc", eng: "Necklace" }, item_color: { hun: "Fehér", eng: "White" }, item_motif: { hun: "palackból áramló köd mintája, kis buborékokkal", eng: "mist flowing from a vial pattern, with tiny bubbles" }, description: { hun: "Fehér lovon érkezett, teste áttetsző volt, amerre elhaladt, a lehelet megbetegítette a levegőt, a víz megkeseredett, a hús lázban égett.", eng: "He arrived on a white horse with a translucent body; wherever he passed, his breath poisoned the air, water turned bitter, and flesh burned with fever." } },
+        { id: "war", index: 2, name: { hun: "Háború", eng: "War" }, color: { hun: "Vörös", eng: "Red" }, symbol: { hun: "kard, ami soha nem rozsdásodik", eng: "a sword that never rusts" }, wearable_item: { hun: "Gyűrű", eng: "Ring" }, item_color: { hun: "Vörös", eng: "Red" }, item_motif: { hun: "penge / kard formájú pecsét a gyűrű tetején", eng: "blade / sword-shaped seal atop the ring" }, description: { hun: "Vörös lovon vágtatott, nyomában testvér fordult testvér ellen, város emelkedett város ellen. Ő nem ölte meg az embereket — elvette tőlük a békét.", eng: "He galloped on a red horse; in his wake brother turned against brother and city rose against city. He did not kill people — he took away their peace." } },
+        { id: "famine", index: 3, name: { hun: "Ínség", eng: "Famine" }, color: { hun: "Fekete", eng: "Black" }, symbol: { hun: "mérleg, amin soha nem egyensúlyoz a súly", eng: "a scale whose weights never balance" }, wearable_item: { hun: "Öv", eng: "Belt" }, item_color: { hun: "Fekete", eng: "Black" }, item_motif: { hun: "kis mérleg súlyok mintája végig az övön", eng: "pattern of small scale weights running along the belt" }, description: { hun: "Fekete lovon ült, kezében mérleg. Megmérte a kenyeret, a vizet, az életet. Amerre járt, minden romlásnak indult, és az éhség lassan tanult járni.", eng: "He rode a black horse, holding a scale. He weighed bread, water, and life itself. Wherever he went, everything fell into decay, and hunger slowly learned to walk." } },
+        { id: "calamity", index: 4, name: { hun: "Vész", eng: "Calamity" }, color: { hun: "Barna", eng: "Brown" }, symbol: { hun: "ütőfok, ami a földet rázza", eng: "a maul that shakes the earth" }, wearable_item: { hun: "Csizma", eng: "Boots" }, item_color: { hun: "Barna", eng: "Brown" }, item_motif: { hun: "talpon repedt föld / rengésminták", eng: "cracked earth / tremor patterns on the soles" }, description: { hun: "Barna lova alatt megrepedt a föld. Tenger emelkedett, hegy omlott, ég gyulladt. Nem válogatott — városokat, erdőket és nemzeteket döntött el egyetlen lépéssel.", eng: "Beneath his brown horse the earth cracked open. Seas rose, mountains crumbled, and skies ignited. He did not discriminate — toppling cities, forests, and nations with a single step." } },
+        { id: "madness", index: 5, name: { hun: "Őrült", eng: "Madness" }, color: { hun: "Lila", eng: "Purple" }, symbol: { hun: "szétfutó homokóra", eng: "a shattering hourglass" }, wearable_item: { hun: "Karkötő", eng: "Bracelet" }, item_color: { hun: "Lila", eng: "Purple" }, item_motif: { hun: "homokóra formájú kis medál, folyó homok mozgása látszik", eng: "small hourglass-shaped pendant showing the motion of flowing sand" }, description: { hun: "Lila lovon jött, alakja folyton változott. Gondolatokat tört szét, értelmet csavart ki, emlékeket kevert össze. Véletlenszerű, állandóan változó, értelmetlen káoszt hagyott maga után.", eng: "He came on a purple horse, his form ever-shifting. He shattered thoughts, twisted meaning, and scrambled memories, leaving behind random, constantly shifting, senseless chaos." } },
+        { id: "liar", index: 6, name: { hun: "Hazug", eng: "Liar" }, color: { hun: "Szürke", eng: "Grey" }, symbol: { hun: "tükröző kalap, ami torzítja a valóságot", eng: "a mirrored hat that distorts reality" }, wearable_item: { hun: "Kalap / Kapucni", eng: "Hat / Hood" }, item_color: { hun: "Szürke", eng: "Grey" }, item_motif: { hun: "elmosódott, tükröződő vonalak mintázata az anyagon", eng: "blurred, reflective line patterns across the fabric" }, description: { hun: "Szürke ködből lépett elő, arca nem volt, csak tükröződés. Igazat és hamisat összekevert, míg senki sem tudta, mit lát. Az emberek önként követték.", eng: "He stepped out of grey mist with no face, only reflection. He blended truth and falsehood until no one knew what they were seeing. People followed him willingly." } },
+        { id: "death", index: 7, name: { hun: "Halál", eng: "Death" }, color: { hun: "Halovány zöld", eng: "Pale Green" }, symbol: { hun: "sarló, amely csak begyűjt, nem sebez", eng: "a sickle that only reaps, never wounds" }, wearable_item: { hun: "Köpeny / Sál", eng: "Cloak / Scarf" }, item_color: { hun: "Halovány zöld", eng: "Pale Green" }, item_motif: { hun: "sarló motívum a szegélyen, finoman leng a mozgásra", eng: "sickle motif along the hem, swaying gently with movement" }, description: { hun: "Halovány zöld lovon érkezett, mögötte csend járt. Nem sietett, nem fenyegetett. Csak begyűjtött mindent, amit a többiek hátrahagytak.", eng: "He arrived on a pale green horse with silence trailing behind. He neither hurried nor threatened. He simply gathered everything the others had left behind." } },
+      ],
+      fauna: [
+        { id: "birds", category: { hun: "Madár", eng: "Birds" }, entries: [{ name: "Kivi" }, { name: "Kakapo" }, { name: "Álmosmadár", note: "Kecskefejő / Dragon" }, { name: "Papucscsőrű" }, { name: "Ibisz" }] },
+        { id: "reptiles", category: { hun: "Hüllő", eng: "Reptiles" }, entries: [{ name: "Hydrosaurus" }, { name: "Gaviál" }, { name: "Repülő gyík" }, { name: "Axolotl" }] },
+        { id: "fish", category: { hun: "Hal", eng: "Fish & Aquatic" }, entries: [{ name: "Irukandzsi" }, { name: "Candiru" }, { name: "Repülőhal" }, { name: "Szíjhal" }, { name: "Kőhal" }, { name: "Kéksárkány" }] },
+        { id: "mammals", category: { hun: "Emlős", eng: "Mammals" }, entries: [{ name: "Maned wolf" }, { name: "Cibetmacska", note: "Binturong" }, { name: "Ocelot" }, { name: "Jaguarundi" }, { name: "Repülő Mókus" }, { name: "Nagy orrú repülőkutya" }, { name: "Colugo" }, { name: "Törpe hangyász" }, { name: "Fakúszókenguru" }, { name: "Vörös panda" }, { name: "Okapi" }, { name: "Ormányos Medve" }, { name: "Szajga", note: "Nyest, Nyuszt, Görény" }, { name: "Hermelin" }] },
+      ],
+    };
+
+    // Hydrate computed RPG stats & evo costs matching Stats_Progression formulas
+    const DATA = (() => {
+      const tierByLvl = Object.fromEntries(RAW.meta.tier_curve.map((tc) => [tc.level, tc]));
+      const roundHalfEven = (x) => {
+        const f = Math.floor(x);
+        const d = x - f;
+        if (Math.abs(d - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+        return Math.round(x);
+      };
+      const races = RAW.races.map((r) => {
+        const b = r.base_stats;
+        const evolutions = r.evolutions.map((e) => {
+          const tc = tierByLvl[e.level];
+          const m = tc.multiplier;
+          const hp = Math.round(b.hp * m);
+          const atk = Math.round(b.atk * m);
+          const mag_psy = Math.round(b.mag_psy * m);
+          const def = Math.round(b.def * m);
+          const spd = Math.round(b.spd * m);
+          const power_rating = roundHalfEven(hp / 10 + atk + mag_psy + def + spd);
+          const lifespan_years =
+            e.lifespan.eng === "immortal"
+              ? { hun: "Végtelen (∞)", eng: "Infinite (∞)" }
+              : e.lifespan.eng === "short"
+              ? 40 + (e.level - 1) * 15
+              : 180 + (e.level - 1) * 140;
+          const evo_cost =
+            e.level === 1
+              ? { hun: "—", eng: "—" }
+              : { hun: `${tc.currency_cost} ${r.currency.hun}`, eng: `${tc.currency_cost} ${r.currency.eng}` };
+          const evo_materials =
+            e.level === 1
+              ? { hun: "—", eng: "—" }
+              : {
+                  hun: `${tc.main_material_qty} ${r.main_material.hun} + ${tc.secondary_material_qty} ${r.secondary_material.hun}`,
+                  eng: `${tc.main_material_qty} ${r.main_material.eng} + ${tc.secondary_material_qty} ${r.secondary_material.eng}`,
+                };
+          return {
+            ...e,
+            lifespan_years,
+            stats: { tier_multiplier: m, hp, atk, mag_psy, def, spd, power_rating },
+            evolution_cost: {
+              currency_amount: tc.currency_cost,
+              main_material_qty: tc.main_material_qty,
+              secondary_material_qty: tc.secondary_material_qty,
+              currency_label: evo_cost,
+              materials_label: evo_materials,
+            },
+          };
+        });
+        return { ...r, evolutions };
+      });
+      return { ...RAW, races };
+    })();
+
+    const UI = {
+      hun: {
+        subtitle: "Világépítő Kódex",
+        langLabel: "Nyelv:",
+        stats: (c) => `${c.races} faj · ${c.evolution_tiers} evolúció · ${c.sense_demons} érzék-démon · ${c.horsemen} lovas · ${c.fauna_entries} fauna`,
+        searchPlaceholder: "Keresés faj, hátas, démon, lovas...",
+        tabs: {
+          races: "Fajok & Evolúció",
+          stats: "Statisztikák & Skála",
+          alliances: "Elemi Szövetségek",
+          demons: "Érzék-Démonok",
+          horsemen: "A 7 Lovas",
+          fauna: "Fauna",
+        },
+        compareToggle: "Összehasonlító táblázat",
+        detailToggle: "Faj adatlap",
+        country: "Ország",
+        element: "Természeti elem",
+        philosophy: "Filozófia",
+        trait: "Jellemző",
+        origin: "Eredet",
+        sex: "Nem",
+        job: "Foglalkozás",
+        currency: "Valuta",
+        weapons: "Fegyverzet",
+        lightWeapon: "Könnyű",
+        heavyWeapon: "Nehéz",
+        materials: "Nyersanyagok",
+        abilities: "Képességek",
+        mainSkill: "Fő képesség",
+        passive: "Paszív",
+        evoTrack: "Evolúciós láncolat (1–6. szint · Hátasok, Környezet & Statisztikák)",
+        levelPrefix: "Szint",
+        lifespan: "Élettartam",
+        yearsUnit: "év",
+        mount: "Hátas",
+        environment: "Környezet",
+        evoCost: "Evolúciós költség",
+        power: "Erőpont",
+        tierSliderLabel: "Megjelenített evolúciós szint:",
+        tierMultiplier: "Szorzó",
+        tierCurveTitle: "Szint Skála & Költséggörbe (1–3–5–7–9–10)",
+        baseCol: "Alap",
+        currencyCostCol: "Valuta költség",
+        mainMatQtyCol: "1. nyersanyag",
+        secMatQtyCol: "2. nyersanyag",
+        narratorTitle: "Titkos narrátor — Paraloid Lore",
+        allianceDiagramHint: "Kattints bármelyik csomópontra a faj megnyitásához",
+        centerLabel: "Középpont / Narrátor",
+        allElements: "Összes elem",
+        organ: "Szerv",
+        medium: "Média",
+        stimulus: "Inger / Hatás",
+        measurement: "Mérés",
+        sins: "Bűnök",
+        deadlySin: "Főbűn",
+        humanGuise: "Emberi álca",
+        hiddenTell: "Rejtett jel",
+        otherRaceGuise: "Más fajú álca",
+        symbol: "Szimbólum / Attribútum",
+        motif: "Tárgy mintázata / jel",
+        noMatches: "Nincs találat a keresési feltételre.",
+        searchMatches: (n) => `${n} találat a kódexben:`,
+        raceCol: "Faj",
+      },
+      eng: {
+        subtitle: "Worldbuilding Codex",
+        langLabel: "Language:",
+        stats: (c) => `${c.races} races · ${c.evolution_tiers} evolutions · ${c.sense_demons} sense-demons · ${c.horsemen} horsemen · ${c.fauna_entries} fauna`,
+        searchPlaceholder: "Search races, mounts, demons, horsemen...",
+        tabs: {
+          races: "Races & Evolutions",
+          stats: "Stats & Scaling",
+          alliances: "Elemental Alliances",
+          demons: "Sense-Demons",
+          horsemen: "7 Horsemen",
+          fauna: "Fauna",
+        },
+        compareToggle: "Compare All 7",
+        detailToggle: "Race Dossier",
+        country: "Country",
+        element: "Natural Element",
+        philosophy: "Philosophy",
+        trait: "Trait",
+        origin: "Origin",
+        sex: "Sex",
+        job: "Job",
+        currency: "Currency",
+        weapons: "Weapons",
+        lightWeapon: "Light",
+        heavyWeapon: "Heavy",
+        materials: "Materials",
+        abilities: "Abilities",
+        mainSkill: "Main Skill",
+        passive: "Passive",
+        evoTrack: "Evolution Ladder (Levels 1–6 · Mounts, Habitats & RPG Stats)",
+        levelPrefix: "Lv",
+        lifespan: "Lifespan",
+        yearsUnit: "yrs",
+        mount: "Mount",
+        environment: "Habitat",
+        evoCost: "Evo Cost",
+        power: "Power",
+        tierSliderLabel: "Inspect Evolution Level:",
+        tierMultiplier: "Multiplier",
+        tierCurveTitle: "Tier Curve & Evolution Costs (1–3–5–7–9–10)",
+        baseCol: "Base",
+        currencyCostCol: "Currency Cost",
+        mainMatQtyCol: "Primary Mat",
+        secMatQtyCol: "Secondary Mat",
+        narratorTitle: "Hidden Narrator — Paraloid Lore",
+        allianceDiagramHint: "Click any node to jump to its race dossier",
+        centerLabel: "Center / Narrator",
+        allElements: "All Elements",
+        organ: "Organ",
+        medium: "Medium",
+        stimulus: "Stimulus",
+        measurement: "Measurement",
+        sins: "Sins",
+        deadlySin: "Deadly Sin",
+        humanGuise: "Human Guise",
+        hiddenTell: "Hidden Tell",
+        otherRaceGuise: "Other-Race Guise",
+        symbol: "Symbol / Attribute",
+        motif: "Item Pattern / Mark",
+        noMatches: "No entries match your search.",
+        searchMatches: (n) => `${n} matches across the codex:`,
+        raceCol: "Race",
+      },
+    };
+
+    const RACE_ACCENT = {
+      aerithar: "var(--chart-1)",
+      gorhun: "var(--chart-2)",
+      drahmari: "var(--chart-5)",
+      xerian: "var(--chart-3)",
+      stelmar: "var(--chart-4)",
+      heliark: "var(--chart-6)",
+      paraloid: "var(--primary)",
+    };
+
+    const state = {
+      lang: "hun",
+      tab: "races",
+      selectedRaceId: "aerithar",
+      compareMode: false,
+      statsLevel: 1,
+      demonElementFilter: "all",
+      query: "",
+    };
+
+    const t = (v) => {
+      if (v === null || v === undefined) return "";
+      if (typeof v === "string" || typeof v === "number") return String(v);
+      return v[state.lang] ?? v.hun ?? "";
+    };
+
+    const fmtYears = (y) => {
+      if (typeof y === "number") return `${y} ${UI[state.lang].yearsUnit}`;
+      return t(y);
+    };
+
+    const esc = (s) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const matchesQuery = (obj, q) => (!q ? true : JSON.stringify(obj).toLowerCase().includes(q));
+
+    function getCountsByTab(q) {
+      if (!q) return null;
+      const raceMatches = DATA.races.filter((r) => matchesQuery(r, q)).length;
+      return {
+        races: raceMatches,
+        stats: raceMatches,
+        alliances: DATA.elemental_alliances.filter((a) => matchesQuery(a, q)).length,
+        demons: DATA.sense_demons.filter((d) => matchesQuery(d, q)).length,
+        horsemen: DATA.horsemen.filter((h) => matchesQuery(h, q)).length,
+        fauna: DATA.fauna.reduce((sum, cat) => sum + cat.entries.filter((e) => matchesQuery(e, q) || matchesQuery(cat.category, q)).length, 0),
+      };
+    }
+
+    function renderHeader() {
+      const u = UI[state.lang];
+      document.documentElement.lang = state.lang === "hun" ? "hu" : "en";
+      document.getElementById("subtitle-badge").textContent = u.subtitle;
+      document.getElementById("stats-line").textContent = u.stats(DATA.meta.counts);
+      document.getElementById("lang-label").textContent = u.langLabel;
+
+      const searchEl = document.getElementById("search-input");
+      searchEl.placeholder = u.searchPlaceholder;
+      document.getElementById("clear-search").classList.toggle("hidden", !state.query);
+
+      const btnHun = document.getElementById("btn-hun");
+      const btnEng = document.getElementById("btn-eng");
+      const activeCls = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+      const idleCls = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      btnHun.className = `px-3 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "hun" ? activeCls : idleCls}`;
+      btnEng.className = `px-3 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "eng" ? activeCls : idleCls}`;
+
+      const tabBar = document.getElementById("tab-bar");
+      const tabKeys = ["races", "stats", "alliances", "demons", "horsemen", "fauna"];
+      tabBar.innerHTML = tabKeys
+        .map((key) => {
+          const isActive = state.tab === key;
+          return `<button type="button" data-tab="${key}" role="tab" aria-selected="${isActive}"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+              isActive
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+            }">${esc(u.tabs[key])}</button>`;
+        })
+        .join("");
+
+      const banner = document.getElementById("search-banner");
+      const q = state.query.trim().toLowerCase();
+      if (!q) {
+        banner.classList.add("hidden");
+      } else {
+        const counts = getCountsByTab(q);
+        const total = counts.races + counts.alliances + counts.demons + counts.horsemen + counts.fauna;
+        banner.classList.remove("hidden");
+        document.getElementById("search-summary").textContent = u.searchMatches(total);
+        document.getElementById("search-jump-pills").innerHTML = tabKeys
+          .filter((k) => counts[k] > 0)
+          .map(
+            (k) => `<button type="button" data-jump-tab="${k}" class="px-2.5 py-0.5 rounded-full text-xs border border-[var(--border)] ${
+              state.tab === k
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                : "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]"
+            }">${esc(u.tabs[k])} (${counts[k]})</button>`
+          )
+          .join("");
+      }
+    }
+
+    function statCard(label, value) {
+      return `
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)]">${esc(label)}</div>
+          <div class="text-sm font-semibold text-[var(--foreground)] mt-0.5 break-words">${esc(value)}</div>
+        </div>
+      `;
+    }
+
+    function renderRaces() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const visibleRaces = DATA.races.filter((r) => matchesQuery(r, q));
+
+      if (visibleRaces.length === 0) {
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
+      }
+
+      if (!visibleRaces.some((r) => r.id === state.selectedRaceId)) {
+        state.selectedRaceId = visibleRaces[0].id;
+      }
+
+      const topControls = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${visibleRaces
+              .map((r) => {
+                const active = !state.compareMode && r.id === state.selectedRaceId;
+                const dot = RACE_ACCENT[r.id] || "var(--primary)";
+                return `<button type="button" data-race="${r.id}"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                    active
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                      : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+                  }">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? "var(--primary-foreground)" : dot}"></span>
+                  <span>${esc(r.name)}</span>
+                  <span class="opacity-75">· ${esc(t(r.element))}</span>
+                </button>`;
+              })
+              .join("")}
+          </div>
+          <button type="button" id="toggle-compare"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:border-[var(--primary)] shrink-0">
+            ${esc(state.compareMode ? u.detailToggle : u.compareToggle)}
+          </button>
+        </div>
+      `;
+
+      if (state.compareMode) {
+        const rows = visibleRaces
+          .map((r) => {
+            const dot = RACE_ACCENT[r.id] || "var(--primary)";
+            const l6 = r.evolutions[5].stats.power_rating;
+            return `
+              <tr class="border-t border-[var(--card-border)] hover:bg-[var(--content)] cursor-pointer" data-open-race="${r.id}">
+                <td class="px-3 py-2.5 font-semibold whitespace-nowrap"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${dot}"></span>${esc(r.name)}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${esc(r.country)}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.element))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.philosophy))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.job))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.currency))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.light_weapon))} / ${esc(t(r.heavy_weapon))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${esc(t(r.main_skill))} / ${esc(t(r.passive))}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap font-mono tabular-nums font-semibold">${l6}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          ${topControls}
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.raceCol)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.country)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.element)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.philosophy)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.job)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.currency)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.weapons)}</th>
+                    <th class="px-3 py-2.5 font-semibold">${esc(u.abilities)}</th>
+                    <th class="px-3 py-2.5 font-semibold">Lv6 ${esc(u.power)}</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      const race = visibleRaces.find((r) => r.id === state.selectedRaceId) || visibleRaces[0];
+      const accent = RACE_ACCENT[race.id] || "var(--primary)";
+
+      const paraloidCallout =
+        race.id === "paraloid"
+          ? `
+          <div class="bg-[var(--content)] border-l-4 rounded-lg p-3.5 text-xs space-y-1" style="border-left-color:var(--primary)">
+            <div class="font-semibold text-[var(--foreground)]">${esc(u.narratorTitle)}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${esc(t(DATA.paraloid_lore))}</p>
+          </div>
+        `
+          : "";
+
+      const evoCards = race.evolutions
+        .map((evo) => {
+          const isImmortal = evo.lifespan.eng === "immortal";
+          const isLong = evo.lifespan.eng === "long";
+          const lifeBadgeStyle = isImmortal
+            ? "border-color:var(--primary); color:var(--primary)"
+            : isLong
+            ? "border-color:var(--success); color:var(--success)"
+            : "border-color:var(--warning); color:var(--warning)";
+          const qHit = q && matchesQuery(evo, q);
+          const s = evo.stats;
+          return `
+            <div class="bg-[var(--content)] border rounded-xl p-3.5 flex flex-col justify-between gap-3 ${
+              qHit ? "border-[var(--primary)]" : "border-[var(--card-border)]"
+            }">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                    ${esc(u.levelPrefix)} ${evo.level} · &times;${s.tier_multiplier}
+                  </span>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full border" style="${lifeBadgeStyle}">
+                    ${esc(t(evo.lifespan))} · ${esc(fmtYears(evo.lifespan_years))}
+                  </span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <div class="text-base font-bold text-[var(--foreground)]">${esc(t(evo.name))}</div>
+                  <span class="text-xs font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${esc(u.power)} ${s.power_rating}</span>
+                </div>
+                <div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(t(evo.form))}</div>
+              </div>
+
+              <!-- Compact RPG Stat Grid -->
+              <div class="grid grid-cols-5 gap-1 text-center text-xs bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5 font-mono tabular-nums">
+                <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold text-[var(--foreground)]">${s.hp}</div></div>
+                <div><div class="text-[var(--muted-foreground)]">ATK</div><div class="font-semibold text-[var(--foreground)]">${s.atk}</div></div>
+                <div><div class="text-[var(--muted-foreground)]">MAG</div><div class="font-semibold text-[var(--foreground)]">${s.mag_psy}</div></div>
+                <div><div class="text-[var(--muted-foreground)]">DEF</div><div class="font-semibold text-[var(--foreground)]">${s.def}</div></div>
+                <div><div class="text-[var(--muted-foreground)]">SPD</div><div class="font-semibold text-[var(--foreground)]">${s.spd}</div></div>
+              </div>
+
+              <!-- Mount, Habitat & Evo Cost -->
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-1 text-xs text-[var(--muted-foreground)]">
+                <div><span class="font-medium text-[var(--foreground)]">${esc(u.mount)}:</span> ${esc(t(evo.mount))}</div>
+                <div><span class="font-medium text-[var(--foreground)]">${esc(u.environment)}:</span> ${esc(t(evo.preferred_environment))}</div>
+                ${
+                  evo.level > 1
+                    ? `<div><span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}</div>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        ${topControls}
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-3.5 h-10 rounded-full shrink-0" style="background:${accent}"></div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${esc(race.name)}</h2>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(race.country)}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${esc(t(race.sex))}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(t(race.trait))}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-medium">${esc(u.element)}: <strong>${esc(t(race.element))}</strong></span>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-medium">${esc(u.philosophy)}: <strong>${esc(t(race.philosophy))}</strong></span>
+            </div>
+          </div>
+
+          ${paraloidCallout}
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            ${statCard(u.origin, t(race.origin))}
+            ${statCard(u.job, t(race.job))}
+            ${statCard(u.currency, t(race.currency))}
+            ${statCard(`${u.lightWeapon} / ${u.heavyWeapon}`, `${t(race.light_weapon)} · ${t(race.heavy_weapon)}`)}
+            ${statCard(u.materials, `${t(race.main_material)} · ${t(race.secondary_material)}`)}
+            ${statCard(`${u.mainSkill} / ${u.passive}`, `${t(race.main_skill)} · ${t(race.passive)}`)}
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(u.evoTrack)}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${evoCards}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStats() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const lvl = state.statsLevel;
+      const tc = DATA.meta.tier_curve[lvl - 1];
+      const visibleRaces = DATA.races.filter((r) => matchesQuery(r, q));
+
+      const maxVals = {
+        hp: 140 * tc.multiplier,
+        atk: 25 * tc.multiplier,
+        mag_psy: 25 * tc.multiplier,
+        def: 25 * tc.multiplier,
+        spd: 25 * tc.multiplier,
+      };
+
+      const barRow = (label, val, max, color) => {
+        const pct = Math.min(100, Math.round((val / max) * 100));
+        return `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-10 text-[var(--muted-foreground)] font-mono shrink-0">${label}</span>
+            <div class="flex-1 h-2 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${color}"></div>
+            </div>
+            <span class="w-10 text-right font-mono tabular-nums font-semibold text-[var(--foreground)] shrink-0">${val}</span>
+          </div>
+        `;
+      };
+
+      const sliderHeader = `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(u.tabs.stats)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(u.tierCurveTitle)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="stats-level-slider" class="text-xs text-[var(--muted-foreground)]">${esc(u.tierSliderLabel)}</label>
+              <input id="stats-level-slider" type="range" min="1" max="6" value="${lvl}" class="accent-[var(--primary)] w-32 sm:w-40" />
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+                ${esc(u.levelPrefix)} ${lvl} (&times;${tc.multiplier})
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${visibleRaces
+              .map((r) => {
+                const evo = r.evolutions[lvl - 1];
+                const s = evo.stats;
+                const accent = RACE_ACCENT[r.id] || "var(--primary)";
+                return `
+                  <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5 hover:border-[var(--primary)] cursor-pointer" data-open-race="${r.id}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent}"></span>
+                          <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(r.name)}</h3>
+                          <span class="text-xs text-[var(--muted-foreground)]">· ${esc(t(evo.name))}</span>
+                        </div>
+                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(t(evo.form))} · ${esc(fmtYears(evo.lifespan_years))}</div>
+                      </div>
+                      <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">${s.power_rating}</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${barRow("HP", s.hp, maxVals.hp, "var(--success)")}
+                      ${barRow("ATK", s.atk, maxVals.atk, "var(--error)")}
+                      ${barRow("MAG", s.mag_psy, maxVals.mag_psy, "var(--primary)")}
+                      ${barRow("DEF", s.def, maxVals.def, "var(--warning)")}
+                      ${barRow("SPD", s.spd, maxVals.spd, "var(--chart-1)")}
+                    </div>
+                    ${
+                      lvl > 1
+                        ? `<div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+                            <span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}
+                          </div>`
+                        : ""
+                    }
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      `;
+
+      const curveTable = `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-[var(--card-border)] text-xs font-bold text-[var(--foreground)]">${esc(u.tierCurveTitle)}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">${esc(u.levelPrefix)}</th>
+                  <th class="px-3 py-2 font-semibold">${esc(u.tierMultiplier)}</th>
+                  <th class="px-3 py-2 font-semibold">${esc(u.currencyCostCol)}</th>
+                  <th class="px-3 py-2 font-semibold">${esc(u.mainMatQtyCol)}</th>
+                  <th class="px-3 py-2 font-semibold">${esc(u.secMatQtyCol)}</th>
+                </tr>
+              </thead>
+              <tbody class="font-mono tabular-nums">
+                ${DATA.meta.tier_curve
+                  .map(
+                    (row) => `
+                  <tr class="border-t border-[var(--card-border)] ${row.level === lvl ? "bg-[var(--secondary)] font-semibold" : ""}">
+                    <td class="px-3 py-2">${esc(u.levelPrefix)} ${row.level}</td>
+                    <td class="px-3 py-2">&times;${row.multiplier}</td>
+                    <td class="px-3 py-2">${row.currency_cost}</td>
+                    <td class="px-3 py-2">${row.main_material_qty}</td>
+                    <td class="px-3 py-2">${row.secondary_material_qty}</td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      return `${sliderHeader}${curveTable}`;
+    }
+
+    function renderAlliances() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const alliances = DATA.elemental_alliances.filter((a) => matchesQuery(a, q));
+
+      const nodes = [
+        { id: "heliark", x: 150, y: 58, label: state.lang === "hun" ? "Fény · Heliark" : "Light · Heliark", color: "var(--chart-6)" },
+        { id: "drahmari", x: 450, y: 58, label: state.lang === "hun" ? "Tűz · Drahmari" : "Fire · Drahmari", color: "var(--chart-5)" },
+        { id: "gorhun", x: 90, y: 175, label: state.lang === "hun" ? "Föld · Gorhûn" : "Earth · Gorhûn", color: "var(--chart-2)" },
+        { id: "aerithar", x: 510, y: 175, label: state.lang === "hun" ? "Levegő · Aerithar" : "Air · Aerithar", color: "var(--chart-1)" },
+        { id: "xerian", x: 150, y: 292, label: state.lang === "hun" ? "Víz · Xerián" : "Water · Xerián", color: "var(--chart-3)" },
+        { id: "stelmar", x: 450, y: 292, label: state.lang === "hun" ? "Sötét · Stelmar" : "Dark · Stelmar", color: "var(--chart-4)" },
+      ];
+
+      const svgHtml = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(u.tabs.alliances)}</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">${esc(u.allianceDiagramHint)}</span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 600 350" class="w-full min-w-[460px] max-w-2xl mx-auto h-auto" role="img" aria-label="Elemental Alliances">
+              <circle cx="300" cy="175" r="145" fill="none" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.2" />
+              <line x1="150" y1="58" x2="450" y2="58" stroke="var(--chart-6)" stroke-width="2.5" opacity="0.7" />
+              <line x1="90" y1="175" x2="510" y2="175" stroke="var(--chart-1)" stroke-width="2.5" opacity="0.5" stroke-dasharray="6 4" />
+              <line x1="150" y1="292" x2="450" y2="292" stroke="var(--chart-3)" stroke-width="2.5" opacity="0.7" />
+              <text x="300" y="46" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[0].outcome))}</text>
+              <text x="300" y="114" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[1].outcome))}</text>
+              <text x="300" y="316" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[2].outcome))}</text>
+
+              <g class="svg-node" data-open-race="paraloid">
+                <circle cx="300" cy="175" r="46" fill="var(--content)" stroke="var(--primary)" stroke-width="2.5" />
+                <text x="300" y="170" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Paraloid</text>
+                <text x="300" y="187" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${esc(state.lang === "hun" ? "Lélek · Tér" : "Soul · Space")}</text>
+              </g>
+
+              ${nodes
+                .map(
+                  (n) => `
+                <g class="svg-node" data-open-race="${n.id}">
+                  <rect x="${n.x - 72}" y="${n.y - 18}" width="144" height="36" rx="18" fill="var(--content)" stroke="${n.color}" stroke-width="2" />
+                  <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${esc(n.label)}</text>
+                </g>
+              `
+                )
+                .join("")}
+            </svg>
+          </div>
+        </div>
+      `;
+
+      const cards =
+        alliances.length === 0
+          ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`
+          : `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${alliances
+                .map((a, idx) => {
+                  const accent = idx === 0 ? "var(--chart-6)" : idx === 1 ? "var(--chart-1)" : "var(--chart-3)";
+                  return `
+                    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5" style="border-top: 3px solid ${accent}">
+                      <div class="text-base font-bold text-[var(--foreground)]">${esc(t(a.outcome))}</div>
+                      <div class="flex flex-wrap gap-1.5 text-xs">
+                        ${a.pair.map((p) => `<span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(p))}</span>`).join("")}
+                      </div>
+                      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(t(a.note))}</p>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>`;
+
+      const paraloidCard = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-[var(--foreground)]">Paraloid · ${esc(u.centerLabel)}</span>
+            <button type="button" data-open-race="paraloid" class="text-xs font-medium text-[var(--link)] hover:underline">${esc(u.detailToggle)} &rarr;</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(t(DATA.paraloid_lore))}</p>
+        </div>
+      `;
+
+      return `${svgHtml}${cards}${paraloidCard}`;
+    }
+
+    function renderDemons() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const uniqueElements = [...new Set(DATA.sense_demons.map((d) => d.primary_element.eng))];
+      const filtered = DATA.sense_demons.filter((d) => (state.demonElementFilter === "all" || d.primary_element.eng === state.demonElementFilter) && matchesQuery(d, q));
+
+      const filterBar = `
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-demon-el="all"
+            class="px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              state.demonElementFilter === "all"
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+            }">${esc(u.allElements)}</button>
+          ${uniqueElements
+            .map((engEl) => {
+              const sample = DATA.sense_demons.find((d) => d.primary_element.eng === engEl);
+              const active = state.demonElementFilter === engEl;
+              return `<button type="button" data-demon-el="${esc(engEl)}"
+                class="px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  active
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                    : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+                }">${esc(t(sample.primary_element))}</button>`;
+            })
+            .join("")}
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        return `${filterBar}<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
+      }
+
+      const cards = filtered
+        .map(
+          (d) => `
+          <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">#${d.index} · ${esc(t(d.sense))}</div>
+                  <h3 class="text-base font-bold text-[var(--foreground)]">${esc(d.name)}</h3>
+                </div>
+                <div class="flex flex-wrap gap-1 justify-end">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(d.latin)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${esc(t(d.primary_element))}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
+                  <div class="text-[var(--muted-foreground)]">${esc(u.organ)}</div>
+                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.organ))}</div>
+                </div>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
+                  <div class="text-[var(--muted-foreground)]">${esc(u.medium)}</div>
+                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.medium))}</div>
+                </div>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 col-span-2">
+                  <div class="text-[var(--muted-foreground)]">${esc(u.stimulus)} · ${esc(u.measurement)}</div>
+                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.stimulus))} <span class="text-[var(--muted-foreground)]">(${esc(t(d.measurement))})</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
+              <div><span class="text-[var(--muted-foreground)]">${esc(u.sins)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.sin_1))} · ${esc(t(d.sin_2))}</span></div>
+              <div><span class="text-[var(--muted-foreground)]">${esc(u.deadlySin)}:</span> <span class="font-semibold text-[var(--foreground)]">${esc(t(d.deadly_sin))}</span></div>
+            </div>
+            ${
+              d.forms
+                ? `<div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
+                    <div><span class="text-[var(--muted-foreground)]">${esc(u.humanGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.human_guise))}</span></div>
+                    <div><span class="text-[var(--muted-foreground)]">${esc(u.hiddenTell)}:</span> <span class="text-[var(--foreground)]">${esc(t(d.forms.hidden_tell))}</span></div>
+                    <div><span class="text-[var(--muted-foreground)]">${esc(u.otherRaceGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.other_race_guise))}</span></div>
+                  </div>`
+                : ""
+            }
+          </article>
+        `
+        )
+        .join("");
+
+      return `${filterBar}<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cards}</div>`;
+    }
+
+    function renderHorsemen() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const list = DATA.horsemen.filter((h) => matchesQuery(h, q));
+
+      if (list.length === 0) {
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
+      }
+
+      const accents = ["var(--chart-1)", "var(--error)", "var(--muted-foreground)", "var(--warning)", "var(--chart-4)", "var(--chart-2)", "var(--success)"];
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          ${list
+            .map((h) => {
+              const bar = accents[(h.index - 1) % accents.length];
+              return `
+                <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3" style="border-left: 4px solid ${bar}">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-mono text-[var(--muted-foreground)]">0${h.index}</span>
+                      <h3 class="text-base font-bold text-[var(--foreground)]">${esc(t(h.name))}</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                      <span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(h.color))}</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${esc(t(h.wearable_item))}</span>
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed italic bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+                    &ldquo;${esc(t(h.description))}&rdquo;
+                  </p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span class="text-[var(--muted-foreground)]">${esc(u.symbol)}:</span>
+                      <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(h.symbol))}</div>
+                    </div>
+                    <div>
+                      <span class="text-[var(--muted-foreground)]">${esc(u.motif)}:</span>
+                      <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(h.item_motif))}</div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    function renderFauna() {
+      const u = UI[state.lang];
+      const q = state.query.trim().toLowerCase();
+      const blocks = DATA.fauna
+        .map((cat) => {
+          const catMatches = matchesQuery(cat.category, q);
+          const entries = catMatches ? cat.entries : cat.entries.filter((e) => matchesQuery(e, q));
+          return { ...cat, entries };
+        })
+        .filter((cat) => cat.entries.length > 0);
+
+      if (blocks.length === 0) {
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
+      }
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          ${blocks
+            .map(
+              (cat) => `
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(t(cat.category))}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">${cat.entries.length}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${cat.entries
+                  .map(
+                    (e) => `
+                  <div class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                    <span class="font-medium text-[var(--foreground)]">${esc(e.name)}</span>
+                    ${e.note ? `<span class="text-[var(--muted-foreground)]"> · ${esc(e.note)}</span>` : ""}
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </section>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderHeader();
+      const container = document.getElementById("app-content");
+      if (state.tab === "races") container.innerHTML = renderRaces();
+      else if (state.tab === "stats") container.innerHTML = renderStats();
+      else if (state.tab === "alliances") container.innerHTML = renderAlliances();
+      else if (state.tab === "demons") container.innerHTML = renderDemons();
+      else if (state.tab === "horsemen") container.innerHTML = renderHorsemen();
+      else if (state.tab === "fauna") container.innerHTML = renderFauna();
+    }
+
+    document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; render(); });
+    document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; render(); });
+    document.getElementById("search-input").addEventListener("input", (e) => { state.query = e.target.value; render(); });
+    document.getElementById("clear-search").addEventListener("click", () => {
+      state.query = "";
+      document.getElementById("search-input").value = "";
+      render();
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "stats-level-slider") {
+        state.statsLevel = Number(e.target.value);
+        render();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) { state.tab = tabBtn.dataset.tab; render(); return; }
+      const jumpBtn = e.target.closest("[data-jump-tab]");
+      if (jumpBtn) { state.tab = jumpBtn.dataset.jumpTab; render(); return; }
+      const raceBtn = e.target.closest("[data-race]");
+      if (raceBtn) { state.selectedRaceId = raceBtn.dataset.race; state.compareMode = false; render(); return; }
+      const openRace = e.target.closest("[data-open-race]");
+      if (openRace) { state.selectedRaceId = openRace.dataset.openRace; state.compareMode = false; state.tab = "races"; render(); return; }
+      if (e.target.closest("#toggle-compare")) { state.compareMode = !state.compareMode; render(); return; }
+      const demonElBtn = e.target.closest("[data-demon-el]");
+      if (demonElBtn) { state.demonElementFilter = demonElBtn.dataset.demonEl; render(); return; }
+    });
+
+    render();
+  </script>
+</body>
+</html>

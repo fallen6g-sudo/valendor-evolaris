@@ -1,0 +1,2483 @@
+meta:
+  title: Valendor Evolaris
+  source_workbook: Valendor_Evolaris_Cleaned.xlsx
+  languages:
+  - hun
+  - eng
+  default_language: hun
+  tier_curve:
+  - multiplier: 1
+    currency_cost: 0
+    main_material_qty: 0
+    secondary_material_qty: 0
+    level: 1
+  - multiplier: 3
+    currency_cost: 100
+    main_material_qty: 10
+    secondary_material_qty: 5
+    level: 2
+  - multiplier: 5
+    currency_cost: 300
+    main_material_qty: 25
+    secondary_material_qty: 15
+    level: 3
+  - multiplier: 7
+    currency_cost: 750
+    main_material_qty: 60
+    secondary_material_qty: 35
+    level: 4
+  - multiplier: 9
+    currency_cost: 1800
+    main_material_qty: 140
+    secondary_material_qty: 80
+    level: 5
+  - multiplier: 10
+    currency_cost: 4000
+    main_material_qty: 300
+    secondary_material_qty: 200
+    level: 6
+  counts:
+    races: 7
+    evolution_tiers: 42
+    sense_demons: 8
+    horsemen: 7
+    fauna_entries: 29
+races:
+- id: aerithar
+  name: Aerithar
+  country: Elareth
+  sex:
+    hun: Férfi
+    eng: Male
+  element:
+    hun: Levegő
+    eng: Air
+  trait:
+    hun: Igazodás, Túlélés
+    eng: Adaptation, Survival
+  philosophy:
+    hun: Súly
+    eng: Weight
+  light_weapon:
+    hun: Sétabot
+    eng: Walking Cane
+  heavy_weapon:
+    hun: Kalapács
+    eng: Hammer
+  main_material:
+    hun: Kenyér
+    eng: Bread
+  secondary_material:
+    hun: Arany
+    eng: Gold
+  job:
+    hun: Mágus
+    eng: Mage
+  currency:
+    hun: Mágia
+    eng: Magic
+  main_skill:
+    hun: Menekülés
+    eng: Escape
+  passive:
+    hun: Lehetőség
+    eng: Possibility
+  origin:
+    hun: Humanoid
+    eng: Humanoid
+  base_stats:
+    hp: 95
+    atk: 11
+    mag_psy: 20
+    def: 10
+    spd: 19
+  evolutions:
+  - level: 1
+    name:
+      hun: Tear
+      eng: Tear
+    form:
+      hun: Manó
+      eng: Gnome
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 40
+    mount:
+      hun: Unikornis
+      eng: Unicorn
+    preferred_environment:
+      hun: Mező, hegylába, völgy, medence
+      eng: Meadow, Foothills, Valley, Basin
+    stats:
+      tier_multiplier: 1
+      hp: 95
+      atk: 11
+      mag_psy: 20
+      def: 10
+      spd: 19
+      power_rating: 70
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Earl
+      eng: Earl
+    form:
+      hun: Törp
+      eng: Dwarf
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 320
+    mount:
+      hun: Ló
+      eng: Horse
+    preferred_environment:
+      hun: Hegylábi bányavölgy, kőváros
+      eng: Foothill Mining Valley, Stone Town
+    stats:
+      tier_multiplier: 3
+      hp: 285
+      atk: 33
+      mag_psy: 60
+      def: 30
+      spd: 57
+      power_rating: 208
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Mágia
+        eng: 100 Magic
+      materials_label:
+        hun: 10 Kenyér + 5 Arany
+        eng: 10 Bread + 5 Gold
+  - level: 3
+    name:
+      hun: Eathan
+      eng: Eathan
+    form:
+      hun: Ember
+      eng: Human
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 70
+    mount:
+      hun: Szajga-csataló
+      eng: Saiga Warsteed
+    preferred_environment:
+      hun: Folyóparti város, termékeny medence
+      eng: Riverside City, Fertile Basin
+    stats:
+      tier_multiplier: 5
+      hp: 475
+      atk: 55
+      mag_psy: 100
+      def: 50
+      spd: 95
+      power_rating: 348
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Mágia
+        eng: 300 Magic
+      materials_label:
+        hun: 25 Kenyér + 15 Arany
+        eng: 25 Bread + 15 Gold
+  - level: 4
+    name:
+      hun: Ean
+      eng: Ean
+    form:
+      hun: Elf
+      eng: Elf
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 600
+    mount:
+      hun: Fehér Okapi
+      eng: White Okapi
+    preferred_environment:
+      hun: Szeles fennsík, ligetes völgy
+      eng: Windswept Plateau, Woodland Valley
+    stats:
+      tier_multiplier: 7
+      hp: 665
+      atk: 77
+      mag_psy: 140
+      def: 70
+      spd: 133
+      power_rating: 486
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Mágia
+        eng: 750 Magic
+      materials_label:
+        hun: 60 Kenyér + 35 Arany
+        eng: 60 Bread + 35 Gold
+  - level: 5
+    name:
+      hun: Ea
+      eng: Ea
+    form:
+      hun: Félisten
+      eng: Nephilim
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 100
+    mount:
+      hun: Pegazus
+      eng: Pegasus
+    preferred_environment:
+      hun: Felhőcsúcs, lebegő szentély
+      eng: Cloud Peak, Floating Sanctuary
+    stats:
+      tier_multiplier: 9
+      hp: 855
+      atk: 99
+      mag_psy: 180
+      def: 90
+      spd: 171
+      power_rating: 626
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Mágia
+        eng: 1800 Magic
+      materials_label:
+        hun: 140 Kenyér + 80 Arany
+        eng: 140 Bread + 80 Gold
+  - level: 6
+    name:
+      hun: E
+      eng: E
+    form:
+      hun: Idegen (Szürke)
+      eng: Alien
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Éter-gömb (Gravitációs sikló)
+      eng: Aether Sphere (Gravity Glider)
+    preferred_environment:
+      hun: Sztratoszféra, csillagközi határ
+      eng: Stratosphere, Astral Horizon
+    stats:
+      tier_multiplier: 10
+      hp: 950
+      atk: 110
+      mag_psy: 200
+      def: 100
+      spd: 190
+      power_rating: 695
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Mágia
+        eng: 4000 Magic
+      materials_label:
+        hun: 300 Kenyér + 200 Arany
+        eng: 300 Bread + 200 Gold
+- id: gorhun
+  name: Gorhûn
+  country: Gorventhar
+  sex:
+    hun: Férfi
+    eng: Male
+  element:
+    hun: Föld
+    eng: Earth
+  trait:
+    hun: Állandó, Erény, Előny, Erő
+    eng: Constant, Virtue, Advantage, Strength
+  philosophy:
+    hun: Anyag
+    eng: Matter
+  light_weapon:
+    hun: Bunkó
+    eng: Club
+  heavy_weapon:
+    hun: Fejsze
+    eng: Axe
+  main_material:
+    hun: Só
+    eng: Salt
+  secondary_material:
+    hun: Kő
+    eng: Stone
+  job:
+    hun: Kovács
+    eng: Blacksmith
+  currency:
+    hun: Vas
+    eng: Iron
+  main_skill:
+    hun: Védekezés
+    eng: Defend
+  passive:
+    hun: Támadás
+    eng: Attack
+  origin:
+    hun: Groteszk
+    eng: Grotesque
+  base_stats:
+    hp: 140
+    atk: 19
+    mag_psy: 7
+    def: 23
+    spd: 11
+  evolutions:
+  - level: 1
+    name:
+      hun: Gobh
+      eng: Gobh
+    form:
+      hun: Goblin
+      eng: Goblin
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 180
+    mount:
+      hun: Rinocérosz
+      eng: Rhinoceros
+    preferred_environment:
+      hun: Síkság, hegylába, völgy, medence
+      eng: Plains, Foothills, Valley, Basin
+    stats:
+      tier_multiplier: 1
+      hp: 140
+      atk: 19
+      mag_psy: 7
+      def: 23
+      spd: 11
+      power_rating: 74
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Gorh
+      eng: Gorh
+    form:
+      hun: Ork
+      eng: Orc
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 320
+    mount:
+      hun: Víziló
+      eng: Hippo
+    preferred_environment:
+      hun: Kősivatag, sós kanyon
+      eng: Stone Desert, Salt Canyon
+    stats:
+      tier_multiplier: 3
+      hp: 420
+      atk: 57
+      mag_psy: 21
+      def: 69
+      spd: 33
+      power_rating: 222
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Vas
+        eng: 100 Iron
+      materials_label:
+        hun: 10 Só + 5 Kő
+        eng: 10 Salt + 5 Stone
+  - level: 3
+    name:
+      hun: Gollh
+      eng: Gollh
+    form:
+      hun: Troll
+      eng: Troll
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 70
+    mount:
+      hun: Páncélos Ormányos Medve
+      eng: Armored Coati-Bear
+    preferred_environment:
+      hun: Sziklás hágó, bányaszurdok
+      eng: Rocky Pass, Quarry Gorge
+    stats:
+      tier_multiplier: 5
+      hp: 700
+      atk: 95
+      mag_psy: 35
+      def: 115
+      spd: 55
+      power_rating: 370
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Vas
+        eng: 300 Iron
+      materials_label:
+        hun: 25 Só + 15 Kő
+        eng: 25 Salt + 15 Stone
+  - level: 4
+    name:
+      hun: Gogh
+      eng: Gogh
+    form:
+      hun: Ogre
+      eng: Ogre
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 600
+    mount:
+      hun: Kőmamut
+      eng: Stone Mammoth
+    preferred_environment:
+      hun: Kopár bazaltfennsík, kovácserőd
+      eng: Barren Basalt Plateau, Forge Stronghold
+    stats:
+      tier_multiplier: 7
+      hp: 980
+      atk: 133
+      mag_psy: 49
+      def: 161
+      spd: 77
+      power_rating: 518
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Vas
+        eng: 750 Iron
+      materials_label:
+        hun: 60 Só + 35 Kő
+        eng: 60 Salt + 35 Stone
+  - level: 5
+    name:
+      hun: Giah
+      eng: Giah
+    form:
+      hun: Óriás
+      eng: Giant
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 100
+    mount:
+      hun: Föld-behemót
+      eng: Earth Behemoth
+    preferred_environment:
+      hun: Magashegyi gerinc, kőóriás-völgy
+      eng: High Mountain Ridge, Giantstone Valley
+    stats:
+      tier_multiplier: 9
+      hp: 1260
+      atk: 171
+      mag_psy: 63
+      def: 207
+      spd: 99
+      power_rating: 666
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Vas
+        eng: 1800 Iron
+      materials_label:
+        hun: 140 Só + 80 Kő
+        eng: 140 Salt + 80 Stone
+  - level: 6
+    name:
+      hun: Gorth
+      eng: Gorth
+    form:
+      hun: Titán
+      eng: Titan
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Mozgó monolit (Tektonikus hátas)
+      eng: Living Monolith (Tectonic Steed)
+    preferred_environment:
+      hun: Hegység szíve, tektonikus törésvonal
+      eng: Heart of the Mountain, Tectonic Fault
+    stats:
+      tier_multiplier: 10
+      hp: 1400
+      atk: 190
+      mag_psy: 70
+      def: 230
+      spd: 110
+      power_rating: 740
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Vas
+        eng: 4000 Iron
+      materials_label:
+        hun: 300 Só + 200 Kő
+        eng: 300 Salt + 200 Stone
+- id: drahmari
+  name: Drahmari
+  country: Khelldomar
+  sex:
+    hun: Férfi
+    eng: Male
+  element:
+    hun: Tűz
+    eng: Fire
+  trait:
+    hun: Kegyetlen, unfair
+    eng: Cruel, Unfair
+  philosophy:
+    hun: Mozgás
+    eng: Motion
+  light_weapon:
+    hun: Tőr
+    eng: Dagger
+  heavy_weapon:
+    hun: Kard
+    eng: Sword
+  main_material:
+    hun: Arany
+    eng: Gold
+  secondary_material:
+    hun: Lélek
+    eng: Soul
+  job:
+    hun: Törvényenkívüli
+    eng: Outlaw
+  currency:
+    hun: Arany
+    eng: Gold
+  main_skill:
+    hun: Lopás
+    eng: Steal
+  passive:
+    hun: Káosz
+    eng: Chaos
+  origin:
+    hun: Természetfeletti
+    eng: Supernatural
+  base_stats:
+    hp: 105
+    atk: 22
+    mag_psy: 15
+    def: 9
+    spd: 14
+  evolutions:
+  - level: 1
+    name:
+      hun: Domp
+      eng: Domp
+    form:
+      hun: Imp
+      eng: Imp
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 40
+    mount:
+      hun: Drake
+      eng: Drake
+    preferred_environment:
+      hun: Barlang
+      eng: Cave
+    stats:
+      tier_multiplier: 1
+      hp: 105
+      atk: 22
+      mag_psy: 15
+      def: 9
+      spd: 14
+      power_rating: 70
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Dorm
+      eng: Dorm
+    form:
+      hun: Vízköpő
+      eng: Gargoyle
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 320
+    mount:
+      hun: Kígyó
+      eng: Serpent
+    preferred_environment:
+      hun: Hegyi, völgyi barlang egyaránt
+      eng: Mountain and Valley Caves Alike
+    stats:
+      tier_multiplier: 3
+      hp: 315
+      atk: 66
+      mag_psy: 45
+      def: 27
+      spd: 42
+      power_rating: 212
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Arany
+        eng: 100 Gold
+      materials_label:
+        hun: 10 Arany + 5 Lélek
+        eng: 10 Gold + 5 Soul
+  - level: 3
+    name:
+      hun: Doma
+      eng: Doma
+    form:
+      hun: Oni
+      eng: Oni
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 460
+    mount:
+      hun: Tűz-Hydrosaurus
+      eng: Ember Hydrosaurus
+    preferred_environment:
+      hun: Hamumező, parázsló hasadék
+      eng: Ashfield, Smoldering Rift
+    stats:
+      tier_multiplier: 5
+      hp: 525
+      atk: 110
+      mag_psy: 75
+      def: 45
+      spd: 70
+      power_rating: 352
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Arany
+        eng: 300 Gold
+      materials_label:
+        hun: 25 Arany + 15 Lélek
+        eng: 25 Gold + 15 Soul
+  - level: 4
+    name:
+      hun: Drohma
+      eng: Drohma
+    form:
+      hun: Incubus
+      eng: Incubus
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 600
+    mount:
+      hun: Vörös Repülő Gyík
+      eng: Crimson Flying Lizard
+    preferred_environment:
+      hun: Obszidián fellegvár, kénes kráter
+      eng: Obsidian Citadel, Sulfur Crater
+    stats:
+      tier_multiplier: 7
+      hp: 735
+      atk: 154
+      mag_psy: 105
+      def: 63
+      spd: 98
+      power_rating: 494
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Arany
+        eng: 750 Gold
+      materials_label:
+        hun: 60 Arany + 35 Lélek
+        eng: 60 Gold + 35 Soul
+  - level: 5
+    name:
+      hun: Drahma
+      eng: Drahma
+    form:
+      hun: Sárkány
+      eng: Dragon
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 740
+    mount:
+      hun: Lávafőnix
+      eng: Magma Phoenix
+    preferred_environment:
+      hun: Vulkánkaldera, láva-alagút
+      eng: Volcanic Caldera, Lava Tunnel
+    stats:
+      tier_multiplier: 9
+      hp: 945
+      atk: 198
+      mag_psy: 135
+      def: 81
+      spd: 126
+      power_rating: 634
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Arany
+        eng: 1800 Gold
+      materials_label:
+        hun: 140 Arany + 80 Lélek
+        eng: 140 Gold + 80 Soul
+  - level: 6
+    name:
+      hun: Dlord
+      eng: Dlord
+    form:
+      hun: A Gonosz - Ördög
+      eng: The Evil - Devil
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Pokoltűz-szekér (Káosz-láng)
+      eng: Hellfire Chariot (Chaos Flame)
+    preferred_environment:
+      hun: Tűzmélység, Khelldomar trónkrátere
+      eng: Abyssal Inferno, Throne Crater of Khelldomar
+    stats:
+      tier_multiplier: 10
+      hp: 1050
+      atk: 220
+      mag_psy: 150
+      def: 90
+      spd: 140
+      power_rating: 705
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Arany
+        eng: 4000 Gold
+      materials_label:
+        hun: 300 Arany + 200 Lélek
+        eng: 300 Gold + 200 Soul
+- id: xerian
+  name: Xerián
+  country: Evoxira
+  sex:
+    hun: Nő
+    eng: Female
+  element:
+    hun: Víz
+    eng: Water
+  trait:
+    hun: Változás, Formálódás
+    eng: Change, Shaping
+  philosophy:
+    hun: Élet
+    eng: Life
+  light_weapon:
+    hun: Íj
+    eng: Bow
+  heavy_weapon:
+    hun: Lándzsa
+    eng: Spear
+  main_material:
+    hun: Kő
+    eng: Stone
+  secondary_material:
+    hun: Levél
+    eng: Leaf
+  job:
+    hun: Sámán
+    eng: Shaman
+  currency:
+    hun: Lélek
+    eng: Soul
+  main_skill:
+    hun: Terjedés
+    eng: Spread
+  passive:
+    hun: Alkalmazkodás
+    eng: Adapt
+  origin:
+    hun: Állatvilág
+    eng: Animal Kingdom
+  base_stats:
+    hp: 115
+    atk: 14
+    mag_psy: 16
+    def: 14
+    spd: 16
+  evolutions:
+  - level: 1
+    name:
+      hun: zZil
+      eng: zZil
+    form:
+      hun: Drake/Gyíkember
+      eng: Lizardman
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 180
+    mount:
+      hun: Narvál
+      eng: Narwhal
+    preferred_environment:
+      hun: Sziget
+      eng: Island
+    stats:
+      tier_multiplier: 1
+      hp: 115
+      atk: 14
+      mag_psy: 16
+      def: 14
+      spd: 16
+      power_rating: 72
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: sSup
+      eng: sSup
+    form:
+      hun: Hiúz/Macskaember
+      eng: Catman
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 320
+    mount:
+      hun: Strucc
+      eng: Ostrich
+    preferred_environment:
+      hun: Erdő
+      eng: Forest
+    stats:
+      tier_multiplier: 3
+      hp: 345
+      atk: 42
+      mag_psy: 48
+      def: 42
+      spd: 48
+      power_rating: 214
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Lélek
+        eng: 100 Soul
+      materials_label:
+        hun: 10 Kő + 5 Levél
+        eng: 10 Stone + 5 Leaf
+  - level: 3
+    name:
+      hun: Wulg'n
+      eng: Wulg'n
+    form:
+      hun: Kutya/Vérfarkas
+      eng: Werewolf
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 70
+    mount:
+      hun: Óriás Sörényes Farkas
+      eng: Giant Maned Wolf
+    preferred_environment:
+      hun: Mangrove-mocsár, esőerdei folyópart
+      eng: Mangrove Marsh, Rainforest Riverbank
+    stats:
+      tier_multiplier: 5
+      hp: 575
+      atk: 70
+      mag_psy: 80
+      def: 70
+      spd: 80
+      power_rating: 358
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Lélek
+        eng: 300 Soul
+      materials_label:
+        hun: 25 Kő + 15 Levél
+        eng: 25 Stone + 15 Leaf
+  - level: 4
+    name:
+      hun: Xie Xie
+      eng: Xie Xie
+    form:
+      hun: Panda/Medve
+      eng: Panda/Bear
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 600
+    mount:
+      hun: Gaviál-hátas
+      eng: Giant Gharial
+    preferred_environment:
+      hun: Bambuszerdő, ködös vízesés
+      eng: Bamboo Jungle, Misty Waterfall
+    stats:
+      tier_multiplier: 7
+      hp: 805
+      atk: 98
+      mag_psy: 112
+      def: 98
+      spd: 112
+      power_rating: 500
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Lélek
+        eng: 750 Soul
+      materials_label:
+        hun: 60 Kő + 35 Levél
+        eng: 60 Stone + 35 Leaf
+  - level: 5
+    name:
+      hun: Kil'ex
+      eng: Kil'ex
+    form:
+      hun: Orka/Narvál
+      eng: Orca/Narwhal
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 100
+    mount:
+      hun: Óriás Szíjhal
+      eng: Giant Oarfish
+    preferred_environment:
+      hun: Mélytengeri árok, korallsziget
+      eng: Deep-Sea Trench, Coral Archipelago
+    stats:
+      tier_multiplier: 9
+      hp: 1035
+      atk: 126
+      mag_psy: 144
+      def: 126
+      spd: 144
+      power_rating: 644
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Lélek
+        eng: 1800 Soul
+      materials_label:
+        hun: 140 Kő + 80 Levél
+        eng: 140 Stone + 80 Leaf
+  - level: 6
+    name:
+      hun: Re'zh
+      eng: Re'zh
+    form:
+      hun: Sólyom
+      eng: Falcon
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Kéksárkány-áramlat (Vihar-szárny)
+      eng: Blue Dragon Current (Storm Wing)
+    preferred_environment:
+      hun: Óceáni viharfront, szigetvilág ege
+      eng: Oceanic Stormfront, Archipelago Skies
+    stats:
+      tier_multiplier: 10
+      hp: 1150
+      atk: 140
+      mag_psy: 160
+      def: 140
+      spd: 160
+      power_rating: 715
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Lélek
+        eng: 4000 Soul
+      materials_label:
+        hun: 300 Kő + 200 Levél
+        eng: 300 Stone + 200 Leaf
+- id: stelmar
+  name: Stelmar
+  country: Drahquloth
+  sex:
+    hun: Férfi
+    eng: Male
+  element:
+    hun: Sötét
+    eng: Dark
+  trait:
+    hun: Túlélés, El nem engedés, Kitartás
+    eng: Survival, Never Letting Go, Perseverance
+  philosophy:
+    hun: Idő
+    eng: Time
+  light_weapon:
+    hun: Sarló
+    eng: Sickle
+  heavy_weapon:
+    hun: Kasza
+    eng: Scythe
+  main_material:
+    hun: Lélek
+    eng: Soul
+  secondary_material:
+    hun: Só
+    eng: Salt
+  job:
+    hun: Harcos
+    eng: Warrior
+  currency:
+    hun: Vér
+    eng: Blood
+  main_skill:
+    hun: Idézés
+    eng: Summon
+  passive:
+    hun: Feltámasztás
+    eng: Revive
+  origin:
+    hun: Halál
+    eng: Death
+  base_stats:
+    hp: 125
+    atk: 17
+    mag_psy: 16
+    def: 15
+    spd: 12
+  evolutions:
+  - level: 1
+    name:
+      hun: Stel
+      eng: Stel
+    form:
+      hun: Szellem
+      eng: Ghost
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 180
+    mount:
+      hun: Ködholló (Álmosmadár)
+      eng: Mist Nightjar (Potoo)
+    preferred_environment:
+      hun: Kopár, Romok
+      eng: Barren Lands, Ruins
+    stats:
+      tier_multiplier: 1
+      hp: 125
+      atk: 17
+      mag_psy: 16
+      def: 15
+      spd: 12
+      power_rating: 72
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Scell
+      eng: Scell
+    form:
+      hun: Csontváz
+      eng: Skeleton
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 55
+    mount:
+      hun: Csont-Papucscsőrű
+      eng: Skeletal Shoebill
+    preferred_environment:
+      hun: Szürke sziklasír, csontvölgy
+      eng: Grey Rock Crypt, Bone Valley
+    stats:
+      tier_multiplier: 3
+      hp: 375
+      atk: 51
+      mag_psy: 48
+      def: 45
+      spd: 36
+      power_rating: 218
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Vér
+        eng: 100 Blood
+      materials_label:
+        hun: 10 Lélek + 5 Só
+        eng: 10 Soul + 5 Salt
+  - level: 3
+    name:
+      hun: Stall
+      eng: Sthoul
+    form:
+      hun: Zombi
+      eng: Ghoul
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 460
+    mount:
+      hun: Dög-Binturong
+      eng: Carrion Binturong
+    preferred_environment:
+      hun: Elhagyott csatatér, katakomba
+      eng: Abandoned Battlefield, Catacombs
+    stats:
+      tier_multiplier: 5
+      hp: 625
+      atk: 85
+      mag_psy: 80
+      def: 75
+      spd: 60
+      power_rating: 362
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Vér
+        eng: 300 Blood
+      materials_label:
+        hun: 25 Lélek + 15 Só
+        eng: 25 Soul + 15 Salt
+  - level: 4
+    name:
+      hun: Shatall
+      eng: Shatall
+    form:
+      hun: Nekromanta
+      eng: Necromancer
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 600
+    mount:
+      hun: Árny-Repülőkutya
+      eng: Shadow Flying Fox
+    preferred_environment:
+      hun: Obszidián nekropolisz, szürke hegygerinc
+      eng: Obsidian Necropolis, Grey Ridge
+    stats:
+      tier_multiplier: 7
+      hp: 875
+      atk: 119
+      mag_psy: 112
+      def: 105
+      spd: 84
+      power_rating: 508
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Vér
+        eng: 750 Blood
+      materials_label:
+        hun: 60 Lélek + 35 Só
+        eng: 60 Soul + 35 Salt
+  - level: 5
+    name:
+      hun: Stain
+      eng: Stain
+    form:
+      hun: Ősvámpír
+      eng: Elder Vampire
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 740
+    mount:
+      hun: Éj-Rémparipa
+      eng: Nightmare Steed
+    preferred_environment:
+      hun: Örök-alkony kastély, ködös szurdok
+      eng: Eternal-Dusk Keep, Foggy Gorge
+    stats:
+      tier_multiplier: 9
+      hp: 1125
+      atk: 153
+      mag_psy: 144
+      def: 135
+      spd: 108
+      power_rating: 652
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Vér
+        eng: 1800 Blood
+      materials_label:
+        hun: 140 Lélek + 80 Só
+        eng: 140 Soul + 80 Salt
+  - level: 6
+    name:
+      hun: Still
+      eng: Still
+    form:
+      hun: Halál
+      eng: Death
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Idő-fátyol (Halvány árnyparipa)
+      eng: Veil of Time (Pale Shade Steed)
+    preferred_environment:
+      hun: Időtlen peremvidék, Drahquloth csendje
+      eng: Timeless Borderlands, Silence of Drahquloth
+    stats:
+      tier_multiplier: 10
+      hp: 1250
+      atk: 170
+      mag_psy: 160
+      def: 150
+      spd: 120
+      power_rating: 725
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Vér
+        eng: 4000 Blood
+      materials_label:
+        hun: 300 Lélek + 200 Só
+        eng: 300 Soul + 200 Salt
+- id: heliark
+  name: Heliark
+  country: Cealmyra
+  sex:
+    hun: Nő
+    eng: Female
+  element:
+    hun: Fény
+    eng: Light
+  trait:
+    hun: Szerencse
+    eng: Luck
+  philosophy:
+    hun: Tudat
+    eng: Consciousness
+  light_weapon:
+    hun: Pálca / Könyv
+    eng: Wand / Tome
+  heavy_weapon:
+    hun: Bot
+    eng: Staff
+  main_material:
+    hun: Levél
+    eng: Leaf
+  secondary_material:
+    hun: Kenyér
+    eng: Bread
+  job:
+    hun: Bölcs
+    eng: Sage
+  currency:
+    hun: IQ
+    eng: IQ
+  main_skill:
+    hun: Irányítás
+    eng: Control
+  passive:
+    hun: Rend
+    eng: Order
+  origin:
+    hun: Vallás
+    eng: Religion
+  base_stats:
+    hp: 100
+    atk: 9
+    mag_psy: 23
+    def: 13
+    spd: 15
+  evolutions:
+  - level: 1
+    name:
+      hun: Fe
+      eng: Fe
+    form:
+      hun: Tündér
+      eng: Fairy
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 40
+    mount:
+      hun: Selyem-Colugo
+      eng: Silk Colugo
+    preferred_environment:
+      hun: Zöld erdő
+      eng: Green Forest
+    stats:
+      tier_multiplier: 1
+      hp: 100
+      atk: 9
+      mag_psy: 23
+      def: 13
+      spd: 15
+      power_rating: 70
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Fa
+      eng: Fa
+    form:
+      hun: Tünde
+      eng: Elf
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 320
+    mount:
+      hun: Hófehér Hermelin-szarvas
+      eng: Snow Ermine-Stag
+    preferred_environment:
+      hun: Fénylő tisztás, város széle
+      eng: Sunlit Glade, City Edge
+    stats:
+      tier_multiplier: 3
+      hp: 300
+      atk: 27
+      mag_psy: 69
+      def: 39
+      spd: 45
+      power_rating: 210
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 IQ
+        eng: 100 IQ
+      materials_label:
+        hun: 10 Levél + 5 Kenyér
+        eng: 10 Leaf + 5 Bread
+  - level: 3
+    name:
+      hun: Feather
+      eng: Feather
+    form:
+      hun: Szent
+      eng: Saint
+    lifespan:
+      hun: hosszú
+      eng: long
+    lifespan_years: 460
+    mount:
+      hun: Arany Íbisz
+      eng: Golden Ibis
+    preferred_environment:
+      hun: Őserdő szentélye, kolostorkert
+      eng: Deep-Forest Sanctuary, Cloister Garden
+    stats:
+      tier_multiplier: 5
+      hp: 500
+      atk: 45
+      mag_psy: 115
+      def: 65
+      spd: 75
+      power_rating: 350
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 IQ
+        eng: 300 IQ
+      materials_label:
+        hun: 25 Levél + 15 Kenyér
+        eng: 25 Leaf + 15 Bread
+  - level: 4
+    name:
+      hun: Fel
+      eng: Fel
+    form:
+      hun: Kerub
+      eng: Cherub
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 85
+    mount:
+      hun: Fény-Ocelot
+      eng: Radiant Ocelot
+    preferred_environment:
+      hun: Kristály-katedrális, lombkorona-város
+      eng: Crystal Cathedral, Canopy City
+    stats:
+      tier_multiplier: 7
+      hp: 700
+      atk: 63
+      mag_psy: 161
+      def: 91
+      spd: 105
+      power_rating: 490
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 IQ
+        eng: 750 IQ
+      materials_label:
+        hun: 60 Levél + 35 Kenyér
+        eng: 60 Leaf + 35 Bread
+  - level: 5
+    name:
+      hun: 'Fal (ejtsd: Fél)'
+      eng: 'Fal (pronounced: Fél)'
+    form:
+      hun: Szeráf
+      eng: Seraph
+    lifespan:
+      hun: rövid
+      eng: short
+    lifespan_years: 100
+    mount:
+      hun: Napszárnyú Griff
+      eng: Sunwing Griffin
+    preferred_environment:
+      hun: Égi kupola, napsugár-torony
+      eng: Celestial Dome, Sunbeam Spire
+    stats:
+      tier_multiplier: 9
+      hp: 900
+      atk: 81
+      mag_psy: 207
+      def: 117
+      spd: 135
+      power_rating: 630
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 IQ
+        eng: 1800 IQ
+      materials_label:
+        hun: 140 Levél + 80 Kenyér
+        eng: 140 Leaf + 80 Bread
+  - level: 6
+    name:
+      hun: F'hadark
+      eng: F'hadark
+    form:
+      hun: Isten
+      eng: God
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Fénytrón (Napkör)
+      eng: Throne of Light (Solar Halo)
+    preferred_environment:
+      hun: Cealmyra zenitje, tiszta tudat tere
+      eng: Zenith of Cealmyra, Plane of Pure Mind
+    stats:
+      tier_multiplier: 10
+      hp: 1000
+      atk: 90
+      mag_psy: 230
+      def: 130
+      spd: 150
+      power_rating: 700
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 IQ
+        eng: 4000 IQ
+      materials_label:
+        hun: 300 Levél + 200 Kenyér
+        eng: 300 Leaf + 200 Bread
+- id: paraloid
+  name: Paraloid
+  country: Valendor
+  sex:
+    hun: Nő
+    eng: Female
+  element:
+    hun: Lélek
+    eng: Soul
+  trait:
+    hun: Eredet
+    eng: Origin
+  philosophy:
+    hun: Tér
+    eng: Space
+  light_weapon:
+    hun: Ostor
+    eng: Whip
+  heavy_weapon:
+    hun: Lánc
+    eng: Chain
+  main_material:
+    hun: Üveg
+    eng: Glass
+  secondary_material:
+    hun: Lélek, Kő
+    eng: Soul, Stone
+  job:
+    hun: Létté Lét - Lenni
+    eng: Be Being
+  currency:
+    hun: Pszi
+    eng: Psy
+  main_skill:
+    hun: Teleport
+    eng: Teleport
+  passive:
+    hun: Telekinézis
+    eng: Telekinesis
+  origin:
+    hun: Filozófia
+    eng: Philosophy
+  base_stats:
+    hp: 110
+    atk: 10
+    mag_psy: 25
+    def: 11
+    spd: 20
+  evolutions:
+  - level: 1
+    name:
+      hun: Noiz'se
+      eng: Noiz'se
+    form:
+      hun: Gondolat - Hang
+      eng: Think-Noise
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Visszhang-fodor
+      eng: Echo Ripple
+    preferred_environment:
+      hun: Mindenhol / Sehol
+      eng: Everywhere / Nowhere
+    stats:
+      tier_multiplier: 1
+      hp: 110
+      atk: 10
+      mag_psy: 25
+      def: 11
+      spd: 20
+      power_rating: 77
+    evolution_cost:
+      currency_amount: 0
+      main_material_qty: 0
+      secondary_material_qty: 0
+      currency_label:
+        hun: —
+        eng: —
+      materials_label:
+        hun: —
+        eng: —
+  - level: 2
+    name:
+      hun: Qion'Tues
+      eng: Qion'Tues
+    form:
+      hun: Kérdés
+      eng: Question
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Tükör-prizma
+      eng: Mirror Prism
+    preferred_environment:
+      hun: Két gondolat közötti rés
+      eng: Gap Between Thoughts
+    stats:
+      tier_multiplier: 3
+      hp: 330
+      atk: 30
+      mag_psy: 75
+      def: 33
+      spd: 60
+      power_rating: 231
+    evolution_cost:
+      currency_amount: 100
+      main_material_qty: 10
+      secondary_material_qty: 5
+      currency_label:
+        hun: 100 Pszi
+        eng: 100 Psy
+      materials_label:
+        hun: 10 Üveg + 5 Lélek, Kő
+        eng: 10 Glass + 5 Soul, Stone
+  - level: 3
+    name:
+      hun: Aure
+      eng: Aure
+    form:
+      hun: Aura
+      eng: Aura
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Üveg-fonal (Térhurok)
+      eng: Glass Thread (Spatial Loop)
+    preferred_environment:
+      hun: Fajok határmezsgyéje, világok aurája
+      eng: Borders of All Races, Aura of Worlds
+    stats:
+      tier_multiplier: 5
+      hp: 550
+      atk: 50
+      mag_psy: 125
+      def: 55
+      spd: 100
+      power_rating: 385
+    evolution_cost:
+      currency_amount: 300
+      main_material_qty: 25
+      secondary_material_qty: 15
+      currency_label:
+        hun: 300 Pszi
+        eng: 300 Psy
+      materials_label:
+        hun: 25 Üveg + 15 Lélek, Kő
+        eng: 25 Glass + 15 Soul, Stone
+  - level: 4
+    name:
+      hun: Shadow
+      eng: Shadow
+    form:
+      hun: Árnyék
+      eng: Shadow
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Árnyék-ugrás
+      eng: Shadow Fold
+    preferred_environment:
+      hun: Minden fény mögötti tér
+      eng: Space Behind Every Light
+    stats:
+      tier_multiplier: 7
+      hp: 770
+      atk: 70
+      mag_psy: 175
+      def: 77
+      spd: 140
+      power_rating: 539
+    evolution_cost:
+      currency_amount: 750
+      main_material_qty: 60
+      secondary_material_qty: 35
+      currency_label:
+        hun: 750 Pszi
+        eng: 750 Psy
+      materials_label:
+        hun: 60 Üveg + 35 Lélek, Kő
+        eng: 60 Glass + 35 Soul, Stone
+  - level: 5
+    name:
+      hun: Mean'swer
+      eng: Mean'swer
+    form:
+      hun: Válasz - Lény
+      eng: Answer - Being
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Kibomló krónika
+      eng: Unfolding Chronicle
+    preferred_environment:
+      hun: Valendor szövete, narratív tér
+      eng: Fabric of Valendor, Narrative Space
+    stats:
+      tier_multiplier: 9
+      hp: 990
+      atk: 90
+      mag_psy: 225
+      def: 99
+      spd: 180
+      power_rating: 693
+    evolution_cost:
+      currency_amount: 1800
+      main_material_qty: 140
+      secondary_material_qty: 80
+      currency_label:
+        hun: 1800 Pszi
+        eng: 1800 Psy
+      materials_label:
+        hun: 140 Üveg + 80 Lélek, Kő
+        eng: 140 Glass + 80 Soul, Stone
+  - level: 6
+    name:
+      hun: Beme
+      eng: Beme
+    form:
+      hun: Lét
+      eng: Be
+    lifespan:
+      hun: halhatatlan
+      eng: immortal
+    lifespan_years:
+      hun: Végtelen (∞)
+      eng: Infinite (∞)
+    mount:
+      hun: Maga a Tér (Nincs hátas)
+      eng: Space Itself (Transcends Mounts)
+    preferred_environment:
+      hun: A teljes Valendor (Összes világrend)
+      eng: All of Valendor (Every World Order)
+    stats:
+      tier_multiplier: 10
+      hp: 1100
+      atk: 100
+      mag_psy: 250
+      def: 110
+      spd: 200
+      power_rating: 770
+    evolution_cost:
+      currency_amount: 4000
+      main_material_qty: 300
+      secondary_material_qty: 200
+      currency_label:
+        hun: 4000 Pszi
+        eng: 4000 Psy
+      materials_label:
+        hun: 300 Üveg + 200 Lélek, Kő
+        eng: 300 Glass + 200 Soul, Stone
+paraloid_lore:
+  hun: A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj
+    isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)
+  eng: The Paraloid (Being) is the secret narrator throughout without any sign; in the endgame, a race's
+    divine evolution can unite with it to shape the world order. (Matter, Life, Time, Motion)
+elemental_alliances:
+- id: order
+  pair:
+  - hun: Fény (Heliark)
+    eng: Light (Heliark)
+  - hun: Tűz (Drahmari)
+    eng: Fire (Drahmari)
+  note:
+    hun: Egymással kéz a kézben (Ördög - Isten), de távol
+    eng: Hand in hand (Devil - God), yet far apart
+  outcome:
+    hun: Rend
+    eng: Order
+- id: balance
+  pair:
+  - hun: Föld (Gorhûn)
+    eng: Earth (Gorhûn)
+  - hun: Levegő (Aerithar)
+    eng: Air (Aerithar)
+  note:
+    hun: Legközelebb egymáshoz (Ember - Nem ember )
+    eng: Closest to each other (Human - Non-human)
+  outcome:
+    hun: Egyensúly / Fejlődés
+    eng: Balance / Evolution
+- id: chaos
+  pair:
+  - hun: Víz (Xerián)
+    eng: Water (Xerián)
+  - hun: Sötét (Stelmar)
+    eng: Dark (Stelmar)
+  note:
+    hun: Természet - és Természet feletti ( Élet -Halál )
+    eng: Nature and the Supernatural (Life - Death)
+  outcome:
+    hun: Káosz
+    eng: Chaos
+sense_demons:
+- id: v_eman
+  index: 1
+  name: V'eman
+  sense:
+    hun: Látás
+    eng: Sight
+  organ:
+    hun: Szem
+    eng: Eye
+  medium:
+    hun: Tér
+    eng: Space
+  stimulus:
+    hun: Fény
+    eng: Light
+  measurement:
+    hun: Szín
+    eng: Color
+  sin_1:
+    hun: Félelem
+    eng: Fear
+  sin_2:
+    hun: Látomás / Ómen
+    eng: Vision / Omen
+  deadly_sin:
+    hun: Kevélység / Gőg / Önmagasztalás (Belső)
+    eng: Pride / Hubris / Self-Exaltation (Internal)
+  latin: Superbia
+  primary_element:
+    hun: Fény
+    eng: Light
+  forms:
+    human_guise:
+      hun: Elefántcsont köpenyes nemesi látnok
+      eng: Ivory-robed noble seer
+    hidden_tell:
+      hun: Arany prizma-szem kulcscsont-tetoválás és szemformájú monokli/szemüveg
+      eng: Golden prism-eye collarbone tattoo & eye-shaped monocle/spectacles
+    other_race_guise:
+      hun: Heliark (Fa · Tünde bölcs) — belső köpenyszegélyén hímzett arany szemekkel
+      eng: Heliark (Fa · Light Elf Sage) — stitched golden eyes lining the inner cloak hem
+- id: hi_rd
+  index: 2
+  name: Hi'rd
+  sense:
+    hun: Hallás
+    eng: Hearing
+  organ:
+    hun: Fül
+    eng: Ear
+  medium:
+    hun: Anyag
+    eng: Matter
+  stimulus:
+    hun: Rezgés
+    eng: Vibration
+  measurement:
+    hun: Hz
+    eng: Hz
+  sin_1:
+    hun: Aggály
+    eng: Anxiety
+  sin_2:
+    hun: Telhetetlenség
+    eng: Insatiability
+  deadly_sin:
+    hun: Fösvénység / Kapzsiság (magadnak)
+    eng: Greed / Avarice (for yourself)
+  latin: Avaritia
+  primary_element:
+    hun: Levegő
+    eng: Air
+  forms:
+    human_guise:
+      hun: Dörzsölt utazó kereskedő rétegzett okkersárga kabátban
+      eng: Shrewd traveling broker in a layered ochre coat
+    hidden_tell:
+      hun: Réz tölcsér-fülékszerek és apró csengős sétabot/gyűrűk
+      eng: Stacked brass acoustic-horn ear-cuffs & tiny chime-bell cane/rings
+    other_race_guise:
+      hun: Aerithar (Earl · Törp mester) — szakállába font apró réz hangvilla-csengőkkel
+      eng: Aerithar (Earl · Air Dwarf Artificer) — tiny brass tuning-fork bells braided into his beard
+- id: ari_s
+  index: 3
+  name: Ari's
+  sense:
+    hun: Tapintás
+    eng: Touch
+  organ:
+    hun: Bőr ideg
+    eng: Skin Nerves
+  medium:
+    hun: Felület
+    eng: Surface
+  stimulus:
+    hun: Hő - Nyomás - Fájdalom - Felület (Tér)
+    eng: Heat - Pressure - Pain - Surface (Space)
+  measurement:
+    hun: Hideg - Meleg
+    eng: Cold - Hot
+  sin_1:
+    hun: Gyötrelem
+    eng: Torment
+  sin_2:
+    hun: Undor
+    eng: Disgust
+  deadly_sin:
+    hun: Bujaság
+    eng: Lust
+  latin: Luxuria
+  primary_element:
+    hun: Tűz
+    eng: Fire
+  forms:
+    human_guise:
+      hun: Bársonyruhába öltözött karizmatikus művész
+      eng: Velvet-clad charismatic artisan
+    hidden_tell:
+      hun: Nyakán és vállán futó izzó vörös-jégkék idegtetoválás és hő-fagy karperecek
+      eng: Glowing red-ember & frost-blue nerve tattoo curling up shoulder/neck & twin thermal bracelets
+    other_race_guise:
+      hun: Drahmari (Drohma · Incubus) — forró parázs és jégkék szikrákkal izzó mandzsetták
+      eng: Drahmari (Drohma · Fire Incubus) — cuffs flickering with both hot ember flames & icy-blue sparks
+- id: yell_owe
+  index: 4
+  name: Yell"Owe
+  sense:
+    hun: Ízlelés
+    eng: Taste
+  organ:
+    hun: Nyelv
+    eng: Tongue
+  medium:
+    hun: Test
+    eng: Body
+  stimulus:
+    hun: Íz
+    eng: Flavor
+  measurement:
+    hun: Umami, Savanyú, Keserű, Édes, Csípős/Fűszeres, Sós
+    eng: Umami, Sour, Bitter, Sweet, Spicy, Salty
+  sin_1:
+    hun: Önzés
+    eng: Selfishness
+  sin_2:
+    hun: Kétség
+    eng: Doubt
+  deadly_sin:
+    hun: Irigység (mástól)
+    eng: Envy (of others)
+  latin: Invidia
+  primary_element:
+    hun: Víz
+    eng: Water
+  forms:
+    human_guise:
+      hun: Smaragdselyem ruhás előkelő borszakértő / lakomamester
+      eng: Emerald-silk banquet sommelier
+    hidden_tell:
+      hun: Arany kígyónyelv-nyakék, jáde fűszerfiola és halvány zöld pikkely-henna az ujjakon
+      eng: Golden serpent-tongue choker, jade spice-vial charm & faint green scale henna on fingers
+    other_race_guise:
+      hun: Xerián (zZil · Gyíkember sámán) — arany kóstolókehely és smaragd fűszeramulett
+      eng: Xerián (zZil · Lizardfolk Shaman) — gleaming golden tasting chalice & emerald spice charms
+- id: const_aid
+  index: 5
+  name: Const'aid
+  sense:
+    hun: Szaglás
+    eng: Smell
+  organ:
+    hun: Orr
+    eng: Nose
+  medium:
+    hun: Levegő
+    eng: Air
+  stimulus:
+    hun: Szag
+    eng: Scent
+  measurement:
+    hun: 1000 / intenzitás
+    eng: 1000 / Intensity
+  sin_1:
+    hun: Kétely
+    eng: Uncertainty
+  sin_2:
+    hun: Káosz
+    eng: Chaos
+  deadly_sin:
+    hun: Torkosság
+    eng: Gluttony
+  latin: Gula
+  primary_element:
+    hun: Levegő
+    eng: Air
+  forms:
+    human_guise:
+      hun: Jókedvű, testes parfümkészítő hímzett szilva-sáfrány kabátban
+      eng: Jovial portly perfumer in embroidered plum-and-saffron coat
+    hidden_tell:
+      hun: Áttört réz füstölő-medál és színes füstspirál-hímzés a ruhaujjon
+      eng: Perforated brass incense-censer locket & swirling colored smoke embroidery on sleeves
+    other_race_guise:
+      hun: Xerián (Xie Xie · Panda/Medve sámán) — övéről lógó réz füstölők színes illatfüsttel
+      eng: Xerián (Xie Xie · Panda/Bear Shaman) — belt brass censers trailing colorful fragrant smoke
+- id: soolee_th
+  index: 6
+  name: Soolee'th
+  sense:
+    hun: Egyensúly
+    eng: Balance
+  organ:
+    hun: Csont csiga
+    eng: Inner Ear (Cochlea)
+  medium:
+    hun: Talaj
+    eng: Ground
+  stimulus:
+    hun: Bizonyság
+    eng: Certainty
+  measurement:
+    hun: Stabilitás
+    eng: Stability
+  sin_1:
+    hun: Csalás
+    eng: Deceit
+  sin_2:
+    hun: Tévképzet
+    eng: Delusion
+  deadly_sin:
+    hun: Restség / Lustaság
+    eng: Sloth
+  latin: Acedia
+  primary_element:
+    hun: Föld
+    eng: Earth
+  forms:
+    human_guise:
+      hun: Nyugodt, mezítlábas remete-szerzetes kőszürke vászonban
+      eng: Calm barefoot hermit-monk in stone-grey linen
+    hidden_tell:
+      hun: Csigavonalú nautilus-medál és tökéletesen egyensúlyozó kavics-tetoválás az alkaron
+      eng: Nautilus-spiral medallion & perfectly balanced pebble-stack forearm tattoo
+    other_race_guise:
+      hun: Gorhûn (Gollh · Kőtroll remete) — bronz vállvértjébe vésett belsőfül-csiga és lebegő kavicsok
+      eng: Gorhûn (Gollh · Stone-Troll Hermit) — cochlea-spiral carved into bronze pauldron & floating
+        pebbles
+- id: horelaa_th
+  index: 7
+  name: Horelaa'th
+  sense:
+    hun: Idő
+    eng: Time
+  organ:
+    hun: Agy
+    eng: Brain
+  medium:
+    hun: Minden
+    eng: Everything
+  stimulus:
+    hun: Tudat
+    eng: Consciousness
+  measurement:
+    hun: Jelen - Múlt - Jövő
+    eng: Present - Past - Future
+  sin_1:
+    hun: Állandóság
+    eng: Permanence
+  sin_2:
+    hun: Halál
+    eng: Death
+  deadly_sin:
+    hun: Harag
+    eng: Wrath
+  latin: Ira
+  primary_element:
+    hun: Sötét
+    eng: Dark
+  forms:
+    human_guise:
+      hun: Szigorú, fekete kabátos órásmester / levéltáros
+      eng: Stern black-coated watchmaker / archivist
+    hidden_tell:
+      hun: Repedt napfogyatkozás-zsebóra lánc és karmazsin óramű-tetoválás a kézfejen
+      eng: Fractured eclipse pocket-watch chain & crimson clockwork tattoos across the knuckles
+    other_race_guise:
+      hun: Stelmar (Stain · Ősvámpír nemes) — repedt homokóra-napfogyatkozás nyakkendőtűvel
+      eng: Stelmar (Stain · Elder Vampire Noble) — fractured eclipse-hourglass cravat pin
+- id: v_ale_ekor
+  index: 8
+  name: V'Ale'Ekor
+  sense:
+    hun: Térérzék (Propriocepció)
+    eng: Spatial Sense (Proprioception)
+  organ:
+    hun: Izom
+    eng: Muscle
+  medium:
+    hun: Önmaga
+    eng: Self
+  stimulus:
+    hun: Tudat
+    eng: Consciousness
+  measurement:
+    hun: Tudat Test
+    eng: Mind & Body
+  sin_1:
+    hun: Ártó
+    eng: Malice
+  sin_2:
+    hun: Hazugság - Pletyka
+    eng: Lies - Gossip
+  deadly_sin:
+    hun: Hiúság (Külső)
+    eng: Vanity (External)
+  latin: Vanitas
+  primary_element:
+    hun: Lélek
+    eng: Soul
+  forms:
+    human_guise:
+      hun: Teátrális, lila brokátba öltözött színész / szabó
+      eng: Theatrical aristocratic actor in violet brocade
+    hidden_tell:
+      hun: Tükörszilánk hajtókatű, ezüst bábzsinór-kesztyű és geometrikus arcfestés/maszk
+      eng: Faceted mirror-shard lapel brooch, silver puppet-thread gloves & theater mask/face lines
+    other_race_guise:
+      hun: Paraloid (Aure / Shadow · Prizma-lény) — tükörmaszk és ezüst marionett-szálak
+      eng: Paraloid (Aure / Shadow · Astral Prism-Being) — mirrored theater mask & silver marionette threads
+horsemen:
+- id: pestilence
+  index: 1
+  name:
+    hun: Pestis
+    eng: Pestilence
+  color:
+    hun: Fehér
+    eng: White
+  symbol:
+    hun: üres palackból láthatatlan gőz
+    eng: invisible vapor from an empty vial
+  wearable_item:
+    hun: Nyaklánc
+    eng: Necklace
+  item_color:
+    hun: Fehér
+    eng: White
+  item_motif:
+    hun: palackból áramló köd mintája, kis buborékokkal
+    eng: mist flowing from a vial pattern, with tiny bubbles
+  description:
+    hun: Fehér lovon érkezett, teste áttetsző volt, amerre elhaladt, a lehelet megbetegítette a levegőt,
+      a víz megkeseredett, a hús lázban égett.
+    eng: He arrived on a white horse with a translucent body; wherever he passed, his breath poisoned
+      the air, water turned bitter, and flesh burned with fever.
+- id: war
+  index: 2
+  name:
+    hun: Háború
+    eng: War
+  color:
+    hun: Vörös
+    eng: Red
+  symbol:
+    hun: kard, ami soha nem rozsdásodik
+    eng: a sword that never rusts
+  wearable_item:
+    hun: Gyűrű
+    eng: Ring
+  item_color:
+    hun: Vörös
+    eng: Red
+  item_motif:
+    hun: penge / kard formájú pecsét a gyűrű tetején
+    eng: blade / sword-shaped seal atop the ring
+  description:
+    hun: Vörös lovon vágtatott, nyomában testvér fordult testvér ellen, város emelkedett város ellen.
+      Ő nem ölte meg az embereket — elvette tőlük a békét.
+    eng: He galloped on a red horse; in his wake brother turned against brother and city rose against
+      city. He did not kill people — he took away their peace.
+- id: famine
+  index: 3
+  name:
+    hun: Ínség
+    eng: Famine
+  color:
+    hun: Fekete
+    eng: Black
+  symbol:
+    hun: mérleg, amin soha nem egyensúlyoz a súly
+    eng: a scale whose weights never balance
+  wearable_item:
+    hun: Öv
+    eng: Belt
+  item_color:
+    hun: Fekete
+    eng: Black
+  item_motif:
+    hun: kis mérleg súlyok mintája végig az övön
+    eng: pattern of small scale weights running along the belt
+  description:
+    hun: Fekete lovon ült, kezében mérleg. Megmérte a kenyeret, a vizet, az életet. Amerre járt, minden
+      romlásnak indult, és az éhség lassan tanult járni.
+    eng: He rode a black horse, holding a scale. He weighed bread, water, and life itself. Wherever he
+      went, everything fell into decay, and hunger slowly learned to walk.
+- id: calamity
+  index: 4
+  name:
+    hun: Vész
+    eng: Calamity
+  color:
+    hun: Barna
+    eng: Brown
+  symbol:
+    hun: ütőfok, ami a földet rázza
+    eng: a maul that shakes the earth
+  wearable_item:
+    hun: Csizma
+    eng: Boots
+  item_color:
+    hun: Barna
+    eng: Brown
+  item_motif:
+    hun: talpon repedt föld / rengésminták
+    eng: cracked earth / tremor patterns on the soles
+  description:
+    hun: Barna lova alatt megrepedt a föld. Tenger emelkedett, hegy omlott, ég gyulladt. Nem válogatott
+      — városokat, erdőket és nemzeteket döntött el egyetlen lépéssel.
+    eng: Beneath his brown horse the earth cracked open. Seas rose, mountains crumbled, and skies ignited.
+      He did not discriminate — toppling cities, forests, and nations with a single step.
+- id: madness
+  index: 5
+  name:
+    hun: Őrült
+    eng: Madness
+  color:
+    hun: Lila
+    eng: Purple
+  symbol:
+    hun: szétfutó homokóra
+    eng: a shattering hourglass
+  wearable_item:
+    hun: Karkötő
+    eng: Bracelet
+  item_color:
+    hun: Lila
+    eng: Purple
+  item_motif:
+    hun: homokóra formájú kis medál, folyó homok mozgása látszik
+    eng: small hourglass-shaped pendant showing the motion of flowing sand
+  description:
+    hun: Lila lovon jött, alakja folyton változott. Gondolatokat tört szét, értelmet csavart ki, emlékeket
+      kevert össze. Véletlenszerű, állandóan változó, értelmetlen káoszt hagyott maga után.
+    eng: He came on a purple horse, his form ever-shifting. He shattered thoughts, twisted meaning, and
+      scrambled memories, leaving behind random, constantly shifting, senseless chaos.
+- id: liar
+  index: 6
+  name:
+    hun: Hazug
+    eng: Liar
+  color:
+    hun: Szürke
+    eng: Grey
+  symbol:
+    hun: tükröző kalap, ami torzítja a valóságot
+    eng: a mirrored hat that distorts reality
+  wearable_item:
+    hun: Kalap / Kapucni
+    eng: Hat / Hood
+  item_color:
+    hun: Szürke
+    eng: Grey
+  item_motif:
+    hun: elmosódott, tükröződő vonalak mintázata az anyagon
+    eng: blurred, reflective line patterns across the fabric
+  description:
+    hun: Szürke ködből lépett elő, arca nem volt, csak tükröződés. Igazat és hamisat összekevert, míg
+      senki sem tudta, mit lát. Az emberek önként követték.
+    eng: He stepped out of grey mist with no face, only reflection. He blended truth and falsehood until
+      no one knew what they were seeing. People followed him willingly.
+- id: death
+  index: 7
+  name:
+    hun: Halál
+    eng: Death
+  color:
+    hun: Halovány zöld
+    eng: Pale Green
+  symbol:
+    hun: sarló, amely csak begyűjt, nem sebez
+    eng: a sickle that only reaps, never wounds
+  wearable_item:
+    hun: Köpeny / Sál
+    eng: Cloak / Scarf
+  item_color:
+    hun: Halovány zöld
+    eng: Pale Green
+  item_motif:
+    hun: sarló motívum a szegélyen, finoman leng a mozgásra
+    eng: sickle motif along the hem, swaying gently with movement
+  description:
+    hun: Halovány zöld lovon érkezett, mögötte csend járt. Nem sietett, nem fenyegetett. Csak begyűjtött
+      mindent, amit a többiek hátrahagytak.
+    eng: He arrived on a pale green horse with silence trailing behind. He neither hurried nor threatened.
+      He simply gathered everything the others had left behind.
+fauna:
+- id: birds
+  category:
+    hun: Madár
+    eng: Birds
+  entries:
+  - name: Kivi
+  - name: Kakapo
+  - name: Álmosmadár
+    note: Kecskefejő / Dragon
+  - name: Papucscsőrű
+  - name: Ibisz
+- id: reptiles
+  category:
+    hun: Hüllő
+    eng: Reptiles
+  entries:
+  - name: Hydrosaurus
+  - name: Gaviál
+  - name: Repülő gyík
+  - name: Axolotl
+- id: fish
+  category:
+    hun: Hal
+    eng: Fish & Aquatic
+  entries:
+  - name: Irukandzsi
+  - name: Candiru
+  - name: Repülőhal
+  - name: Szíjhal
+  - name: Kőhal
+  - name: Kéksárkány
+- id: mammals
+  category:
+    hun: Emlős
+    eng: Mammals
+  entries:
+  - name: Maned wolf
+  - name: Cibetmacska
+    note: Binturong
+  - name: Ocelot
+  - name: Jaguarundi
+  - name: Repülő Mókus
+  - name: Nagy orrú repülőkutya
+  - name: Colugo
+  - name: Törpe hangyász
+  - name: Fakúszókenguru
+  - name: Vörös panda
+  - name: Okapi
+  - name: Ormányos Medve
+  - name: Szajga
+    note: Nyest, Nyuszt, Görény
+  - name: Hermelin

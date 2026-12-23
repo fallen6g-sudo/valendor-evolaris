@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valendor Evolaris — Worldbuilding Hub & RPG</title>
+  <link rel="stylesheet" href="/theme.css" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .hero-overlay {
+      background: linear-gradient(180deg, rgba(16, 19, 26, 0.25) 0%, rgba(16, 19, 26, 0.88) 78%, rgba(16, 19, 26, 0.98) 100%);
+    }
+    html.light .hero-overlay {
+      background: linear-gradient(180deg, rgba(245, 242, 234, 0.15) 0%, rgba(245, 242, 234, 0.88) 78%, rgba(245, 242, 234, 0.98) 100%);
+    }
+    .art-card img { transition: transform 220ms ease; }
+    .art-card:hover img { transform: scale(1.03); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-30 bg-[var(--sidebar)] border-b border-[var(--border)] backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2 font-bold text-base tracking-tight text-[var(--foreground)] no-underline">
+        <span class="w-2.5 h-2.5 rounded-full" style="background:var(--primary)"></span>
+        <span>Valendor Evolaris</span>
+      </a>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="/play" id="nav-play" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"></a>
+        <a href="/explorer" id="nav-explorer" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
+        <a href="/tabletop" id="nav-tabletop" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
+        <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
+          <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md">HUN</button>
+          <button id="btn-eng" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md">ENG</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Valendor World Map -->
+  <section class="relative overflow-hidden border-b border-[var(--border)]">
+    <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris — The Seven Realms" class="w-full h-72 sm:h-96 object-cover object-center block" />
+    <div class="hero-overlay absolute inset-0 flex items-end">
+      <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 pb-6 sm:pb-8 space-y-2.5">
+        <div id="hero-kicker" class="text-xs font-semibold uppercase tracking-widest" style="color:var(--primary)"></div>
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--foreground)]">Valendor Evolaris</h1>
+        <p id="hero-desc" class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl leading-relaxed"></p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="/play" id="cta-play" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"></a>
+          <a href="/explorer" id="cta-explorer" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
+          <a href="#art-bible" id="cta-art" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+    <!-- Core Interactive Experiences -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="module-cards"></section>
+
+    <!-- 13-Sheet Visual Art Bible Gallery -->
+    <section id="art-bible" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 id="art-heading" class="text-lg sm:text-xl font-bold text-[var(--foreground)]"></h2>
+          <p id="art-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <div id="art-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div id="art-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Downloads & Reference Links -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h3 id="ref-title" class="text-sm font-bold text-[var(--foreground)]"></h3>
+        <p id="ref-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/api/gdd" target="_blank" id="link-gdd" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
+        <a href="/api/codex" target="_blank" id="link-json" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
+        <a href="/tabletop" id="link-tabletop" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[var(--secondary-foreground)] hover:border-[var(--primary)] font-medium"></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6">
+    <div class="max-w-5xl w-full bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div id="lb-title" class="text-sm font-bold text-[var(--foreground)] truncate"></div>
+          <div id="lb-desc" class="text-xs text-[var(--muted-foreground)] truncate"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="lb-prev" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] hover:border-[var(--primary)]">&larr;</button>
+          <button id="lb-next" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] hover:border-[var(--primary)]">&rarr;</button>
+          <button id="lb-close" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold text-[var(--foreground)]">&times;</button>
+        </div>
+      </div>
+      <div class="overflow-auto flex-1 bg-[var(--background)] flex items-center justify-center p-2">
+        <img id="lb-img" src="" alt="" class="max-w-full max-h-[78vh] object-contain rounded" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ART_SHEETS = [
+      { id: 1, group: "world", src: "/assets/01_Valendor_World_Map.jpg", title: { hun: "01 · A 7 Birodalom Világtérképe", eng: "01 · World Map of the 7 Realms" }, desc: { hun: "Cealmyra, Khelldomar, Gorventhar, Elareth, Evoxira, Drahquloth és Valendor.", eng: "Cealmyra, Khelldomar, Gorventhar, Elareth, Evoxira, Drahquloth & Valendor." } },
+      { id: 2, group: "world", src: "/assets/02_Faction_Emblems.jpg", title: { hun: "02 · A 7 Faji Címer", eng: "02 · The 7 Faction Emblems" }, desc: { hun: "Aerithar, Gorhûn, Drahmari, Xerián, Stelmar, Heliark és középen a Paraloid.", eng: "Aerithar, Gorhûn, Drahmari, Xerián, Stelmar, Heliark & Paraloid at the center." } },
+      { id: 3, group: "world", src: "/assets/03_Horsemen_Relics.jpg", title: { hun: "03 · A 7 Lovas Hordozható Tárgyai", eng: "03 · Cursed Relics of the Seven Horsemen" }, desc: { hun: "Nyaklánc, Gyűrű, Öv, Csizma, Karkötő, Kalap/Kapucni és Köpeny/Sál.", eng: "Necklace, Ring, Belt, Boots, Bracelet, Hat/Hood & Cloak/Scarf." } },
+      { id: 4, group: "world", src: "/assets/04_Horsemen_Portraits.jpg", title: { hun: "04 · A 7 Lovas Portréi", eng: "04 · The Seven Horsemen of Valendor" }, desc: { hun: "Pestis, Háború, Ínség, Vész, Őrült, Hazug és Halál a lovaikon.", eng: "Pestilence, War, Famine, Calamity, Madness, Liar & Death mounted." } },
+      { id: 5, group: "world", src: "/assets/05_Sense_Demons_True_Forms.jpg", title: { hun: "05 · A 8 Érzék-Démon (Igazi Alak)", eng: "05 · The Eight Sense-Demons (True Forms)" }, desc: { hun: "V'eman, Hi'rd, Ari's, Yell\"Owe, Const'aid, Soolee'th, Horelaa'th, V'Ale'Ekor.", eng: "V'eman, Hi'rd, Ari's, Yell\"Owe, Const'aid, Soolee'th, Horelaa'th, V'Ale'Ekor." } },
+      { id: 6, group: "world", src: "/assets/06_Sense_Demons_Human_Guises.jpg", title: { hun: "06 · A 8 Érzék-Démon (Emberi Álcák)", eng: "06 · Sense-Demons — Mostly-Human Guises" }, desc: { hun: "Mindegyik álca egy rejtett részletet hordoz (tetoválás, ékszer, ruhadísz).", eng: "Each mortal disguise hides one telltale detail (tattoo, jewelry, or motif)." } },
+      { id: 7, group: "evos", src: "/assets/07_Evolution_Aerithar.jpg", title: { hun: "07 · Aerithar Evolúció (Elareth)", eng: "07 · Aerithar Evolution Lineup (Elareth)" }, desc: { hun: "Tear (Manó) → Earl → Eathan → Ean → Ea → E (Idegen).", eng: "Tear (Gnome) → Earl → Eathan → Ean → Ea → E (Alien)." } },
+      { id: 8, group: "evos", src: "/assets/08_Evolution_Gorhun.jpg", title: { hun: "08 · Gorhûn Evolúció (Gorventhar)", eng: "08 · Gorhûn Evolution Lineup (Gorventhar)" }, desc: { hun: "Gobh (Goblin) → Gorh → Gollh → Gogh → Giah → Gorth (Titán).", eng: "Gobh (Goblin) → Gorh → Gollh → Gogh → Giah → Gorth (Titan)." } },
+      { id: 9, group: "evos", src: "/assets/09_Evolution_Drahmari.jpg", title: { hun: "09 · Drahmari Evolúció (Khelldomar)", eng: "09 · Drahmari Evolution Lineup (Khelldomar)" }, desc: { hun: "Domp (Imp) → Dorm → Doma → Drohma → Drahma → Dlord (Ördög).", eng: "Domp (Imp) → Dorm → Doma → Drohma → Drahma → Dlord (Devil)." } },
+      { id: 10, group: "evos", src: "/assets/10_Evolution_Xerian.jpg", title: { hun: "10 · Xerián Evolúció (Evoxira)", eng: "10 · Xerián Evolution Lineup (Evoxira)" }, desc: { hun: "zZil → sSup → Wulg'n → Xie Xie → Kil'ex → Re'zh (Sólyom).", eng: "zZil → sSup → Wulg'n → Xie Xie → Kil'ex → Re'zh (Falcon)." } },
+      { id: 11, group: "evos", src: "/assets/11_Evolution_Stelmar.jpg", title: { hun: "11 · Stelmar Evolúció (Drahquloth)", eng: "11 · Stelmar Evolution Lineup (Drahquloth)" }, desc: { hun: "Stel (Szellem) → Scell → Stall/Sthoul → Shatall → Stain → Still (Halál).", eng: "Stel (Ghost) → Scell → Sthoul → Shatall → Stain → Still (Death)." } },
+      { id: 12, group: "evos", src: "/assets/12_Evolution_Heliark.jpg", title: { hun: "12 · Heliark Evolúció (Cealmyra)", eng: "12 · Heliark Evolution Lineup (Cealmyra)" }, desc: { hun: "Fe (Tündér) → Fa → Feather → Fel → Fal → F'hadark (Isten).", eng: "Fe (Fairy) → Fa → Feather → Fel → Fal → F'hadark (God)." } },
+      { id: 13, group: "evos", src: "/assets/13_Evolution_Paraloid.jpg", title: { hun: "13 · Paraloid Evolúció (Valendor)", eng: "13 · Paraloid Evolution Lineup (Valendor)" }, desc: { hun: "Noiz'se → Qion'Tues → Aure → Shadow → Mean'swer → Beme (Lét).", eng: "Noiz'se → Qion'Tues → Aure → Shadow → Mean'swer → Beme (Be)." } },
+    ];
+
+    const COPY = {
+      hun: {
+        navPlay: "Játék indítása",
+        navExplorer: "Lore Kódex",
+        navTabletop: "Asztali Készlet (A4)",
+        heroKicker: "7 Birodalom · 42 Evolúció · 8 Érzék-Démon · 7 Lovas",
+        heroDesc: "Hibrid világfelfedező és kártyavezérelt RPG univerzum. Fejlődj 1. szinttől 6. isteni szintig, leplezd le az álcázott Érzék-Démonokat, viseld a 7 Lovas tárgyait, és fedezd fel Valendor titkos narrátorát.",
+        ctaPlay: "Játszható Prototípus indítása →",
+        ctaExplorer: "Kétnyelvű Kódex böngészése",
+        ctaArt: "13 Lapos Art Biblia",
+        themeLight: "Világos mód",
+        themeDark: "Sötét mód",
+        modules: [
+          { href: "/play", badge: "RPG Prototípus", title: "Játszható Vertikális Szelet", desc: "Válassz fajt, leplezz le álcázott Érzék-Démonokat, gyűjtsd a Lovas relikviákat, és érd el a 6. szintű Paraloid végjátékot." },
+          { href: "/explorer", badge: "Interaktív Kódex", title: "Lore & Statisztika Kódex", desc: "Kereshető adatbázis mind a 7 fajról, 42 evolúcióról, 1–3–5–7–9–10 skáláról, hátasokról, démonokról és faunáról." },
+          { href: "/tabletop", badge: "Nyomtatható A4", title: "Asztali Tesztkészlet", desc: "102 vágásra kész kártya: 7 faji játékostábla, 42 evolúciós lap, 7 relikvia, 8 démon-lap, szabályok és zsetonok." },
+          { href: "/api/gdd", badge: "Tervezői Biblia", title: "Game Design Document", desc: "Teljes játéktervezési dokumentum és kétnyelvű lore szabályzat a digitális és asztali kiadáshoz." },
+        ],
+        artHeading: "Vizuális Art Biblia (13 Koncepciólap)",
+        artSub: "Kattints bármelyik koncepciólapra a teljes képernyős nagyításhoz.",
+        filters: { all: "Összes (13)", world: "Világ, Lovasok & Démonok (6)", evos: "7 Faji Evolúciós Sor (7)" },
+        refTitle: "Világadatok & Dokumentáció",
+        refSub: "Minden rendszer ugyanabból a kétnyelvű Valendor Evolaris adatbázisból építkezik.",
+        linkGdd: "GDD megnyitása (Markdown)",
+        linkJson: "Teljes Kódex JSON",
+        linkTabletop: "A4 Kártyák nyomtatása",
+      },
+      eng: {
+        navPlay: "Play Prototype",
+        navExplorer: "Lore Codex",
+        navTabletop: "Tabletop Kit (A4)",
+        heroKicker: "7 Realms · 42 Evolutions · 8 Sense-Demons · 7 Horsemen",
+        heroDesc: "A hybrid realm-exploration and card-driven RPG universe. Ascend from Level 1 to Level 6 godhood, unmask disguised Sense-Demons, equip the 7 Horsemen's relics, and uncover the hidden narrator of Valendor.",
+        ctaPlay: "Launch Playable Prototype →",
+        ctaExplorer: "Browse Bilingual Codex",
+        ctaArt: "13-Sheet Art Bible",
+        themeLight: "Parchment Mode",
+        themeDark: "Dark Mode",
+        modules: [
+          { href: "/play", badge: "RPG Vertical Slice", title: "Playable Prototype", desc: "Pick a race, unmask disguised Sense-Demons, equip Horsemen relics, evolve Lv 1→6, and reach the Paraloid endgame." },
+          { href: "/explorer", badge: "Interactive Codex", title: "Lore & Stats Explorer", desc: "Search all 7 races, 42 evolutions, 1–3–5–7–9–10 scaling, mounts, habitats, alliances, demons, horsemen & fauna." },
+          { href: "/tabletop", badge: "Printable A4", title: "Tabletop Playtest Kit", desc: "102 cut-and-play pieces: 7 Faction Dashboards, 42 Evolution Cards, 7 Relic Tiles, 8 Demon Cards, rules & tokens." },
+          { href: "/api/gdd", badge: "Design Bible", title: "Game Design Document", desc: "Complete design specification and canonical lore bible tailored for both digital indie and tabletop play." },
+        ],
+        artHeading: "Visual Art Bible (13 Concept Sheets)",
+        artSub: "Click any sheet to inspect full-screen with keyboard arrow navigation.",
+        filters: { all: "All (13)", world: "World, Horsemen & Demons (6)", evos: "7 Race Evolution Lineups (7)" },
+        refTitle: "World Data & Documentation",
+        refSub: "Every view is powered by the unified bilingual Valendor Evolaris specification.",
+        linkGdd: "Read Full GDD (Markdown)",
+        linkJson: "Inspect Codex JSON",
+        linkTabletop: "Print A4 Tabletop Kit",
+      },
+    };
+
+    const state = {
+      lang: localStorage.getItem("valendor_lang") || "hun",
+      light: localStorage.getItem("valendor_theme") === "light",
+      artFilter: "all",
+      lightboxIndex: -1,
+    };
+
+    const t = (obj) => obj[state.lang] ?? obj.hun;
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    function getFilteredArt() {
+      return state.artFilter === "all" ? ART_SHEETS : ART_SHEETS.filter((s) => s.group === state.artFilter);
+    }
+
+    function render() {
+      const c = COPY[state.lang];
+      document.documentElement.lang = state.lang === "hun" ? "hu" : "en";
+      document.documentElement.classList.toggle("light", state.light);
+
+      document.getElementById("nav-play").textContent = c.navPlay;
+      document.getElementById("nav-explorer").textContent = c.navExplorer;
+      document.getElementById("nav-tabletop").textContent = c.navTabletop;
+      document.getElementById("btn-theme").textContent = state.light ? c.themeDark : c.themeLight;
+
+      const active = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+      const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md ${state.lang === "hun" ? active : idle}`;
+      document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md ${state.lang === "eng" ? active : idle}`;
+
+      document.getElementById("hero-kicker").textContent = c.heroKicker;
+      document.getElementById("hero-desc").textContent = c.heroDesc;
+      document.getElementById("cta-play").textContent = c.ctaPlay;
+      document.getElementById("cta-explorer").textContent = c.ctaExplorer;
+      document.getElementById("cta-art").textContent = c.ctaArt;
+
+      document.getElementById("module-cards").innerHTML = c.modules
+        .map(
+          (m) => `
+          <a href="${m.href}" ${m.href.startsWith("/api/") ? 'target="_blank"' : ""} class="block bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 hover:border-[var(--primary)] transition-colors no-underline space-y-2">
+            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(m.badge)}</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(m.title)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(m.desc)}</p>
+          </a>
+        `
+        )
+        .join("");
+
+      document.getElementById("art-heading").textContent = c.artHeading;
+      document.getElementById("art-sub").textContent = c.artSub;
+
+      document.getElementById("art-filters").innerHTML = ["all", "world", "evos"]
+        .map((k) => {
+          const isOn = state.artFilter === k;
+          return `<button type="button" data-art-filter="${k}" class="px-3 py-1.5 rounded-full border font-medium transition-colors ${
+            isOn
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+              : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+          }">${esc(c.filters[k])}</button>`;
+        })
+        .join("");
+
+      const sheets = getFilteredArt();
+      document.getElementById("art-grid").innerHTML = sheets
+        .map(
+          (s, idx) => `
+          <button type="button" data-open-art="${idx}" class="art-card text-left bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden hover:border-[var(--primary)] transition-colors flex flex-col">
+            <div class="aspect-video w-full overflow-hidden bg-[var(--content)]">
+              <img src="${s.src}" alt="${esc(t(s.title))}" loading="lazy" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3.5 space-y-1">
+              <div class="text-xs font-bold text-[var(--foreground)]">${esc(t(s.title))}</div>
+              <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(t(s.desc))}</div>
+            </div>
+          </button>
+        `
+        )
+        .join("");
+
+      document.getElementById("ref-title").textContent = c.refTitle;
+      document.getElementById("ref-sub").textContent = c.refSub;
+      document.getElementById("link-gdd").textContent = c.linkGdd;
+      document.getElementById("link-json").textContent = c.linkJson;
+      document.getElementById("link-tabletop").textContent = c.linkTabletop;
+
+      if (state.lightboxIndex >= 0) renderLightbox();
+    }
+
+    function renderLightbox() {
+      const sheets = getFilteredArt();
+      const s = sheets[state.lightboxIndex];
+      if (!s) return closeLightbox();
+      document.getElementById("lb-img").src = s.src;
+      document.getElementById("lb-img").alt = t(s.title);
+      document.getElementById("lb-title").textContent = t(s.title);
+      document.getElementById("lb-desc").textContent = t(s.desc);
+      document.getElementById("lightbox").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      state.lightboxIndex = -1;
+      document.getElementById("lightbox").classList.add("hidden");
+    }
+
+    document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
+    document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      state.light = !state.light;
+      localStorage.setItem("valendor_theme", state.light ? "light" : "dark");
+      render();
+    });
+
+    document.addEventListener("click", (e) => {
+      const f = e.target.closest("[data-art-filter]");
+      if (f) { state.artFilter = f.dataset.artFilter; render(); return; }
+      const art = e.target.closest("[data-open-art]");
+      if (art) { state.lightboxIndex = Number(art.dataset.openArt); renderLightbox(); return; }
+      if (e.target.id === "lightbox" || e.target.closest("#lb-close")) { closeLightbox(); return; }
+      if (e.target.closest("#lb-prev")) {
+        const len = getFilteredArt().length;
+        state.lightboxIndex = (state.lightboxIndex - 1 + len) % len;
+        renderLightbox();
+        return;
+      }
+      if (e.target.closest("#lb-next")) {
+        const len = getFilteredArt().length;
+        state.lightboxIndex = (state.lightboxIndex + 1) % len;
+        renderLightbox();
+        return;
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.lightboxIndex < 0) return;
+      const len = getFilteredArt().length;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") { state.lightboxIndex = (state.lightboxIndex - 1 + len) % len; renderLightbox(); }
+      else if (e.key === "ArrowRight") { state.lightboxIndex = (state.lightboxIndex + 1) % len; renderLightbox(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

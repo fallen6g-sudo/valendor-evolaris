@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <link rel="stylesheet" href="/theme.css" />
+  <script>if(localStorage.getItem("valendor_theme")==="light")document.documentElement.classList.add("light");</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valendor Evolaris — Printable Tabletop Playtest Kit (A4)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    .cut-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border-style: dashed;
+    }
+    .sheet-section {
+      break-after: page;
+      page-break-after: always;
+    }
+    .sheet-section:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+    body.ink-saver .accent-bar {
+      filter: grayscale(100%);
+      opacity: 0.45;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-shell {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .cut-card {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border-color: #666666 !important;
+        box-shadow: none !important;
+      }
+      .print-muted {
+        color: #444444 !important;
+      }
+      .print-box {
+        background: #f5f5f5 !important;
+        border-color: #999999 !important;
+        color: #111111 !important;
+      }
+      body.ink-saver .print-box {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="valendor-backbar no-print">
+    <a href="/">&larr; Valendor Evolaris Hub</a>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <a href="/explorer">Codex</a>
+      <a href="/play">Play RPG</a>
+      <a href="/tabletop">Tabletop A4</a>
+      <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
+    </div>
+  </div>
+
+  <div class="print-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
+    <!-- Interactive Print Control Bar (hidden on print) -->
+    <header class="no-print bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Valendor Evolaris</h1>
+            <span id="kit-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          </div>
+          <p id="kit-sub" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Language Toggle -->
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5" role="group" aria-label="Language">
+            <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">HUN</button>
+            <button id="btn-eng" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">ENG</button>
+          </div>
+          <!-- Ink Saver Toggle -->
+          <button id="btn-ink" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)]"></button>
+          <!-- Print / Save PDF -->
+          <button id="btn-print" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"></button>
+        </div>
+      </div>
+
+      <!-- Deck Visibility Filters -->
+      <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2 text-xs">
+        <span id="filter-label" class="text-[var(--muted-foreground)] font-medium mr-1"></span>
+        <div id="deck-toggles" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </header>
+
+    <!-- Printable Sheets Output -->
+    <main id="kit-root" class="space-y-8 min-w-0"></main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CANONICAL DATA (100% synced to Valendor_Evolaris_Cleaned.xlsx & GDD)
+    // =========================================================================
+    const TIER_CURVE = [
+      { level: 1, mult: 1, cost: 0, m1: 0, m2: 0 },
+      { level: 2, mult: 3, cost: 100, m1: 10, m2: 5 },
+      { level: 3, mult: 5, cost: 300, m1: 25, m2: 15 },
+      { level: 4, mult: 7, cost: 750, m1: 60, m2: 35 },
+      { level: 5, mult: 9, cost: 1800, m1: 140, m2: 80 },
+      { level: 6, mult: 10, cost: 4000, m1: 300, m2: 200 },
+    ];
+
+    const RACES = [
+      {
+        id: "aerithar", name: "Aerithar", country: "Elareth", accent: "var(--chart-1)",
+        sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Levegő", eng: "Air" },
+        trait: { hun: "Igazodás, Túlélés", eng: "Adaptation, Survival" }, philosophy: { hun: "Súly", eng: "Weight" },
+        light: { hun: "Sétabot", eng: "Walking Cane" }, heavy: { hun: "Kalapács", eng: "Hammer" },
+        mat1: { hun: "Kenyér", eng: "Bread" }, mat2: { hun: "Arany", eng: "Gold" },
+        job: { hun: "Mágus", eng: "Mage" }, currency: { hun: "Mágia", eng: "Magic" },
+        skill: { hun: "Menekülés", eng: "Escape" }, skillDesc: { hun: "Kitérés a köv. támadás elől + 2 lap húzása.", eng: "Dodge next strike + draw 2 cards." },
+        passive: { hun: "Lehetőség", eng: "Possibility" }, passiveDesc: { hun: "Körönként 1× nézd meg a pakli felső 2 lapját, vagy csökkents 1 lapköltséget 0-ra.", eng: "Once/turn preview top 2 cards or reduce 1 card cost to 0." },
+        origin: { hun: "Humanoid", eng: "Humanoid" }, alliance: { hun: "Egyensúly (Föld + Levegő): -20% nyersanyag költség", eng: "Balance (Earth + Air): -20% Evo Material costs" },
+        base: { hp: 95, atk: 11, mag: 20, def: 10, spd: 19 },
+        evos: [
+          { lv: 1, name: { hun: "Tear", eng: "Tear" }, form: { hun: "Manó", eng: "Gnome" }, life: "short", mount: { hun: "Unikornis", eng: "Unicorn" }, env: { hun: "Mező, hegylába, völgy, medence", eng: "Meadow, Foothills, Valley, Basin" } },
+          { lv: 2, name: { hun: "Earl", eng: "Earl" }, form: { hun: "Törp", eng: "Dwarf" }, life: "long", mount: { hun: "Ló", eng: "Horse" }, env: { hun: "Hegylábi bányavölgy, kőváros", eng: "Foothill Mining Valley, Stone Town" } },
+          { lv: 3, name: { hun: "Eathan", eng: "Eathan" }, form: { hun: "Ember", eng: "Human" }, life: "short", mount: { hun: "Szajga-csataló", eng: "Saiga Warsteed" }, env: { hun: "Folyóparti város, termékeny medence", eng: "Riverside City, Fertile Basin" } },
+          { lv: 4, name: { hun: "Ean", eng: "Ean" }, form: { hun: "Elf", eng: "Elf" }, life: "long", mount: { hun: "Fehér Okapi", eng: "White Okapi" }, env: { hun: "Szeles fennsík, ligetes völgy", eng: "Windswept Plateau, Woodland Valley" } },
+          { lv: 5, name: { hun: "Ea", eng: "Ea" }, form: { hun: "Félisten", eng: "Nephilim" }, life: "short", mount: { hun: "Pegazus", eng: "Pegasus" }, env: { hun: "Felhőcsúcs, lebegő szentély", eng: "Cloud Peak, Floating Sanctuary" } },
+          { lv: 6, name: { hun: "E", eng: "E" }, form: { hun: "Idegen (Szürke)", eng: "Alien" }, life: "immortal", mount: { hun: "Éter-gömb (Gravitációs sikló)", eng: "Aether Sphere (Gravity Glider)" }, env: { hun: "Sztratoszféra, csillagközi határ", eng: "Stratosphere, Astral Horizon" } },
+        ],
+      },
+      {
+        id: "gorhun", name: "Gorhûn", country: "Gorventhar", accent: "var(--chart-2)",
+        sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Föld", eng: "Earth" },
+        trait: { hun: "Állandó, Erény, Előny, Erő", eng: "Constant, Virtue, Advantage, Strength" }, philosophy: { hun: "Anyag", eng: "Matter" },
+        light: { hun: "Bunkó", eng: "Club" }, heavy: { hun: "Fejsze", eng: "Axe" },
+        mat1: { hun: "Só", eng: "Salt" }, mat2: { hun: "Kő", eng: "Stone" },
+        job: { hun: "Kovács", eng: "Blacksmith" }, currency: { hun: "Vas", eng: "Iron" },
+        skill: { hun: "Védekezés", eng: "Defend" }, skillDesc: { hun: "DEF-alapú tartós Pajzs fal felhúzása.", eng: "Convert DEF into a persistent Shield wall." },
+        passive: { hun: "Támadás", eng: "Attack" }, passiveDesc: { hun: "Pajzzsal blokkolt sebzéskor azonnali 40% ATK ellentámadás.", eng: "Whenever Shield blocks damage, retaliate for 40% ATK." },
+        origin: { hun: "Groteszk", eng: "Grotesque" }, alliance: { hun: "Egyensúly (Föld + Levegő): -20% nyersanyag költség", eng: "Balance (Earth + Air): -20% Evo Material costs" },
+        base: { hp: 140, atk: 19, mag: 7, def: 23, spd: 11 },
+        evos: [
+          { lv: 1, name: { hun: "Gobh", eng: "Gobh" }, form: { hun: "Goblin", eng: "Goblin" }, life: "long", mount: { hun: "Rinocérosz", eng: "Rhinoceros" }, env: { hun: "Síkság, hegylába, völgy, medence", eng: "Plains, Foothills, Valley, Basin" } },
+          { lv: 2, name: { hun: "Gorh", eng: "Gorh" }, form: { hun: "Ork", eng: "Orc" }, life: "long", mount: { hun: "Víziló", eng: "Hippo" }, env: { hun: "Kősivatag, sós kanyon", eng: "Stone Desert, Salt Canyon" } },
+          { lv: 3, name: { hun: "Gollh", eng: "Gollh" }, form: { hun: "Troll", eng: "Troll" }, life: "short", mount: { hun: "Páncélos Ormányos Medve", eng: "Armored Coati-Bear" }, env: { hun: "Sziklás hágó, bányaszurdok", eng: "Rocky Pass, Quarry Gorge" } },
+          { lv: 4, name: { hun: "Gogh", eng: "Gogh" }, form: { hun: "Ogre", eng: "Ogre" }, life: "long", mount: { hun: "Kőmamut", eng: "Stone Mammoth" }, env: { hun: "Kopár bazaltfennsík, kovácserőd", eng: "Barren Basalt Plateau, Forge Stronghold" } },
+          { lv: 5, name: { hun: "Giah", eng: "Giah" }, form: { hun: "Óriás", eng: "Giant" }, life: "short", mount: { hun: "Föld-behemót", eng: "Earth Behemoth" }, env: { hun: "Magashegyi gerinc, kőóriás-völgy", eng: "High Mountain Ridge, Giantstone Valley" } },
+          { lv: 6, name: { hun: "Gorth", eng: "Gorth" }, form: { hun: "Titán", eng: "Titan" }, life: "immortal", mount: { hun: "Mozgó monolit (Tektonikus hátas)", eng: "Living Monolith (Tectonic Steed)" }, env: { hun: "Hegység szíve, tektonikus törésvonal", eng: "Heart of the Mountain, Tectonic Fault" } },
+        ],
+      },
+      {
+        id: "drahmari", name: "Drahmari", country: "Khelldomar", accent: "var(--chart-5)",
+        sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Tűz", eng: "Fire" },
+        trait: { hun: "Kegyetlen, unfair", eng: "Cruel, Unfair" }, philosophy: { hun: "Mozgás", eng: "Motion" },
+        light: { hun: "Tőr", eng: "Dagger" }, heavy: { hun: "Kard", eng: "Sword" },
+        mat1: { hun: "Arany", eng: "Gold" }, mat2: { hun: "Lélek", eng: "Soul" },
+        job: { hun: "Törvényenkívüli", eng: "Outlaw" }, currency: { hun: "Arany", eng: "Gold" },
+        skill: { hun: "Lopás", eng: "Steal" }, skillDesc: { hun: "Valuta/Pajzs elvétele + Égetés az ellenfélre.", eng: "Siphon Currency/Shield + inflict Burn." },
+        passive: { hun: "Káosz", eng: "Chaos" }, passiveDesc: { hun: "Kritikus találatok (25%) meggyújtják a célt és 1 lap költsége 0 lesz.", eng: "Crits (25%) ignite targets & drop 1 card in hand to 0 cost." },
+        origin: { hun: "Természetfeletti", eng: "Supernatural" }, alliance: { hun: "Rend (Fény + Tűz): +35% krit sebzés bénított/égő célon", eng: "Order (Light + Fire): +35% crit dmg vs stunned/burning foes" },
+        base: { hp: 105, atk: 22, mag: 15, def: 9, spd: 14 },
+        evos: [
+          { lv: 1, name: { hun: "Domp", eng: "Domp" }, form: { hun: "Imp", eng: "Imp" }, life: "short", mount: { hun: "Drake", eng: "Drake" }, env: { hun: "Barlang", eng: "Cave" } },
+          { lv: 2, name: { hun: "Dorm", eng: "Dorm" }, form: { hun: "Vízköpő", eng: "Gargoyle" }, life: "long", mount: { hun: "Kígyó", eng: "Serpent" }, env: { hun: "Hegyi, völgyi barlang egyaránt", eng: "Mountain and Valley Caves Alike" } },
+          { lv: 3, name: { hun: "Doma", eng: "Doma" }, form: { hun: "Oni", eng: "Oni" }, life: "long", mount: { hun: "Tűz-Hydrosaurus", eng: "Ember Hydrosaurus" }, env: { hun: "Hamumező, parázsló hasadék", eng: "Ashfield, Smoldering Rift" } },
+          { lv: 4, name: { hun: "Drohma", eng: "Drohma" }, form: { hun: "Incubus", eng: "Incubus" }, life: "long", mount: { hun: "Vörös Repülő Gyík", eng: "Crimson Flying Lizard" }, env: { hun: "Obszidián fellegvár, kénes kráter", eng: "Obsidian Citadel, Sulfur Crater" } },
+          { lv: 5, name: { hun: "Drahma", eng: "Drahma" }, form: { hun: "Sárkány", eng: "Dragon" }, life: "long", mount: { hun: "Lávafőnix", eng: "Magma Phoenix" }, env: { hun: "Vulkánkaldera, láva-alagút", eng: "Volcanic Caldera, Lava Tunnel" } },
+          { lv: 6, name: { hun: "Dlord", eng: "Dlord" }, form: { hun: "A Gonosz - Ördög", eng: "The Evil - Devil" }, life: "immortal", mount: { hun: "Pokoltűz-szekér (Káosz-láng)", eng: "Hellfire Chariot (Chaos Flame)" }, env: { hun: "Tűzmélység, Khelldomar trónkrátere", eng: "Abyssal Inferno, Throne Crater" } },
+        ],
+      },
+      {
+        id: "xerian", name: "Xerián", country: "Evoxira", accent: "var(--chart-3)",
+        sex: { hun: "Nő", eng: "Female" }, element: { hun: "Víz", eng: "Water" },
+        trait: { hun: "Változás, Formálódás", eng: "Change, Shaping" }, philosophy: { hun: "Élet", eng: "Life" },
+        light: { hun: "Íj", eng: "Bow" }, heavy: { hun: "Lándzsa", eng: "Spear" },
+        mat1: { hun: "Kő", eng: "Stone" }, mat2: { hun: "Levél", eng: "Leaf" },
+        job: { hun: "Sámán", eng: "Shaman" }, currency: { hun: "Lélek", eng: "Soul" },
+        skill: { hun: "Terjedés", eng: "Spread" }, skillDesc: { hun: "Állapotjelzők (Méreg/Regen) megduplázása vagy továbbadása.", eng: "Double or spread status marks (Poison/Regen)." },
+        passive: { hun: "Alkalmazkodás", eng: "Adapt" }, passiveDesc: { hun: "Kapott sebzés után +25% ellenállás arra a sebzéstípusra 2 körig.", eng: "After taking damage, gain +25% resistance to that type for 2 turns." },
+        origin: { hun: "Állatvilág", eng: "Animal Kingdom" }, alliance: { hun: "Káosz (Víz + Sötét): Regeneráció & lap-mutáció", eng: "Chaos (Water + Dark): Cycle of Rebirth & card mutation" },
+        base: { hp: 115, atk: 14, mag: 16, def: 14, spd: 16 },
+        evos: [
+          { lv: 1, name: { hun: "zZil", eng: "zZil" }, form: { hun: "Drake/Gyíkember", eng: "Lizardman" }, life: "long", mount: { hun: "Narvál", eng: "Narwhal" }, env: { hun: "Sziget", eng: "Island" } },
+          { lv: 2, name: { hun: "sSup", eng: "sSup" }, form: { hun: "Hiúz/Macskaember", eng: "Catman" }, life: "long", mount: { hun: "Strucc", eng: "Ostrich" }, env: { hun: "Erdő", eng: "Forest" } },
+          { lv: 3, name: { hun: "Wulg'n", eng: "Wulg'n" }, form: { hun: "Kutya/Vérfarkas", eng: "Werewolf" }, life: "short", mount: { hun: "Óriás Sörényes Farkas", eng: "Giant Maned Wolf" }, env: { hun: "Mangrove-mocsár, folyópart", eng: "Mangrove Marsh, Riverbank" } },
+          { lv: 4, name: { hun: "Xie Xie", eng: "Xie Xie" }, form: { hun: "Panda/Medve", eng: "Panda/Bear" }, life: "long", mount: { hun: "Gaviál-hátas", eng: "Giant Gharial" }, env: { hun: "Bambuszerdő, ködös vízesés", eng: "Bamboo Jungle, Misty Waterfall" } },
+          { lv: 5, name: { hun: "Kil'ex", eng: "Kil'ex" }, form: { hun: "Orka/Narvál", eng: "Orca/Narwhal" }, life: "short", mount: { hun: "Óriás Szíjhal", eng: "Giant Oarfish" }, env: { hun: "Mélytengeri árok, korallsziget", eng: "Deep-Sea Trench, Coral Archipelago" } },
+          { lv: 6, name: { hun: "Re'zh", eng: "Re'zh" }, form: { hun: "Sólyom", eng: "Falcon" }, life: "immortal", mount: { hun: "Kéksárkány-áramlat (Vihar-szárny)", eng: "Blue Dragon Current (Storm Wing)" }, env: { hun: "Óceáni viharfront, szigetvilág ege", eng: "Oceanic Stormfront, Archipelago Skies" } },
+        ],
+      },
+      {
+        id: "stelmar", name: "Stelmar", country: "Drahquloth", accent: "var(--chart-4)",
+        sex: { hun: "Férfi", eng: "Male" }, element: { hun: "Sötét", eng: "Dark" },
+        trait: { hun: "Túlélés, El nem engedés, Kitartás", eng: "Survival, Never Letting Go, Perseverance" }, philosophy: { hun: "Idő", eng: "Time" },
+        light: { hun: "Sarló", eng: "Sickle" }, heavy: { hun: "Kasza", eng: "Scythe" },
+        mat1: { hun: "Lélek", eng: "Soul" }, mat2: { hun: "Só", eng: "Salt" },
+        job: { hun: "Harcos", eng: "Warrior" }, currency: { hun: "Vér", eng: "Blood" },
+        skill: { hun: "Idézés", eng: "Summon" }, skillDesc: { hun: "Szellemi őr hívása a dobópakliból (körvégi sebzés + Pajzs).", eng: "Summon spectral guard from discard (end-of-turn strike + Shield)." },
+        passive: { hun: "Feltámasztás", eng: "Revive" }, passiveDesc: { hun: "Harconként 1× 0 HP-nál 35% HP-val és +1 Energiával térsz vissza.", eng: "Once/battle, cheat death at 0 HP returning at 35% HP + 1 Energy." },
+        origin: { hun: "Halál", eng: "Death" }, alliance: { hun: "Káosz (Víz + Sötét): Regeneráció & lap-mutáció", eng: "Chaos (Water + Dark): Cycle of Rebirth & card mutation" },
+        base: { hp: 125, atk: 17, mag: 16, def: 15, spd: 12 },
+        evos: [
+          { lv: 1, name: { hun: "Stel", eng: "Stel" }, form: { hun: "Szellem", eng: "Ghost" }, life: "long", mount: { hun: "Ködholló (Álmosmadár)", eng: "Mist Nightjar (Potoo)" }, env: { hun: "Kopár, Romok", eng: "Barren Lands, Ruins" } },
+          { lv: 2, name: { hun: "Scell", eng: "Scell" }, form: { hun: "Csontváz", eng: "Skeleton" }, life: "short", mount: { hun: "Csont-Papucscsőrű", eng: "Skeletal Shoebill" }, env: { hun: "Szürke sziklasír, csontvölgy", eng: "Grey Rock Crypt, Bone Valley" } },
+          { lv: 3, name: { hun: "Stall", eng: "Sthoul" }, form: { hun: "Zombi", eng: "Ghoul" }, life: "long", mount: { hun: "Dög-Binturong", eng: "Carrion Binturong" }, env: { hun: "Elhagyott csatatér, katakomba", eng: "Abandoned Battlefield, Catacombs" } },
+          { lv: 4, name: { hun: "Shatall", eng: "Shatall" }, form: { hun: "Nekromanta", eng: "Necromancer" }, life: "long", mount: { hun: "Árny-Repülőkutya", eng: "Shadow Flying Fox" }, env: { hun: "Obszidián nekropolisz, gerinc", eng: "Obsidian Necropolis, Grey Ridge" } },
+          { lv: 5, name: { hun: "Stain", eng: "Stain" }, form: { hun: "Ősvámpír", eng: "Elder Vampire" }, life: "long", mount: { hun: "Éj-Rémparipa", eng: "Nightmare Steed" }, env: { hun: "Örök-alkony kastély, szurdok", eng: "Eternal-Dusk Keep, Foggy Gorge" } },
+          { lv: 6, name: { hun: "Still", eng: "Still" }, form: { hun: "Halál", eng: "Death" }, life: "immortal", mount: { hun: "Idő-fátyol (Halvány árnyparipa)", eng: "Veil of Time (Pale Shade Steed)" }, env: { hun: "Időtlen peremvidék, Drahquloth csendje", eng: "Timeless Borderlands, Silence" } },
+        ],
+      },
+      {
+        id: "heliark", name: "Heliark", country: "Cealmyra", accent: "var(--chart-6)",
+        sex: { hun: "Nő", eng: "Female" }, element: { hun: "Fény", eng: "Light" },
+        trait: { hun: "Szerencse", eng: "Luck" }, philosophy: { hun: "Tudat", eng: "Consciousness" },
+        light: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavy: { hun: "Bot", eng: "Staff" },
+        mat1: { hun: "Levél", eng: "Leaf" }, mat2: { hun: "Kenyér", eng: "Bread" },
+        job: { hun: "Bölcs", eng: "Sage" }, currency: { hun: "IQ", eng: "IQ" },
+        skill: { hun: "Irányítás", eng: "Control" }, skillDesc: { hun: "Ellenfél megbénítása vagy Démon-átok elnémítása 1 körre.", eng: "Lock enemy intent or silence Sense-Demon curse for 1 turn." },
+        passive: { hun: "Rend", eng: "Order" }, passiveDesc: { hun: "Növekvő energiájú lapok kijátszása (1→2→3) gyógyít + bónusz MAG sebzés.", eng: "Playing cards in ascending Energy order heals + bonus MAG burst." },
+        origin: { hun: "Vallás", eng: "Religion" }, alliance: { hun: "Rend (Fény + Tűz): +35% krit sebzés bénított/égő célon", eng: "Order (Light + Fire): +35% crit dmg vs stunned/burning foes" },
+        base: { hp: 100, atk: 9, mag: 23, def: 13, spd: 15 },
+        evos: [
+          { lv: 1, name: { hun: "Fe", eng: "Fe" }, form: { hun: "Tündér", eng: "Fairy" }, life: "short", mount: { hun: "Selyem-Colugo", eng: "Silk Colugo" }, env: { hun: "Zöld erdő", eng: "Green Forest" } },
+          { lv: 2, name: { hun: "Fa", eng: "Fa" }, form: { hun: "Tünde", eng: "Elf" }, life: "long", mount: { hun: "Hófehér Hermelin-szarvas", eng: "Snow Ermine-Stag" }, env: { hun: "Fénylő tisztás, város széle", eng: "Sunlit Glade, City Edge" } },
+          { lv: 3, name: { hun: "Feather", eng: "Feather" }, form: { hun: "Szent", eng: "Saint" }, life: "long", mount: { hun: "Arany Íbisz", eng: "Golden Ibis" }, env: { hun: "Őserdő szentélye, kolostorkert", eng: "Deep-Forest Sanctuary, Cloister" } },
+          { lv: 4, name: { hun: "Fel", eng: "Fel" }, form: { hun: "Kerub", eng: "Cherub" }, life: "short", mount: { hun: "Fény-Ocelot", eng: "Radiant Ocelot" }, env: { hun: "Kristály-katedrális, lombváros", eng: "Crystal Cathedral, Canopy City" } },
+          { lv: 5, name: { hun: "Fal (ejtsd: Fél)", eng: "Fal (pron. Fél)" }, form: { hun: "Szeráf", eng: "Seraph" }, life: "short", mount: { hun: "Napszárnyú Griff", eng: "Sunwing Griffin" }, env: { hun: "Égi kupola, napsugár-torony", eng: "Celestial Dome, Sunbeam Spire" } },
+          { lv: 6, name: { hun: "F'hadark", eng: "F'hadark" }, form: { hun: "Isten", eng: "God" }, life: "immortal", mount: { hun: "Fénytrón (Napkör)", eng: "Throne of Light (Solar Halo)" }, env: { hun: "Cealmyra zenitje, tiszta tudat", eng: "Zenith of Cealmyra, Pure Mind" } },
+        ],
+      },
+      {
+        id: "paraloid", name: "Paraloid", country: "Valendor", accent: "var(--primary)",
+        sex: { hun: "Nő", eng: "Female" }, element: { hun: "Lélek", eng: "Soul" },
+        trait: { hun: "Eredet (Titkos Narrátor)", eng: "Origin (Secret Narrator)" }, philosophy: { hun: "Tér", eng: "Space" },
+        light: { hun: "Ostor", eng: "Whip" }, heavy: { hun: "Lánc", eng: "Chain" },
+        mat1: { hun: "Üveg", eng: "Glass" }, mat2: { hun: "Lélek, Kő", eng: "Soul, Stone" },
+        job: { hun: "Létté Lét - Lenni", eng: "Be Being" }, currency: { hun: "Pszi", eng: "Psy" },
+        skill: { hun: "Teleport", eng: "Teleport" }, skillDesc: { hun: "Pozíciócsere, akadály-átlépés vagy lap visszahozása a dobópakliból.", eng: "Swap positions, bypass map barriers, or warp cards from discard." },
+        passive: { hun: "Telekinézis", eng: "Telekinesis" }, passiveDesc: { hun: "Harconként 1× visszaveri az ellenség támadását a forrására.", eng: "Once/battle, reflect an incoming attack back at its source." },
+        origin: { hun: "Filozófia", eng: "Philosophy" }, alliance: { hun: "Végjáték Egyesülés: Bármely Lv 6 fajjal új Világrendet alkot", eng: "Endgame Union: Merges with any Lv 6 Apex to forge a World Order" },
+        base: { hp: 110, atk: 10, mag: 25, def: 11, spd: 20 },
+        evos: [
+          { lv: 1, name: { hun: "Noiz'se", eng: "Noiz'se" }, form: { hun: "Gondolat - Hang", eng: "Think-Noise" }, life: "immortal", mount: { hun: "Visszhang-fodor", eng: "Echo Ripple" }, env: { hun: "Mindenhol / Sehol", eng: "Everywhere / Nowhere" } },
+          { lv: 2, name: { hun: "Qion'Tues", eng: "Qion'Tues" }, form: { hun: "Kérdés", eng: "Question" }, life: "immortal", mount: { hun: "Tükör-prizma", eng: "Mirror Prism" }, env: { hun: "Két gondolat közötti rés", eng: "Gap Between Thoughts" } },
+          { lv: 3, name: { hun: "Aure", eng: "Aure" }, form: { hun: "Aura", eng: "Aura" }, life: "immortal", mount: { hun: "Üveg-fonal (Térhurok)", eng: "Glass Thread (Spatial Loop)" }, env: { hun: "Fajok határmezsgyéje", eng: "Borders of All Races" } },
+          { lv: 4, name: { hun: "Shadow", eng: "Shadow" }, form: { hun: "Árnyék", eng: "Shadow" }, life: "immortal", mount: { hun: "Árnyék-ugrás", eng: "Shadow Fold" }, env: { hun: "Minden fény mögötti tér", eng: "Space Behind Every Light" } },
+          { lv: 5, name: { hun: "Mean'swer", eng: "Mean'swer" }, form: { hun: "Válasz - Lény", eng: "Answer - Being" }, life: "immortal", mount: { hun: "Kibomló krónika", eng: "Unfolding Chronicle" }, env: { hun: "Valendor szövete, narratív tér", eng: "Fabric of Valendor" } },
+          { lv: 6, name: { hun: "Beme", eng: "Beme" }, form: { hun: "Lét", eng: "Be" }, life: "immortal", mount: { hun: "Maga a Tér (Nincs hátas)", eng: "Space Itself" }, env: { hun: "A teljes Valendor", eng: "All of Valendor" } },
+        ],
+      },
+    ];
+
+    const HORSEMEN = [
+      { id: 1, name: { hun: "Pestis", eng: "Pestilence" }, slot: { hun: "Nyaklánc", eng: "Necklace" }, color: { hun: "Fehér", eng: "White" }, motif: { hun: "Üres palackból áramló köd, kis buborékokkal", eng: "Mist flowing from an empty vial with tiny bubbles" }, power: { hun: "Minden támadás Lázat (DoT) okoz, amely halálkor továbbterjed.", eng: "All attacks inflict Fever (DoT that spreads on kill)." }, curse: { hun: "Gyógyítások & Kenyér 30%-kal gyengébbek.", eng: "Healing & Bread materials are 30% weaker." } },
+      { id: 2, name: { hun: "Háború", eng: "War" }, slot: { hun: "Gyűrű", eng: "Ring" }, color: { hun: "Vörös", eng: "Red" }, motif: { hun: "Soha nem rozsdásodó kard-pecsét a gyűrű tetején", eng: "Unrusting sword-blade seal atop the signet ring" }, power: { hun: "+25% ATK; az 1. Nehéz fegyver minden harcban -1 Energia.", eng: "+25% ATK; first Heavy Weapon each fight costs -1 Energy." }, curse: { hun: "Nem menekülhetsz harcból és nem kereskedhetsz békésen.", eng: "Cannot flee battles or negotiate peaceful trade." } },
+      { id: 3, name: { hun: "Ínség", eng: "Famine" }, slot: { hun: "Öv", eng: "Belt" }, color: { hun: "Fekete", eng: "Black" }, motif: { hun: "Kis egyensúlytalan mérlegsúlyok végig az övön", eng: "Imbalanced scale-weight medallions along the belt" }, power: { hun: "Ellenfelek -20% Max HP & dupla nyersanyag zsákmány.", eng: "Enemies have -20% Max HP & drop double Materials." }, curse: { hun: "-1 kezdőlap minden csata nyitókezében.", eng: "Start each combat with -1 card in opening hand." } },
+      { id: 4, name: { hun: "Vész", eng: "Calamity" }, slot: { hun: "Csizma", eng: "Boots" }, color: { hun: "Barna", eng: "Brown" }, motif: { hun: "Talpon repedt föld / földrengés-minták", eng: "Cracked-earth seismic tremor patterns on soles" }, power: { hun: "Hátas manőver Földrengést okoz (AoE + Pajzstörés).", eng: "Mount Maneuver triggers Quake (AoE + shatters Shields)." }, curse: { hun: "1 kör után elpusztítja a helyszín saját biom bónuszát.", eng: "Destroys the node's Home-Biome bonus after 1 turn." } },
+      { id: 5, name: { hun: "Őrült", eng: "Madness" }, slot: { hun: "Karkötő", eng: "Bracelet" }, color: { hun: "Lila", eng: "Purple" }, motif: { hun: "Szétfutó homokóra medál folyó homokkal", eng: "Shattering hourglass pendant with flowing sand" }, power: { hun: "+1 lap húzása körönként & 1 lap költsége véletlen (0–2).", eng: "Draw +1 card/turn & randomize 1 card's cost (0–2)." }, curse: { hun: "1 véletlen lap célpontja/hatása megkeveredik körönként.", eng: "1 random card in hand reshuffles its target each turn." } },
+      { id: 6, name: { hun: "Hazug", eng: "Liar" }, slot: { hun: "Kalap / Kapucni", eng: "Hat / Hood" }, color: { hun: "Szürke", eng: "Grey" }, motif: { hun: "Elmosódott, tükröződő vonalak az anyagon", eng: "Blurred reflective mirror lines woven in cloth" }, power: { hun: "30% kitérési esély délibábbal; V'Ale'Ekor immunis.", eng: "30% mirage dodge chance; immune to V'Ale'Ekor traps." }, curse: { hun: "Bolti árak és rejtett események elhomályosodnak.", eng: "Shop prices & event outcomes remain obscured." } },
+      { id: 7, name: { hun: "Halál", eng: "Death" }, slot: { hun: "Köpeny / Sál", eng: "Cloak / Scarf" }, color: { hun: "Halovány zöld", eng: "Pale Green" }, motif: { hun: "Sarló motívum a szegélyen, finoman lengve", eng: "Crescent-sickle motif swaying along the hem" }, power: { hun: "20% HP alatti nem-boss cél azonnali learatása + dupla valuta.", eng: "Instantly reap non-boss foes <20% HP + double Currency." }, curse: { hun: "-15% sebzés teljes HP-s ellenfelek ellen.", eng: "-15% damage against full-HP enemies." } },
+    ];
+
+    const DEMONS = [
+      { idx: 1, name: "V'eman", latin: "Superbia", sense: { hun: "Látás", eng: "Sight" }, el: { hun: "Fény", eng: "Light" }, organ: { hun: "Szem / Tér", eng: "Eye / Space" }, sins: { hun: "Félelem · Látomás · Kevélység", eng: "Fear · Vision · Pride" }, bossRule: { hun: "Elvakító Gőg: minden körben fordíts le 2 lapot a kezedben (emlékezetből játssz vagy használj Irányítást).", eng: "Blinding Pride: flip 2 cards in hand face-down each turn (play from memory or use Control)." }, human: { hun: "Elefántcsont köpenyes nemesi látnok", eng: "Ivory-robed noble seer" }, tell: { hun: "Arany prizma-szem kulcscsont-tetoválás & szem-monokli", eng: "Golden prism-eye collarbone tattoo & eye monocle" }, other: { hun: "Heliark (Fa · Tünde bölcs) — arany szemek a belső köpenyszegélyen", eng: "Heliark (Fa · Elf Sage) — stitched golden eyes inside cloak hem" } },
+      { idx: 2, name: "Hi'rd", latin: "Avaritia", sense: { hun: "Hallás", eng: "Hearing" }, el: { hun: "Levegő", eng: "Air" }, organ: { hun: "Fül / Anyag", eng: "Ear / Matter" }, sins: { hun: "Aggály · Telhetetlenség · Fösvénység", eng: "Anxiety · Insatiability · Greed" }, bossRule: { hun: "Visszhangzó Kapzsiság: minden kijátszott lap +1 Valutába kerül, amíg el nem némítod a csengőit.", eng: "Echoing Greed: each card played taxes +1 Currency until his bells are silenced." }, human: { hun: "Dörzsölt utazó kereskedő okker kabátban", eng: "Shrewd traveling broker in ochre coat" }, tell: { hun: "Réz tölcsér-fülékszerek & csengős sétabot", eng: "Brass acoustic-horn ear-cuffs & chime-bell cane" }, other: { hun: "Aerithar (Earl · Törp mester) — szakállba font réz hangvilla-csengők", eng: "Aerithar (Earl · Dwarf Artificer) — brass tuning-fork bells in beard" } },
+      { idx: 3, name: "Ari's", latin: "Luxuria", sense: { hun: "Tapintás", eng: "Touch" }, el: { hun: "Tűz", eng: "Fire" }, organ: { hun: "Bőr ideg / Felület", eng: "Skin Nerves / Surface" }, sins: { hun: "Gyötrelem · Undor · Bujaság", eng: "Torment · Disgust · Lust" }, bossRule: { hun: "Hő-Fagy Sokk: körönként vált Forró (+30% sebzés & önégés) és Hideg (+1 Nehéz lap költség) között.", eng: "Thermal Shock: alternates HOT (+30% dmg & self-burn) and COLD (+1 Heavy card cost) each turn." }, human: { hun: "Bársonyruhás karizmatikus művész", eng: "Velvet-clad charismatic artisan" }, tell: { hun: "Izzó vörös-jégkék idegtetoválás & hő-fagy karperecek", eng: "Glowing ember/frost shoulder nerve tattoo & thermal bracelets" }, other: { hun: "Drahmari (Drohma · Incubus) — láng és jégkék szikrák a mandzsettán", eng: "Drahmari (Drohma · Incubus) — flame & frost sparks on cuffs" } },
+      { idx: 4, name: 'Yell"Owe', latin: "Invidia", sense: { hun: "Ízlelés", eng: "Taste" }, el: { hun: "Víz", eng: "Water" }, organ: { hun: "Nyelv / Test", eng: "Tongue / Body" }, sins: { hun: "Önzés · Kétség · Irigység", eng: "Selfishness · Doubt · Envy" }, bossRule: { hun: "Hat-ízű Irigység: lemásol minden Pajzsot és pozitív erősítést, amit magadra raksz.", eng: "Six-Flavor Envy: copies every Shield or positive buff you apply to yourself." }, human: { hun: "Smaragdselyem lakomamester / sommelier", eng: "Emerald-silk banquet sommelier" }, tell: { hun: "Arany kígyónyelv-nyakék, jáde fiola & zöld pikkely-henna", eng: "Serpent-tongue choker, jade spice charm & green scale henna" }, other: { hun: "Xerián (zZil · Gyíkember sámán) — arany kóstolókehely", eng: "Xerián (zZil · Lizardfolk Shaman) — golden tasting chalice" } },
+      { idx: 5, name: "Const'aid", latin: "Gula", sense: { hun: "Szaglás", eng: "Smell" }, el: { hun: "Levegő", eng: "Air" }, organ: { hun: "Orr / Levegő", eng: "Nose / Air" }, sins: { hun: "Kétely · Káosz · Torkosság", eng: "Uncertainty · Chaos · Gluttony" }, bossRule: { hun: "Fojtó Füstölő: körönként 1 Káosz-Aroma lapot kever a kezedbe (1 E elfogyasztani).", eng: "Suffocating Incense: adds 1 Aroma Cloud card/turn to your hand (1 E to clear)." }, human: { hun: "Jókedvű parfümkészítő szilva-sáfrány kabátban", eng: "Jovial perfumer in plum-saffron coat" }, tell: { hun: "Áttört réz füstölő-medál & színes füstspirál hímzés", eng: "Perforated brass censer locket & colored smoke embroidery" }, other: { hun: "Xerián (Xie Xie · Panda/Medve) — övéről lógó színes füstölők", eng: "Xerián (Xie Xie · Panda Shaman) — belt censers trailing colored smoke" } },
+      { idx: 6, name: "Soolee'th", latin: "Acedia", sense: { hun: "Egyensúly", eng: "Balance" }, el: { hun: "Föld", eng: "Earth" }, organ: { hun: "Csont csiga / Talaj", eng: "Cochlea / Ground" }, sins: { hun: "Csalás · Tévképzet · Restség", eng: "Deceit · Delusion · Sloth" }, bossRule: { hun: "Billenő Mérleg: ha egymás után 2 Támadás lapot játszol ki, elszédülsz (-1 Energia).", eng: "Tilting Scales: playing 2 Attack cards in a row stuns you (-1 Energy)." }, human: { hun: "Mezítlábas kőszürke remete-szerzetes", eng: "Barefoot stone-grey hermit-monk" }, tell: { hun: "Nautilus-csiga medál & kavics-torony alkar-tetoválás", eng: "Nautilus medallion & balanced pebble-stack forearm tattoo" }, other: { hun: "Gorhûn (Gollh · Kőtroll) — vállvértbe vésett csiga & lebegő kavicsok", eng: "Gorhûn (Gollh · Stone-Troll) — cochlea pauldron & floating pebbles" } },
+      { idx: 7, name: "Horelaa'th", latin: "Ira", sense: { hun: "Idő", eng: "Time" }, el: { hun: "Sötét", eng: "Dark" }, organ: { hun: "Agy / Minden", eng: "Brain / Everything" }, sins: { hun: "Állandóság · Halál · Harag", eng: "Permanence · Death · Wrath" }, bossRule: { hun: "Múlt-Jelen-Jövő: 2 körrel később visszavágja a legnagyobb ütésed 40%-át (Halhatatlan immunis).", eng: "Past-Present-Future: replays 40% of your biggest hit 2 turns later (Immortals immune)." }, human: { hun: "Fekete kabátos órásmester / levéltáros", eng: "Black-coated watchmaker / archivist" }, tell: { hun: "Repedt napfogyatkozás-zsebóra & jövő idejű elszólások", eng: "Fractured eclipse pocket watch & future-tense speech slips" }, other: { hun: "Stelmar (Stain · Ősvámpír) — repedt homokóra-napfogyatkozás tű", eng: "Stelmar (Stain · Elder Vampire) — fractured eclipse-hourglass pin" } },
+      { idx: 8, name: "V'Ale'Ekor", latin: "Vanitas", sense: { hun: "Térérzék", eng: "Spatial Sense" }, el: { hun: "Lélek", eng: "Soul" }, organ: { hun: "Izom / Önmaga", eng: "Muscle / Self" }, sins: { hun: "Ártó · Hazugság · Hiúság", eng: "Malice · Lies · Vanity" }, bossRule: { hun: "Tükrözött Hiúság: hamis ellenséges szándékot mutat és felcseréli a Könnyű/Nehéz fegyvereidet.", eng: "Mirrored Vanity: shows false enemy intents & swaps Light/Heavy weapon slots." }, human: { hun: "Teátrális színész lila brokátban", eng: "Theatrical actor in violet brocade" }, tell: { hun: "Tükörszilánk tű, ezüst bábzsinór-kesztyű & maszk", eng: "Mirror-shard brooch, silver puppet-thread gloves & mask" }, other: { hun: "Paraloid (Aure/Shadow) — tükörmaszk & ezüst marionett-szálak", eng: "Paraloid (Aure/Shadow) — mirrored mask & silver marionette threads" } },
+    ];
+
+    const UI = {
+      hun: {
+        badge: "Nyomtatható Asztali Készlet (A4)",
+        sub: "Vágásra kész kártyák, 7 faji játékostábla, 42 evolúciós lap, 7 Lovas relikvia, 8 Érzék-Démon lap, szabálykártya & nyersanyag zsetonok.",
+        inkOn: "Tinta-kímélő: BE",
+        inkOff: "Tinta-kímélő: KI",
+        printBtn: "Nyomtatás / PDF mentés",
+        filterLabel: "Nyomtatandó csomagok:",
+        decks: {
+          dashboards: "7 Faji Tábla",
+          evos: "42 Evolúciós Kártya",
+          relics: "7 Lovas Relikvia",
+          demons: "8 Érzék-Démon Lap",
+          rules: "Szabályok & Zsetonok",
+        },
+        secDashboards: "1. Faji Játékostáblák (7 db · Hordozható Relikvia helyekkel)",
+        secEvos: "2. Evolúciós Statisztika Kártyák (42 db · 63×88mm arányú vágólapok)",
+        secRelics: "3. A 7 Lovas Hordozható Relikviái (7 db + Szett Bónusz lap)",
+        secDemons: "4. A 8 Érzék-Démon — Főellenség & „Szúrd ki a jelet” Álca Lapok",
+        secRules: "5. Gyors Szabálykártya & Kivágandó Nyersanyag / Átok Zsetonok",
+        relicSlots: "7 Lovas Relikvia Hely (helyezd rá a kivágott tárgyakat)",
+        weapons: "Fegyverzet",
+        economy: "Gazdaság",
+        mainSkill: "Fő képesség",
+        passive: "Paszív",
+        alliance: "Szövetség",
+        mount: "Hátas",
+        env: "Környezet",
+        cost: "Evolúció",
+        power: "Erő",
+        blessing: "Áldás",
+        curse: "Átok",
+        bossRule: "Érzék-Átok (Harc)",
+        humanGuise: "Emberi álca",
+        hiddenTell: "Rejtett jel",
+        otherGuise: "Más fajú álca",
+        unmaskNote: "Leleplezés: Ha a játékos kiszúrja a Rejtett jelet, +1 Energiával és 2 kör Érzék-Immunitással kezd!",
+        setCardTitle: "Apokalipszis Regália — Relikvia Szett Bónusz",
+        set2: "2 Relikvia: +10% minden alap statisztika; a Lovasok felismernek.",
+        set4: "4 Relikvia: Harconként 1× 2 körre semlegesíti az összes relikvia-átkot.",
+        set7: "7 Relikvia: „8. Lovas” rang — titkos végjáték dialógus Bemével (Paraloid)!",
+        rulesTitle: "Valendor Evolaris — Asztali Gyors Szabályzat",
+        tokensTitle: "Kivágandó Nyersanyag & Érzék-Átok Zsetonok",
+      },
+      eng: {
+        badge: "Printable Tabletop Kit (A4)",
+        sub: "Cut-and-play A4 sheets: 7 Faction Dashboards, 42 Evolution Stat Cards, 7 Horsemen Relic Tiles, 8 Sense-Demon Boss/Undercover Cards, Rules & Tokens.",
+        inkOn: "Ink-Saver: ON",
+        inkOff: "Ink-Saver: OFF",
+        printBtn: "Print / Save PDF",
+        filterLabel: "Included Decks:",
+        decks: {
+          dashboards: "7 Faction Dashboards",
+          evos: "42 Evolution Cards",
+          relics: "7 Horsemen Relics",
+          demons: "8 Sense-Demon Cards",
+          rules: "Rules & Tokens",
+        },
+        secDashboards: "1. Faction Player Dashboards (7 Sheets · Includes 7 Wearable Relic Slots)",
+        secEvos: "2. Evolution Stat Cards (42 Cards · Standard Cut-and-Play Grid)",
+        secRelics: "3. Seven Horsemen Wearable Relic Tiles (7 Tiles + Set Bonus Card)",
+        secDemons: "4. Eight Sense-Demons — Boss & 'Spot the Tell' Undercover Cards",
+        secRules: "5. Quick-Start Tabletop Rules & Cut-Out Resource / Curse Tokens",
+        relicSlots: "7 Horsemen Wearable Relic Slots (place cut tiles here)",
+        weapons: "Weapons",
+        economy: "Economy",
+        mainSkill: "Main Skill",
+        passive: "Passive",
+        alliance: "Alliance",
+        mount: "Mount",
+        env: "Habitat",
+        cost: "Ascend",
+        power: "Pwr",
+        blessing: "Blessing",
+        curse: "Curse",
+        bossRule: "Sensory Corruption (Combat)",
+        humanGuise: "Human Guise",
+        hiddenTell: "Hidden Tell",
+        otherGuise: "Other-Race Guise",
+        unmaskNote: "Spot the Tell: Calling out the Hidden Tell before combat grants +1 Turn-1 Energy & 2 turns Sensory Immunity!",
+        setCardTitle: "Apocalypse Regalia — Relic Set Synergy",
+        set2: "2 Relics: +10% to all base stats; Horsemen acknowledge you.",
+        set4: "4 Relics: Once/combat negate all Relic Curses for 2 turns.",
+        set7: "7 Relics: Unlock 'Eighth Rider' title & secret ending path vs Beme (Paraloid)!",
+        rulesTitle: "Valendor Evolaris — Tabletop Quick-Start Rules",
+        tokensTitle: "Cut-Out Material & Sensory Curse Tokens",
+      },
+    };
+
+    const state = {
+      lang: "hun",
+      inkSaver: false,
+      visible: { dashboards: true, evos: true, relics: true, demons: true, rules: true },
+    };
+
+    const t = (v) => (v && typeof v === "object" ? v[state.lang] ?? v.hun ?? "" : String(v ?? ""));
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const roundHalfEven = (x) => {
+      const f = Math.floor(x);
+      const d = x - f;
+      if (Math.abs(d - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+      return Math.round(x);
+    };
+
+    function calcEvo(race, evo) {
+      const tc = TIER_CURVE[evo.lv - 1];
+      const hp = Math.round(race.base.hp * tc.mult);
+      const atk = Math.round(race.base.atk * tc.mult);
+      const mag = Math.round(race.base.mag * tc.mult);
+      const def = Math.round(race.base.def * tc.mult);
+      const spd = Math.round(race.base.spd * tc.mult);
+      const pwr = roundHalfEven(hp / 10 + atk + mag + def + spd);
+      const years =
+        evo.life === "immortal"
+          ? state.lang === "hun" ? "∞" : "∞"
+          : evo.life === "short"
+          ? `${40 + (evo.lv - 1) * 15} ${state.lang === "hun" ? "év" : "yrs"}`
+          : `${180 + (evo.lv - 1) * 140} ${state.lang === "hun" ? "év" : "yrs"}`;
+      const lifeLabel =
+        evo.life === "immortal"
+          ? state.lang === "hun" ? "halhatatlan" : "immortal"
+          : evo.life === "short"
+          ? state.lang === "hun" ? "rövid" : "short"
+          : state.lang === "hun" ? "hosszú" : "long";
+      const costStr =
+        evo.lv === 1
+          ? "—"
+          : `${tc.cost} ${t(race.currency)} · ${tc.m1} ${t(race.mat1)} + ${tc.m2} ${t(race.mat2)}`;
+      return { mult: tc.mult, hp, atk, mag, def, spd, pwr, years, lifeLabel, costStr };
+    }
+
+    function renderControls() {
+      const u = UI[state.lang];
+      document.documentElement.lang = state.lang === "hun" ? "hu" : "en";
+      document.body.classList.toggle("ink-saver", state.inkSaver);
+      document.getElementById("kit-badge").textContent = u.badge;
+      document.getElementById("kit-sub").textContent = u.sub;
+      document.getElementById("btn-ink").textContent = state.inkSaver ? u.inkOn : u.inkOff;
+      document.getElementById("btn-print").textContent = u.printBtn;
+      document.getElementById("filter-label").textContent = u.filterLabel;
+
+      const active = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+      const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "hun" ? active : idle}`;
+      document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "eng" ? active : idle}`;
+
+      const keys = ["dashboards", "evos", "relics", "demons", "rules"];
+      document.getElementById("deck-toggles").innerHTML = keys
+        .map((k) => {
+          const on = state.visible[k];
+          return `<button type="button" data-toggle-deck="${k}" class="px-2.5 py-1 rounded-full border text-xs font-medium transition-colors ${
+            on
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+              : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]"
+          }">${on ? "✓ " : ""}${esc(u.decks[k])}</button>`;
+        })
+        .join("");
+    }
+
+    function renderDashboards() {
+      const u = UI[state.lang];
+      const slotNames = HORSEMEN.map((h) => t(h.slot));
+      return `
+        <section class="sheet-section space-y-3">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secDashboards)}</h2>
+          <div class="grid grid-cols-1 gap-4">
+            ${RACES.map((r) => `
+              <article class="cut-card bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                  <div class="flex items-center gap-2.5">
+                    <span class="accent-bar w-3 h-8 rounded-full shrink-0" style="background:${r.accent}"></span>
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-bold">${esc(r.name)}</h3>
+                        <span class="print-box text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(r.country)}</span>
+                        <span class="print-box text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(t(r.element))} · ${esc(t(r.philosophy))}</span>
+                      </div>
+                      <div class="print-muted text-xs text-[var(--muted-foreground)]">${esc(t(r.trait))} · ${esc(t(r.job))} · ${esc(t(r.origin))}</div>
+                    </div>
+                  </div>
+                  <div class="flex gap-1.5 text-xs font-mono">
+                    <div class="print-box px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">HP: _____ / _____</div>
+                    <div class="print-box px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">E: ○ ○ ○ ○</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div class="print-box p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                    <div class="print-muted text-[var(--muted-foreground)] font-semibold">${esc(u.weapons)} & ${esc(u.economy)}</div>
+                    <div class="mt-0.5"><strong>${esc(t(r.light))}</strong> / <strong>${esc(t(r.heavy))}</strong></div>
+                    <div class="mt-0.5">${esc(t(r.currency))} · ${esc(t(r.mat1))} + ${esc(t(r.mat2))}</div>
+                  </div>
+                  <div class="print-box p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                    <div class="print-muted text-[var(--muted-foreground)] font-semibold">${esc(u.mainSkill)}: ${esc(t(r.skill))}</div>
+                    <div class="mt-0.5">${esc(t(r.skillDesc))}</div>
+                  </div>
+                  <div class="print-box p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                    <div class="print-muted text-[var(--muted-foreground)] font-semibold">${esc(u.passive)}: ${esc(t(r.passive))}</div>
+                    <div class="mt-0.5">${esc(t(r.passiveDesc))}</div>
+                  </div>
+                </div>
+
+                <div class="text-xs print-muted text-[var(--muted-foreground)]">
+                  <strong>${esc(u.alliance)}:</strong> ${esc(t(r.alliance))}
+                </div>
+
+                <!-- 7 Horsemen Wearable Relic Slots -->
+                <div class="space-y-1">
+                  <div class="text-xs font-semibold print-muted text-[var(--muted-foreground)]">${esc(u.relicSlots)}</div>
+                  <div class="grid grid-cols-7 gap-1.5 text-center text-xs">
+                    ${slotNames.map((sn, i) => `
+                      <div class="print-box border border-dashed border-[var(--border)] rounded-lg py-2 px-1 bg-[var(--content)]">
+                        <div class="font-mono text-[var(--muted-foreground)] print-muted">0${i + 1}</div>
+                        <div class="font-medium truncate">${esc(sn)}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEvos() {
+      const u = UI[state.lang];
+      const allCards = RACES.flatMap((r) => r.evos.map((e) => ({ race: r, evo: e, s: calcEvo(r, e) })));
+      return `
+        <section class="sheet-section space-y-3">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secEvos)}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${allCards.map(({ race, evo, s }) => `
+              <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2 text-xs">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-1 pb-1 border-b border-[var(--card-border)]">
+                    <span class="font-bold flex items-center gap-1.5">
+                      <span class="accent-bar w-2 h-2 rounded-full inline-block" style="background:${race.accent}"></span>
+                      ${esc(race.name)} · Lv ${evo.lv} (&times;${s.mult})
+                    </span>
+                    <span class="font-mono font-bold">${esc(u.power)} ${s.pwr}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-1">
+                    <span class="text-sm font-bold">${esc(t(evo.name))}</span>
+                    <span class="print-muted text-[var(--muted-foreground)]">${esc(t(evo.form))}</span>
+                  </div>
+                  <div class="print-muted text-[var(--muted-foreground)]">${esc(s.lifeLabel)} (${esc(s.years)})</div>
+                </div>
+
+                <div class="print-box grid grid-cols-5 gap-1 text-center font-mono tabular-nums rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-1">
+                  <div><div class="print-muted text-[var(--muted-foreground)]">HP</div><div class="font-bold">${s.hp}</div></div>
+                  <div><div class="print-muted text-[var(--muted-foreground)]">ATK</div><div class="font-bold">${s.atk}</div></div>
+                  <div><div class="print-muted text-[var(--muted-foreground)]">MAG</div><div class="font-bold">${s.mag}</div></div>
+                  <div><div class="print-muted text-[var(--muted-foreground)]">DEF</div><div class="font-bold">${s.def}</div></div>
+                  <div><div class="print-muted text-[var(--muted-foreground)]">SPD</div><div class="font-bold">${s.spd}</div></div>
+                </div>
+
+                <div class="space-y-0.5 print-muted text-[var(--muted-foreground)]">
+                  <div><strong class="text-[var(--foreground)]">${esc(u.mount)}:</strong> ${esc(t(evo.mount))}</div>
+                  <div><strong class="text-[var(--foreground)]">${esc(u.env)}:</strong> ${esc(t(evo.env))}</div>
+                  <div><strong class="text-[var(--foreground)]">${esc(u.cost)}:</strong> ${esc(s.costStr)}</div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRelics() {
+      const u = UI[state.lang];
+      return `
+        <section class="sheet-section space-y-3">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secRelics)}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            ${HORSEMEN.map((h) => `
+              <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-1 pb-1 border-b border-[var(--card-border)]">
+                    <span class="font-bold">0${h.id} · ${esc(t(h.name))}</span>
+                    <span class="print-box px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--content)]">${esc(t(h.color))}</span>
+                  </div>
+                  <div class="text-sm font-bold">${esc(t(h.slot))}</div>
+                  <div class="print-muted text-[var(--muted-foreground)] italic">${esc(t(h.motif))}</div>
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+                  <div><strong>+ ${esc(u.blessing)}:</strong> ${esc(t(h.power))}</div>
+                  <div><strong>− ${esc(u.curse)}:</strong> ${esc(t(h.curse))}</div>
+                </div>
+              </article>
+            `).join("")}
+
+            <!-- 8th Tile: Set Bonus Reference -->
+            <article class="cut-card bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-3 flex flex-col justify-between gap-2">
+              <div class="font-bold text-sm pb-1 border-b border-[var(--card-border)]">${esc(u.setCardTitle)}</div>
+              <div class="space-y-1.5">
+                <div>&bull; ${esc(u.set2)}</div>
+                <div>&bull; ${esc(u.set4)}</div>
+                <div>&bull; ${esc(u.set7)}</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDemons() {
+      const u = UI[state.lang];
+      return `
+        <section class="sheet-section space-y-3">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secDemons)}</h2>
+          <div class="print-box bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 text-xs">${esc(u.unmaskNote)}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            ${DEMONS.map((d) => `
+              <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                  <div>
+                    <div class="print-muted text-[var(--muted-foreground)]">#${d.idx} · ${esc(t(d.sense))} (${esc(t(d.organ))})</div>
+                    <h3 class="text-base font-bold">${esc(d.name)}</h3>
+                  </div>
+                  <div class="text-right">
+                    <span class="print-box font-bold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(d.latin)}</span>
+                    <div class="print-muted text-[var(--muted-foreground)] mt-1">${esc(t(d.el))}</div>
+                  </div>
+                </div>
+                <div class="print-muted text-[var(--muted-foreground)]">${esc(t(d.sins))}</div>
+                <div class="print-box p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                  <strong>${esc(u.bossRule)}:</strong> ${esc(t(d.bossRule))}
+                </div>
+                <div class="space-y-1 pt-1 border-t border-[var(--card-border)]">
+                  <div><strong>${esc(u.humanGuise)}:</strong> ${esc(t(d.human))}</div>
+                  <div><strong>${esc(u.hiddenTell)}:</strong> ${esc(t(d.tell))}</div>
+                  <div><strong>${esc(u.otherGuise)}:</strong> ${esc(t(d.other))}</div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRulesAndTokens() {
+      const u = UI[state.lang];
+      const rules =
+        state.lang === "hun"
+          ? [
+              "1. Előkészület: Válassz 1 Faji Táblát, vedd magadhoz az 1. szintű Evolúciós Kártyát (×1) és 3 Energiát körönként.",
+              "2. Élettartam szabály: Rövid = +1 Energia az 1. körben; Hosszú = +1 Kézméret & +10% DEF; Halhatatlan = Idő-átok immunis.",
+              "3. Sebzés: Fizikai = (Lap + ATK) × 100 / (100 + Cél DEF); Mágikus = (Lap + MAG) × 100 / (100 + Cél DEF × 0.6).",
+              "4. Nyersanyag kör: Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér (Üveg csak Valendorban / Paraloidnál).",
+              "5. Szint Skála (1–3–5–7–9–10): Lv 2 (100 Valuta, 10+5), Lv 3 (300, 25+15), Lv 4 (750, 60+35), Lv 5 (1800, 140+80), Lv 6 (4000, 300+200).",
+              "6. Álca Leleplezés: Ha a mesélő/kártya leírásában kiszúrod a Rejtett jelet, +1 Energia és 2 kör Érzék-Immunitás jár.",
+              "7. Végjáték: 6. szinten lépj Valendor középpontjába — egyesülj Bemével (Paraloid) Rend / Egyensúly / Káosz világrendért, vagy hívd ki őt harcra!",
+            ]
+          : [
+              "1. Setup: Pick 1 Faction Dashboard, take your Lv 1 Evolution Card (×1), and start each combat turn with 3 Energy.",
+              "2. Lifespan Rules: Short = +1 Turn-1 Energy; Long = +1 Hand Size & +10% DEF; Immortal = Immune to Time/Aging curses.",
+              "3. Damage: Physical = (Card + ATK) × 100 / (100 + Target DEF); Magic = (Card + MAG) × 100 / (100 + Target DEF × 0.6).",
+              "4. Circular Trade Loop: Bread → Leaf → Stone → Salt → Soul → Gold → Bread (Glass is exclusive to Valendor / Paraloid).",
+              "5. Tier Curve (1–3–5–7–9–10): Lv 2 (100 Cur, 10+5), Lv 3 (300, 25+15), Lv 4 (750, 60+35), Lv 5 (1800, 140+80), Lv 6 (4000, 300+200).",
+              "6. Spot the Tell: Calling out a disguised Sense-Demon's Hidden Tell before combat grants +1 Turn-1 Energy & 2 turns Sensory Immunity.",
+              "7. Endgame: At Lv 6, enter Valendor's core — unite with Beme (Paraloid) to forge Order / Balance / Chaos, or refuse and fight her!",
+            ];
+
+      const matTokens = [
+        { hun: "Kenyér", eng: "Bread", count: 4 },
+        { hun: "Arany", eng: "Gold", count: 4 },
+        { hun: "Só", eng: "Salt", count: 4 },
+        { hun: "Kő", eng: "Stone", count: 4 },
+        { hun: "Lélek", eng: "Soul", count: 4 },
+        { hun: "Levél", eng: "Leaf", count: 4 },
+        { hun: "Üveg", eng: "Glass", count: 4 },
+      ];
+      const curseTokens = [
+        { hun: "VAKÍTÁS (V'eman)", eng: "BLIND (V'eman)" },
+        { hun: "ADÓ (Hi'rd)", eng: "TAX (Hi'rd)" },
+        { hun: "FORRÓ / HIDEG", eng: "HOT / COLD" },
+        { hun: "IRIGYSÉG", eng: "ENVY COPY" },
+        { hun: "AROMA FELHŐ", eng: "AROMA CLOUD" },
+        { hun: "MÉRLEG BILLEN", eng: "OFF-BALANCE" },
+        { hun: "IDŐ-VISSZHANG", eng: "TIME ECHO" },
+        { hun: "TÜKÖR CSAPDA", eng: "MIRROR TRAP" },
+      ];
+
+      return `
+        <section class="sheet-section space-y-4">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secRules)}</h2>
+          <article class="cut-card bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+            <h3 class="text-sm font-bold pb-1.5 border-b border-[var(--card-border)]">${esc(u.rulesTitle)}</h3>
+            <div class="space-y-1.5 leading-relaxed">
+              ${rules.map((line) => `<div>${esc(line)}</div>`).join("")}
+            </div>
+          </article>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${esc(u.tokensTitle)}</h3>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center text-xs">
+              ${matTokens
+                .flatMap((m) =>
+                  Array.from({ length: m.count }, (_, i) => `
+                    <div class="cut-card print-box rounded-full border border-[var(--border)] bg-[var(--content)] py-3 px-1 font-bold">
+                      ${esc(t(m))}
+                      <div class="font-mono text-[var(--muted-foreground)] print-muted">&times;${i === 3 ? 25 : i === 2 ? 10 : i === 1 ? 5 : 1}</div>
+                    </div>
+                  `)
+                )
+                .join("")}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs pt-2">
+              ${curseTokens
+                .map(
+                  (ct) => `
+                <div class="cut-card print-box rounded-lg border border-[var(--border)] bg-[var(--content)] py-2.5 px-2 font-bold">
+                  ${esc(t(ct))}
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      renderControls();
+      const parts = [];
+      if (state.visible.dashboards) parts.push(renderDashboards());
+      if (state.visible.evos) parts.push(renderEvos());
+      if (state.visible.relics) parts.push(renderRelics());
+      if (state.visible.demons) parts.push(renderDemons());
+      if (state.visible.rules) parts.push(renderRulesAndTokens());
+      document.getElementById("kit-root").innerHTML = parts.join("");
+    }
+
+    document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; render(); });
+    document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; render(); });
+    document.getElementById("btn-ink").addEventListener("click", () => { state.inkSaver = !state.inkSaver; render(); });
+    document.getElementById("btn-print").addEventListener("click", () => { window.print(); });
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-toggle-deck]");
+      if (btn) {
+        const k = btn.dataset.toggleDeck;
+        state.visible[k] = !state.visible[k];
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

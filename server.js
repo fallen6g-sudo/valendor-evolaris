@@ -1,0 +1,53 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const PORT = Number(process.env.PORT) || 8080;
+const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DATA_JSON = path.join(__dirname, 'data', 'valendor_evolaris.json');
+const GDD_MD = path.join(__dirname, 'docs', 'Valendor_Evolaris_GDD.md');
+
+app.use(express.static(PUBLIC_DIR, { maxAge: '1h' }));
+
+app.get('/explorer', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'explorer.html'));
+});
+
+app.get('/play', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'play.html'));
+});
+
+app.get('/tabletop', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'tabletop.html'));
+});
+
+app.get('/api/codex', (_req, res) => {
+  if (!fs.existsSync(DATA_JSON)) {
+    return res.status(404).json({ error: 'Codex data not found' });
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.sendFile(DATA_JSON);
+});
+
+app.get('/api/gdd', (_req, res) => {
+  if (!fs.existsSync(GDD_MD)) {
+    return res.status(404).send('GDD not found');
+  }
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  return res.sendFile(GDD_MD);
+});
+
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ status: 'ok', world: 'Valendor Evolaris' });
+});
+
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
+app.listen(PORT, HOST, () => {
+  console.log(`Valendor Evolaris listening at http://localhost:${PORT}`);
+});

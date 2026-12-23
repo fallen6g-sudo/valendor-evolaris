@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "fluent-chicken-dg33w",
+    "production": "fluent-chicken-dg33w"
+  }
+}
