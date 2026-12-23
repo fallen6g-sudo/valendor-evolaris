@@ -11,6 +11,46 @@
     .card-btn { transition: transform 120ms ease, border-color 120ms ease, opacity 120ms ease; }
     .card-btn:hover:not(:disabled) { transform: translateY(-2px); }
     .hp-bar { transition: width 240ms ease; }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-0.5deg); box-shadow: 0 0 0 2px var(--error); }
+      45% { transform: translateX(7px) rotate(0.5deg); }
+      70% { transform: translateX(-4px); }
+    }
+    @keyframes shakeCrit {
+      0%, 100% { transform: translateX(0) scale(1); }
+      18% { transform: translateX(-10px) scale(1.015); box-shadow: 0 0 0 3px var(--warning); }
+      40% { transform: translateX(10px) scale(1.01); }
+      68% { transform: translateX(-5px); }
+    }
+    @keyframes pulseShield {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      60% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    @keyframes ascendGlow {
+      0% { box-shadow: 0 0 0 0 var(--primary); }
+      50% { box-shadow: 0 0 22px 4px var(--primary); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    @keyframes floatPop {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      82% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+    }
+    .anim-hit { animation: shakeHit 340ms ease-out; }
+    .anim-crit { animation: shakeCrit 420ms ease-out; }
+    .anim-shield { animation: pulseShield 480ms ease-out; }
+    .anim-ascend { animation: ascendGlow 720ms ease-out; }
+    .fx-float {
+      position: absolute;
+      left: 50%;
+      top: 16%;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatPop 900ms ease-out forwards;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -33,6 +73,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <div id="cloud-header" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-sfx" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-restart" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5" role="group" aria-label="Language">
           <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">HUN</button>
@@ -435,14 +476,217 @@
       { hun: "Megérkeztél. Az üveg megreped — és a hang végre megmutatja magát.", eng: "You have arrived. The glass fractures — and the voice finally steps into the light." },
     ];
 
-    const FAUNA_ENCOUNTERS = [
-      { name: "Hydrosaurus", hun: "Vad Hydrosaurus les rád a sziklák közt", eng: "A wild Hydrosaurus ambushes you among the rocks" },
-      { name: "Kéksárkány", hun: "Mérgező Kéksárkány sodródik a partra", eng: "A venomous Blue Dragon sea-creature drifts ashore" },
-      { name: "Maned wolf", hun: "Magányos sörényes farkas őrzi a hágót", eng: "A solitary Maned Wolf guards the mountain pass" },
-      { name: "Papucscsőrű", hun: "Ősi Papucscsőrű csap le a ködből", eng: "An ancient Shoebill strikes from the mist" },
-      { name: "Kőhal", hun: "Álca-Kőhal bújik meg a gázlóban", eng: "A camouflaged Stonefish lurks in the ford" },
-      { name: "Ormányos Medve", hun: "Páncélos Ormányos Medve védi a kincset", eng: "An armored Coati-Bear guards a material cache" },
-    ];
+    const REALM_BIOMES = {
+      Elareth: {
+        bonusLabel: { hun: "+25% Valuta (Felhő-kereskedelmi utak)", eng: "+25% Currency (Sky-Trade Routes)" },
+        curMult: 1.25, m1Mult: 1.0, m2Mult: 1.0, healMult: 1.0,
+        fauna: [
+          { name: "Repülő Mókus", hun: "Sikló Repülő Mókus csap le az égi fenyők közül", eng: "A gliding Flying Squirrel swoops down from the sky-pines" },
+          { name: "Colugo", hun: "Árnyékos Colugo vitorlázik a fennsík szelében", eng: "A shadowy Colugo glides across the plateau gale" },
+          { name: "Repülő gyík", hun: "Szárnyas Repülő gyík védelmezi a szél-sziklákat", eng: "A winged Flying Lizard defends the wind-carved cliffs" },
+        ],
+        event: {
+          title: { hun: "Szél-Karaván a Felhőhágón", eng: "Sky-Caravan at the Cloud Pass" },
+          body: {
+            hun: "Aerithar szél-kereskedők érkeznek hőlég-szekereken Elareth sziklaperemére. Cserébe nyersanyagot ajánlanak, vagy elvisznek a széláramlatban a hátasoddal.",
+            eng: "Aerithar sky-traders drift onto Elareth's ridge on wind-skiffs. They offer rare materials for barter, or a tailwind escort alongside your mount.",
+          },
+          choices: [
+            { id: "trade", label: { hun: "Kereskedelem: fizess kevés valutát gazdag nyersanyagért (+Fő & +Mellék)", eng: "Barter: trade modest currency for abundant Materials (+Mat1 & +Mat2)" } },
+            { id: "tailwind", label: { hun: "Széláramlat: gyors lovaglás (+Valuta & 100% HP gyógyulás)", eng: "Ride the Updraft: swift passage (+Currency & full HP recovery)" } },
+          ],
+        },
+      },
+      Gorventhar: {
+        bonusLabel: { hun: "+35% Fő Nyersanyag (Mély gránitbányák)", eng: "+35% Primary Material (Deep Granite Mines)" },
+        curMult: 1.0, m1Mult: 1.35, m2Mult: 1.0, healMult: 1.0,
+        fauna: [
+          { name: "Maned wolf", hun: "Magányos sörényes farkas őrzi Gorventhar hágóját", eng: "A solitary Maned Wolf guards Gorventhar's mountain pass" },
+          { name: "Ormányos Medve", hun: "Páncélos Ormányos Medve védi a vasérc-telért", eng: "An armored Coati-Bear guards an iron-ore cache" },
+          { name: "Kakapo", hun: "Ősi sziklai Kakapo ront elő a kőüregből", eng: "An ancient highland Kakapo charges out of a stone hollow" },
+        ],
+        event: {
+          title: { hun: "Ősi Kő-Kohó a Mélyben", eng: "Ancient Stone Forge in the Depths" },
+          body: {
+            hun: "Egy még parázsló Gorhûn kohóra bukkansz a hegy gyomrában. Megerősítheted a vértezetedet a következő harcra, vagy mélyebbre áshatsz a ritka érctelérért.",
+            eng: "You uncover a smoldering Gorhûn forge deep inside the mountain. Temper your armor for the next battle, or risk the unstable shaft for a rich ore vein.",
+          },
+          choices: [
+            { id: "temper", label: { hun: "Vértezet edzése (+Fő Nyersanyag & bónusz Pajzs a köv. harcban)", eng: "Temper Armor (+Primary Material & bonus Shield next battle)" } },
+            { id: "deepmine", label: { hun: "Mélybányászat (-12% HP kockázat, dupla nyersanyag & valuta!)", eng: "Mine Deep Vein (-12% HP risk for double Materials & Currency!)" } },
+          ],
+        },
+      },
+      Khelldomar: {
+        bonusLabel: { hun: "+35% Mellék Nyersanyag (Obszidián kürtők)", eng: "+35% Secondary Material (Obsidian Vents)" },
+        curMult: 1.0, m1Mult: 1.0, m2Mult: 1.35, healMult: 1.0,
+        fauna: [
+          { name: "Álmosmadár", hun: "Parázsszárnyú Álmosmadár (Sárkány-rokon) csap le a hamufelhőből", eng: "An ember-winged Nightjar-Dragon swoops from the ash cloud" },
+          { name: "Hydrosaurus", hun: "Láva-sziklán sütkérező Hydrosaurus támad rád", eng: "A basalt-crested Hydrosaurus lunges from the volcanic ridge" },
+          { name: "Jaguarundi", hun: "Koromfekete Jaguarundi leselkedik a salakmezőn", eng: "A soot-coated Jaguarundi stalks across the cinder flats" },
+        ],
+        event: {
+          title: { hun: "Obszidián Kráter-Oltár", eng: "Obsidian Crater Shrine" },
+          body: {
+            hun: "Khelldomar szívében ősi Drahmari parázsoltár izzik. Véráldozattal hatalmas kincset és obszidiánt fakaszthatsz, vagy biztonságosan gyűjtheted a kihűlt szilánkokat.",
+            eng: "In Khelldomar's heart glows an ancient Drahmari ember shrine. Offer a spark of vitality for a massive surge of wealth and obsidian, or gather cooled shards safely.",
+          },
+          choices: [
+            { id: "spark", label: { hun: "Parázs-ajánlat (-12% HP, hatalmas Valuta & Mellék Nyersanyag)", eng: "Ember Offering (-12% HP for massive Currency & Secondary Material)" } },
+            { id: "shards", label: { hun: "Kihűlt szilánkok gyűjtése (biztonságos +Mellék Nyersanyag & gyógyulás)", eng: "Gather Cooled Shards (safe +Secondary Material & heal)" } },
+          ],
+        },
+      },
+      Evoxira: {
+        bonusLabel: { hun: "×2 Gyűjtési Gyógyulás (Élő korallvizek)", eng: "2x Forage Healing (Living Coral Waters)" },
+        curMult: 1.0, m1Mult: 1.0, m2Mult: 1.0, healMult: 2.0,
+        fauna: [
+          { name: "Kéksárkány", hun: "Mérgező Kéksárkány sodródik Evoxira zátonyára", eng: "A venomous Blue Dragon sea-creature drifts onto Evoxira's reef" },
+          { name: "Kőhal", hun: "Álca-Kőhal bújik meg a biolumineszcens gázlóban", eng: "A camouflaged Stonefish lurks in the bioluminescent ford" },
+          { name: "Axolotl", hun: "Óriás kristály-Axolotl őrzi az ősi vízforrást", eng: "A giant crystal Axolotl guards the living spring" },
+          { name: "Gaviál", hun: "Folyami Gaviál csap ki a mocsárvidék nádasából", eng: "A river Gharial bursts from the marsh reeds" },
+        ],
+        event: {
+          title: { hun: "Biolumineszcens Forrás", eng: "Bioluminescent Spring" },
+          body: {
+            hun: "Evoxira kéken derengő forrása mellett elsüllyedt zátonyládát pillantasz meg. A gyógyító víz teljesen feltölt, a zátony mélyén viszont kincs — vagy vad ragadozó — vár.",
+            eng: "Beside Evoxira's blue-glowing spring lies a sunken reef chest. The living waters restore you completely, while the deep reef holds treasure — or an ambush.",
+          },
+          choices: [
+            { id: "drink", label: { hun: "Ivás a forrásból (100% HP gyógyulás + Fő Nyersanyag)", eng: "Drink from the Spring (Full 100% HP restore + Primary Material)" } },
+            { id: "dive", label: { hun: "Merülés a zátonyhoz (50% kincsesláda / 50% dupla zsákmányos Kéksárkány harc)", eng: "Dive the Sunken Reef (50% treasure hoard / 50% double-loot Blue Dragon fight)" } },
+          ],
+        },
+      },
+      Drahquloth: {
+        bonusLabel: { hun: "+30% Valuta & +25% Mellék Nyersanyag (Holdfény-kripták)", eng: "+30% Currency & +25% Secondary Material (Moonlit Crypts)" },
+        curMult: 1.3, m1Mult: 1.0, m2Mult: 1.25, healMult: 0.9,
+        fauna: [
+          { name: "Papucscsőrű", hun: "Ősi Papucscsőrű csap le Drahquloth ködéből", eng: "An ancient Shoebill strikes out of Drahquloth's fog" },
+          { name: "Nagy orrú repülőkutya", hun: "Éji repülőkutya-raj csap le a kriptatoronyból", eng: "A nocturnal Flying Fox swoops from the crypt spire" },
+          { name: "Cibetmacska", hun: "Árnyék-Cibetmacska (Binturong) őrzi az éji ösvényt", eng: "A shadow Binturong stalks the moonlit path" },
+        ],
+        event: {
+          title: { hun: "Holdfényes Kripta-Vásár", eng: "Moonlit Crypt Bazaar" },
+          body: {
+            hun: "Drahquloth ködében csendes Stelmar őrzők kínálnak cserét: ősi valutát nyersanyagokért, vagy egy szellemi suttogást, amely megerősíti az aurádat.",
+            eng: "In Drahquloth's mist, silent Stelmar wardens offer a trade: ancient wealth for supplies, or a spectral vigil that fortifies your spirit.",
+          },
+          choices: [
+            { id: "barter", label: { hun: "Kripta-csere (kicsi nyersanyagért nagy Valuta jutalom)", eng: "Crypt Barter (exchange small materials for large Currency windfall)" } },
+            { id: "vigil", label: { hun: "Szellemi virrasztás (+Mellék Nyersanyag & bónusz Pajzs köv. harcban)", eng: "Spectral Vigil (+Secondary Material & bonus Shield next battle)" } },
+          ],
+        },
+      },
+      Cealmyra: {
+        bonusLabel: { hun: "+25% Minden Nyersanyag & +15% Gyógyulás (Napfény-tornyok)", eng: "+25% All Materials & +15% Healing (Sunlit Spires)" },
+        curMult: 1.0, m1Mult: 1.25, m2Mult: 1.25, healMult: 1.15,
+        fauna: [
+          { name: "Ibisz", hun: "Aranytollú Ibisz őrzi Cealmyra nap-teraszát", eng: "A gold-plumed Ibis guards Cealmyra's solar terrace" },
+          { name: "Okapi", hun: "Vad Okapi ront elő a fénylő ligetből", eng: "A wild Okapi charges from the sunlit grove" },
+          { name: "Hermelin", hun: "Hófehér Hermelin csap le a márványoszlopok közül", eng: "A snow-white Ermine darts from the marble columns" },
+        ],
+        event: {
+          title: { hun: "Napfény-Szentély", eng: "Sunlit Spire Sanctuary" },
+          body: {
+            hun: "Cealmyra arany prizmái alatt Heliark szentély ragyog. Megpihenhetsz a fényben teljes gyógyulásért és adományért, vagy tanulmányozhatod a prizmákat ritka nyersanyagokért.",
+            eng: "Beneath Cealmyra's golden prisms shines a Heliark sanctuary. Rest in the radiance for full healing and tribute, or study the prisms for refined materials.",
+          },
+          choices: [
+            { id: "blessing", label: { hun: "Szeráf Áldás (100% HP gyógyulás + Valuta)", eng: "Seraph Blessing (Full 100% HP heal + Currency)" } },
+            { id: "prisms", label: { hun: "Arany Prizmák tanulmányozása (+Fő & +Mellék Nyersanyag)", eng: "Study Golden Prisms (+Primary & +Secondary Materials)" } },
+          ],
+        },
+      },
+      Valendor: {
+        bonusLabel: { hun: "+30% Minden Zsákmány (Kristálymag)", eng: "+30% All Loot (Crystalline Core)" },
+        curMult: 1.3, m1Mult: 1.3, m2Mult: 1.3, healMult: 1.25,
+        fauna: [
+          { name: "Irukandzsi", hun: "Éter-Irukandzsi lebeg Valendor üvegszilánkjai között", eng: "An Aether Irukandji drifts among Valendor's glass shards" },
+          { name: "Szíjhal", hun: "Fényes Szíjhal kígyózik át a kristálytükrön", eng: "A luminous Oarfish weaves through the crystal mirror" },
+          { name: "Vörös panda", hun: "Tükör-Vörös panda őrzi a krónika-szilánkot", eng: "A prism-furred Red Panda guards a chronicle shard" },
+        ],
+        event: {
+          title: { hun: "Tükör-Szilánk Vízió", eng: "Prism-Shard Vision" },
+          body: {
+            hun: "Valendor közepén a hat birodalom visszhangja kristályosodik össze. Fogadd be a krónika erejét, vagy gyűjtsd össze a szilánkokat.",
+            eng: "At Valendor's center, echoes of all six realms crystallize together. Absorb the chronicle's vitality or harvest the prism shards.",
+          },
+          choices: [
+            { id: "absorb", label: { hun: "Krónika befogadása (100% HP + Pajzs köv. harcban + Valuta)", eng: "Absorb Chronicle (Full HP + Shield next battle + Currency)" } },
+            { id: "harvest", label: { hun: "Szilánkok begyűjtése (nagy +Fő & +Mellék Nyersanyag)", eng: "Harvest Prism Shards (large +Primary & +Secondary Materials)" } },
+          ],
+        },
+      },
+    };
+
+    const FAUNA_ENCOUNTERS = Object.values(REALM_BIOMES).flatMap((b) => b.fauna);
+
+    // Subtle Browser-Native Web Audio Synthesizer (Zero External Assets)
+    const SFX = {
+      ctx: null,
+      enabled: localStorage.getItem("valendor_sfx") !== "off",
+      ensureCtx() {
+        if (!this.enabled || typeof window === "undefined") return null;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(freq, dur, type = "triangle", gainPeak = 0.06, delay = 0, endFreq = null) {
+        try {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_e) {}
+      },
+      play(kind) {
+        if (!this.enabled) return;
+        if (kind === "hit") {
+          this.tone(240, 0.11, "triangle", 0.07, 0, 110);
+        } else if (kind === "heavy") {
+          this.tone(150, 0.19, "sawtooth", 0.065, 0, 58);
+          this.tone(95, 0.16, "triangle", 0.06, 0.03, 48);
+        } else if (kind === "magic") {
+          this.tone(523, 0.16, "sine", 0.055, 0, 659);
+          this.tone(784, 0.22, "triangle", 0.045, 0.06, 1046);
+        } else if (kind === "shield") {
+          this.tone(392, 0.14, "sine", 0.055, 0, 523);
+        } else if (kind === "heal") {
+          this.tone(440, 0.14, "sine", 0.05, 0);
+          this.tone(554, 0.14, "sine", 0.05, 0.07);
+          this.tone(659, 0.18, "sine", 0.05, 0.14);
+        } else if (kind === "hurt") {
+          this.tone(130, 0.16, "sawtooth", 0.055, 0, 65);
+        } else if (kind === "travel") {
+          this.tone(330, 0.12, "sine", 0.04, 0, 494);
+          this.tone(494, 0.14, "sine", 0.035, 0.06, 587);
+        } else if (kind === "unmask") {
+          this.tone(622, 0.12, "triangle", 0.06, 0, 880);
+          this.tone(932, 0.2, "sine", 0.055, 0.07, 1244);
+        } else if (kind === "evolve") {
+          [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.2, "triangle", 0.06, i * 0.08));
+        } else if (kind === "victory") {
+          [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, "sine", 0.055, i * 0.08));
+        } else if (kind === "event") {
+          this.tone(440, 0.15, "sine", 0.045, 0, 587);
+          this.tone(659, 0.18, "sine", 0.04, 0.08);
+        }
+      },
+    };
 
     // =========================================================================
     // UI DICTIONARY
@@ -596,7 +840,7 @@
     // =========================================================================
     const G = {
       lang: localStorage.getItem("valendor_lang") || "hun",
-      screen: "select", // select | hub | spot | horseman | combat | endgame | ending
+      screen: "select", // select | hub | event | spot | horseman | combat | endgame | ending
       paraloidUnlocked: false,
       race: null,
       currentRealm: null,
@@ -613,8 +857,12 @@
       relics: [], // ids of equipped Horsemen relics
       defeatedDemons: [],
       turnCount: 0,
+      nextBattleShield: 0,
+      ascendFx: false,
+      fxSeq: 0,
       log: [],
       // Active encounters
+      activeEvent: null,
       activeSpot: null,
       activeHorseman: null,
       combat: null,
@@ -623,6 +871,11 @@
       endingSubmitted: false,
       cloudNotice: null,
     };
+
+    function getCurrentBiome() {
+      const key = G.currentRealm || (G.race ? G.race.country : "Elareth");
+      return REALM_BIOMES[key] || REALM_BIOMES.Elareth;
+    }
 
     let CLOUD = {
       ready: false,
@@ -678,10 +931,13 @@
       G.turnCount = Math.max(1, Number(save.turnCount) || 1);
       const st = getStats();
       G.hp = Math.max(1, Math.min(st.maxHp, Number(save.hp) || st.maxHp));
+      G.nextBattleShield = 0;
+      G.ascendFx = false;
       G.endingId = null;
       G.endingResult = null;
       G.endingSubmitted = false;
       G.combat = null;
+      G.activeEvent = null;
       G.activeSpot = null;
       G.activeHorseman = null;
       G.log = [
@@ -743,6 +999,9 @@
       G.relics = [];
       G.defeatedDemons = [];
       G.turnCount = 1;
+      G.nextBattleShield = 0;
+      G.ascendFx = false;
+      G.activeEvent = null;
       G.endingId = null;
       G.endingResult = null;
       G.endingSubmitted = false;
@@ -753,14 +1012,17 @@
           : `${G.race.evos[0].name} (${t(G.race.evos[0].form)}) departs from ${G.race.country}.`,
       ];
       G.screen = "hub";
+      SFX.play("travel");
       render();
     }
 
     function travelToRealm(country) {
+      G.ascendFx = false;
       if (country === "Valendor") {
         if (G.level >= 6) {
           G.currentRealm = "Valendor";
           G.screen = "endgame";
+          SFX.play("evolve");
           render();
           return;
         }
@@ -768,15 +1030,18 @@
           "Valendor középpontja lezárva — érj el 6. Isteni Szintet a belépéshez!",
           "Valendor's crystalline core is sealed — reach Apex Level 6 to enter!"
         );
+        SFX.play("hurt");
         render();
         return;
       }
       G.currentRealm = country;
       const st = getStats();
+      const biome = getCurrentBiome();
       pushLog(
-        `Elutaztál ide: ${country} (${t(st.evo.mount)} hátán)${st.homeBiomeBonus ? " — Hazai biom bónusz aktív (+15% SPD)!" : "."}`,
-        `Traveled to ${country} aboard ${t(st.evo.mount)}${st.homeBiomeBonus ? " — Home-Biome bonus active (+15% SPD)!" : "."}`
+        `Elutaztál ide: ${country} (${t(st.evo.mount)} hátán) — ${t(biome.bonusLabel)}${st.homeBiomeBonus ? " · Hazai biom (+15% SPD)!" : "."}`,
+        `Traveled to ${country} aboard ${t(st.evo.mount)} — ${t(biome.bonusLabel)}${st.homeBiomeBonus ? " · Home Biome (+15% SPD)!" : "."}`
       );
+      SFX.play("travel");
       render();
     }
 
@@ -786,23 +1051,164 @@
     }
 
     // =========================================================================
-    // EXPLORATION & ENCOUNTERS
+    // EXPLORATION, BIOME EVENTS & ENCOUNTERS
     // =========================================================================
-    function doForage() {
+    function openRealmEvent() {
+      G.ascendFx = false;
+      const realmName = G.currentRealm || G.race.country;
+      const biome = getCurrentBiome();
+      G.activeEvent = { realm: realmName, event: biome.event };
+      G.screen = "event";
+      SFX.play("event");
+      render();
+    }
+
+    function resolveRealmEvent(choiceId) {
+      const ev = G.activeEvent;
+      if (!ev) return;
       G.turnCount++;
       const mult = TIER_CURVE[G.level - 1].mult;
-      const curGain = Math.round((45 + Math.random() * 45) * mult * (hasRelic("death") ? 1.5 : 1));
-      const m1Gain = Math.round((4 + Math.random() * 5) * mult * (hasRelic("famine") ? 2 : 1));
-      const m2Gain = Math.round((2 + Math.random() * 4) * mult * (hasRelic("famine") ? 2 : 1));
+      const st = getStats();
+      const curUnit = t(G.race.currency);
+      const m1Unit = t(G.race.mat1);
+      const m2Unit = t(G.race.mat2);
+
+      if (choiceId === "trade") {
+        const spent = Math.min(G.currency, Math.round(35 * mult));
+        G.currency -= spent;
+        const m1 = Math.round(10 * mult);
+        const m2 = Math.round(6 * mult);
+        G.mat1 += m1;
+        G.mat2 += m2;
+        SFX.play("heal");
+        pushLog(`Szél-Karaván csere: -${spent} ${curUnit} → +${m1} ${m1Unit}, +${m2} ${m2Unit}.`, `Sky-Caravan barter: -${spent} ${curUnit} → +${m1} ${m1Unit}, +${m2} ${m2Unit}.`);
+      } else if (choiceId === "tailwind" || choiceId === "blessing") {
+        const cur = Math.round(70 * mult);
+        G.currency += cur;
+        G.hp = st.maxHp;
+        SFX.play("heal");
+        pushLog(`${ev.realm} áldása: +${cur} ${curUnit} és 100% HP gyógyulás!`, `${ev.realm} blessing: +${cur} ${curUnit} & full HP restored!`);
+      } else if (choiceId === "temper") {
+        const m1 = Math.round(10 * mult);
+        const sh = Math.round(st.def * 2.2);
+        G.mat1 += m1;
+        G.nextBattleShield += sh;
+        SFX.play("shield");
+        pushLog(`Ősi Kő-Kohó: +${m1} ${m1Unit} és +${sh} kezdő Pajzs a következő harcban!`, `Ancient Forge: +${m1} ${m1Unit} & +${sh} opening Shield in next battle!`);
+      } else if (choiceId === "deepmine") {
+        const dmg = Math.round(st.maxHp * 0.12);
+        G.hp = Math.max(1, G.hp - dmg);
+        const cur = Math.round(90 * mult);
+        const m1 = Math.round(14 * mult);
+        const m2 = Math.round(8 * mult);
+        G.currency += cur;
+        G.mat1 += m1;
+        G.mat2 += m2;
+        SFX.play("heavy");
+        pushLog(`Mélybányászat (-${dmg} HP): +${cur} ${curUnit}, +${m1} ${m1Unit}, +${m2} ${m2Unit}!`, `Deep Vein (-${dmg} HP): +${cur} ${curUnit}, +${m1} ${m1Unit}, +${m2} ${m2Unit}!`);
+      } else if (choiceId === "spark") {
+        const dmg = Math.round(st.maxHp * 0.12);
+        G.hp = Math.max(1, G.hp - dmg);
+        const cur = Math.round(125 * mult);
+        const m2 = Math.round(11 * mult);
+        G.currency += cur;
+        G.mat2 += m2;
+        SFX.play("magic");
+        pushLog(`Parázs-ajánlat (-${dmg} HP): +${cur} ${curUnit}, +${m2} ${m2Unit}!`, `Ember Offering (-${dmg} HP): +${cur} ${curUnit}, +${m2} ${m2Unit}!`);
+      } else if (choiceId === "shards") {
+        const m2 = Math.round(8 * mult);
+        const heal = Math.round(st.maxHp * 0.25);
+        G.mat2 += m2;
+        G.hp = Math.min(st.maxHp, G.hp + heal);
+        SFX.play("heal");
+        pushLog(`Kihűlt szilánkok: +${m2} ${m2Unit} és +${heal} HP.`, `Cooled shards: +${m2} ${m2Unit} & +${heal} HP.`);
+      } else if (choiceId === "drink") {
+        const m1 = Math.round(8 * mult);
+        G.mat1 += m1;
+        G.hp = st.maxHp;
+        SFX.play("heal");
+        pushLog(`Biolumineszcens Forrás: 100% HP gyógyulás és +${m1} ${m1Unit}!`, `Bioluminescent Spring: Full HP restored & +${m1} ${m1Unit}!`);
+      } else if (choiceId === "dive") {
+        G.activeEvent = null;
+        if (Math.random() < 0.5) {
+          const cur = Math.round(135 * mult);
+          const m1 = Math.round(9 * mult);
+          const m2 = Math.round(7 * mult);
+          G.currency += cur;
+          G.mat1 += m1;
+          G.mat2 += m2;
+          SFX.play("victory");
+          pushLog(`Elsüllyedt zátonyláda! +${cur} ${curUnit}, +${m1} ${m1Unit}, +${m2} ${m2Unit}!`, `Sunken reef hoard! +${cur} ${curUnit}, +${m1} ${m1Unit}, +${m2} ${m2Unit}!`);
+          G.screen = "hub";
+          render();
+          return;
+        }
+        const dragon = REALM_BIOMES.Evoxira.fauna[0];
+        startCombat({
+          kind: "fauna",
+          name: dragon.name,
+          subtitle: dragon,
+          hp: Math.round(st.maxHp * 0.9),
+          atk: Math.round(st.atk * 0.92 + st.mag * 0.25),
+          def: Math.round(st.def * 0.78),
+          rewardMult: 2.0,
+        });
+        return;
+      } else if (choiceId === "barter") {
+        const spendM1 = Math.min(G.mat1, Math.round(4 * mult));
+        G.mat1 -= spendM1;
+        const cur = Math.round(130 * mult);
+        G.currency += cur;
+        SFX.play("magic");
+        pushLog(`Kripta-csere: -${spendM1} ${m1Unit} → +${cur} ${curUnit}!`, `Crypt Barter: -${spendM1} ${m1Unit} → +${cur} ${curUnit}!`);
+      } else if (choiceId === "vigil") {
+        const m2 = Math.round(8 * mult);
+        const sh = Math.round(st.def * 2.0);
+        G.mat2 += m2;
+        G.nextBattleShield += sh;
+        SFX.play("shield");
+        pushLog(`Szellemi virrasztás: +${m2} ${m2Unit} és +${sh} kezdő Pajzs!`, `Spectral Vigil: +${m2} ${m2Unit} & +${sh} opening Shield!`);
+      } else if (choiceId === "prisms" || choiceId === "harvest") {
+        const m1 = Math.round(11 * mult);
+        const m2 = Math.round(8 * mult);
+        G.mat1 += m1;
+        G.mat2 += m2;
+        SFX.play("magic");
+        pushLog(`${ev.realm} prizmái: +${m1} ${m1Unit} és +${m2} ${m2Unit}!`, `${ev.realm} prisms: +${m1} ${m1Unit} & +${m2} ${m2Unit}!`);
+      } else {
+        const cur = Math.round(110 * mult);
+        const sh = Math.round(st.def * 2.4);
+        G.currency += cur;
+        G.nextBattleShield += sh;
+        G.hp = st.maxHp;
+        SFX.play("evolve");
+        pushLog(`Krónika-vízió: 100% HP, +${cur} ${curUnit} és +${sh} Pajzs!`, `Chronicle Vision: Full HP, +${cur} ${curUnit} & +${sh} Shield!`);
+      }
+
+      G.activeEvent = null;
+      G.screen = "hub";
+      render();
+    }
+
+    function doForage() {
+      G.ascendFx = false;
+      G.turnCount++;
+      const mult = TIER_CURVE[G.level - 1].mult;
+      const biome = getCurrentBiome();
+      const curGain = Math.round((45 + Math.random() * 45) * mult * biome.curMult * (hasRelic("death") ? 1.5 : 1));
+      const m1Gain = Math.round((4 + Math.random() * 5) * mult * biome.m1Mult * (hasRelic("famine") ? 2 : 1));
+      const m2Gain = Math.round((2 + Math.random() * 4) * mult * biome.m2Mult * (hasRelic("famine") ? 2 : 1));
       G.currency += curGain;
       G.mat1 += m1Gain;
       G.mat2 += m2Gain;
       const st = getStats();
-      const heal = Math.round(st.maxHp * (hasRelic("pestilence") ? 0.14 : 0.2));
+      const heal = Math.round(st.maxHp * (hasRelic("pestilence") ? 0.14 : 0.2) * biome.healMult);
       G.hp = Math.min(st.maxHp, G.hp + heal);
 
-      if (Math.random() < 0.42) {
-        const fauna = FAUNA_ENCOUNTERS[Math.floor(Math.random() * FAUNA_ENCOUNTERS.length)];
+      const roll = Math.random();
+      if (roll < 0.36) {
+        const localPool = biome.fauna && biome.fauna.length ? biome.fauna : FAUNA_ENCOUNTERS;
+        const fauna = localPool[Math.floor(Math.random() * localPool.length)];
         startCombat({
           kind: "fauna",
           name: fauna.name,
@@ -810,19 +1216,30 @@
           hp: Math.round(st.maxHp * 0.72),
           atk: Math.round(st.atk * 0.85 + st.mag * 0.2),
           def: Math.round(st.def * 0.7),
-          rewardMult: 1.0,
+          rewardMult: 1.05,
         });
         return;
       }
 
+      if (roll < 0.62) {
+        pushLog(
+          `${G.currentRealm || G.race.country}: +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)} — különös esemény bukkan fel!`,
+          `${G.currentRealm || G.race.country}: +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)} — a realm event unfolds!`
+        );
+        openRealmEvent();
+        return;
+      }
+
+      SFX.play("heal");
       pushLog(
-        `Hátasoddal (${t(st.evo.mount)}) összegyűjtöttél: +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)}.`,
-        `Riding ${t(st.evo.mount)}, you gathered +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)}.`
+        `${G.currentRealm || G.race.country} (${t(st.evo.mount)}): +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)}, +${heal} HP.`,
+        `${G.currentRealm || G.race.country} (${t(st.evo.mount)}): +${curGain} ${t(G.race.currency)}, +${m1Gain} ${t(G.race.mat1)}, +${m2Gain} ${t(G.race.mat2)}, +${heal} HP.`
       );
       render();
     }
 
     function openSpotEncounter() {
+      G.ascendFx = false;
       const remaining = SENSE_DEMONS.filter((d) => !G.defeatedDemons.includes(d.id));
       const pool = remaining.length > 0 ? remaining : SENSE_DEMONS;
       const demon = pool[Math.floor(Math.random() * pool.length)];
@@ -830,6 +1247,7 @@
       const shuffledTells = [...demon.tells].sort(() => Math.random() - 0.5);
       G.activeSpot = { demon, guise, tells: shuffledTells };
       G.screen = "spot";
+      SFX.play("event");
       render();
     }
 
@@ -838,6 +1256,7 @@
       const st = getStats();
       const isTrust = idx === -1;
       const pickedOk = !isTrust && tells[idx].ok;
+      SFX.play(pickedOk ? "unmask" : "hurt");
 
       startCombat({
         kind: "demon",
@@ -855,10 +1274,12 @@
     }
 
     function openHorsemanEncounter() {
+      G.ascendFx = false;
       const avail = HORSEMEN.filter((h) => !G.relics.includes(h.id));
       if (avail.length === 0) return;
       G.activeHorseman = avail[Math.floor(Math.random() * avail.length)];
       G.screen = "horseman";
+      SFX.play("event");
       render();
     }
 
@@ -866,6 +1287,7 @@
       const h = G.activeHorseman;
       if (!fightFirst) {
         G.relics.push(h.id);
+        SFX.play("shield");
         pushLog(
           `Felszerelted ${t(h.name)} tárgyát: ${t(h.slot)}!`,
           `Equipped ${t(h.name)}'s Relic: ${t(h.slot)}!`
@@ -890,6 +1312,7 @@
     function forgeAlliance() {
       if (G.level < 3 || G.alliance) return;
       G.alliance = true;
+      SFX.play("evolve");
       const al = ALLIANCES[G.race.allianceId];
       pushLog(`Elemi Szövetség megkötve: ${al.hun}!`, `Elemental Alliance forged: ${al.eng}!`);
       render();
@@ -905,6 +1328,8 @@
       G.level++;
       const st = getStats();
       G.hp = st.maxHp;
+      G.ascendFx = true;
+      SFX.play("evolve");
       pushLog(
         `EVOLÚCIÓ! Elérted a ${G.level}. szintet: ${st.evo.name} (${t(st.evo.form)}) · Hátas: ${t(st.evo.mount)}!`,
         `ASCENSION! Reached Lv ${G.level}: ${st.evo.name} (${t(st.evo.form)}) · Mount: ${t(st.evo.mount)}!`
@@ -950,10 +1375,13 @@
       };
       enemy.intent = rollEnemyIntent(enemy);
 
+      const bonusShield = G.nextBattleShield || 0;
+      G.nextBattleShield = 0;
+
       const c = {
         enemy,
         turn: 1,
-        shield: 0,
+        shield: bonusShield,
         dodge: false,
         adaptReady: false,
         reviveUsed: false,
@@ -971,8 +1399,17 @@
         hand: [],
         clog: [],
         combatLog: [],
+        fx: null,
         status: "fighting", // fighting | won | lost
       };
+
+      if (bonusShield > 0) {
+        c.combatLog.push(
+          G.lang === "hun"
+            ? `Birodalmi áldás: +${bonusShield} kezdő Pajzs aktiválva!`
+            : `Realm Blessing: +${bonusShield} opening Shield active!`
+        );
+      }
 
       if (cfg.unmasked) {
         c.energy += 1;
@@ -1147,13 +1584,26 @@
         }
       };
 
+      const setFx = (fx) => {
+        G.fxSeq = (G.fxSeq || 0) + 1;
+        c.fx = { ...fx, seq: G.fxSeq };
+      };
+      c.fx = null;
+
       if (card.kind === "aroma") {
         const r = Math.random();
-        if (r < 0.5) { c.energy++; c.combatLog.unshift(G.lang === "hun" ? "Aroma eloszlatva: +1 Energia!" : "Aroma cleared: +1 Energy!"); }
-        else { G.hp = Math.max(1, G.hp - Math.round(st.maxHp * 0.06)); c.combatLog.unshift(G.lang === "hun" ? "Mérgező illatfelhő (-6% HP)!" : "Toxic scent cloud (-6% HP)!"); }
+        if (r < 0.5) { c.energy++; SFX.play("heal"); setFx({ playerAnim: "anim-shield", playerFloat: "+1 E", playerColor: "var(--success)" }); c.combatLog.unshift(G.lang === "hun" ? "Aroma eloszlatva: +1 Energia!" : "Aroma cleared: +1 Energy!"); }
+        else { const d = Math.round(st.maxHp * 0.06); G.hp = Math.max(1, G.hp - d); SFX.play("hurt"); setFx({ playerAnim: "anim-hit", playerFloat: `-${d} HP`, playerColor: "var(--error)" }); c.combatLog.unshift(G.lang === "hun" ? "Mérgező illatfelhő (-6% HP)!" : "Toxic scent cloud (-6% HP)!"); }
       } else if (card.kind === "atk" || card.kind === "heavy") {
         const res = dealDmg(card.power, false, !!card.shatter);
         if (card.shield) gainShield(card.shield);
+        SFX.play(card.kind === "heavy" || res.crit ? "heavy" : "hit");
+        setFx({
+          enemyAnim: res.crit || card.kind === "heavy" ? "anim-crit" : "anim-hit",
+          enemyFloat: `${res.crit ? "CRIT! " : ""}-${res.net}`,
+          enemyColor: res.crit ? "var(--warning)" : "var(--error)",
+          playerAnim: card.shield ? "anim-shield" : "",
+        });
         c.combatLog.unshift(
           G.lang === "hun"
             ? `${t(card.name)}: ${res.net} sebzés${res.crit ? " (KRIT! +1 E)" : ""}.`
@@ -1161,11 +1611,26 @@
         );
       } else if (card.kind === "mag") {
         const res = dealDmg(card.power, true, false);
+        SFX.play("magic");
+        setFx({
+          enemyAnim: res.crit ? "anim-crit" : "anim-hit",
+          enemyFloat: `${res.crit ? "CRIT! " : ""}-${res.net} MAG`,
+          enemyColor: "var(--chart-3)",
+        });
         c.combatLog.unshift(G.lang === "hun" ? `${t(card.name)} hullám: ${res.net} MAG sebzés.` : `${t(card.name)} surge: ${res.net} MAG dmg.`);
       } else if (card.kind === "mount") {
         const isQuake = hasRelic("calamity");
         const res = dealDmg(Math.round(card.power * (isQuake ? 1.6 : 1)), false, isQuake);
         gainShield(card.shield);
+        SFX.play(isQuake ? "heavy" : "hit");
+        setFx({
+          enemyAnim: isQuake ? "anim-crit" : "anim-hit",
+          enemyFloat: `-${res.net}`,
+          enemyColor: "var(--warning)",
+          playerAnim: "anim-shield",
+          playerFloat: `+${card.shield} SHD`,
+          playerColor: "var(--chart-1)",
+        });
         c.combatLog.unshift(
           G.lang === "hun"
             ? `${t(card.name)}${isQuake ? " (FÖLDRENGÉS!)" : ""}: ${res.net} sebzés + ${card.shield} pajzs.`
@@ -1178,29 +1643,43 @@
           if (sid === "teleport") c.energy++;
           const deck = buildDeck();
           c.hand.push({ ...deck[0], uid: `dr1-${Math.random()}` }, { ...deck[3], uid: `dr2-${Math.random()}` });
+          SFX.play("magic");
+          setFx({ playerAnim: "anim-shield", playerFloat: "DODGE", playerColor: "var(--chart-1)" });
           c.combatLog.unshift(G.lang === "hun" ? `${t(G.race.skill)}: kitérés + 2 lap!` : `${t(G.race.skill)}: dodge ready + drew 2 cards!`);
         } else if (sid === "defend") {
-          gainShield(Math.round(st.def * 2.1));
-          c.combatLog.unshift(G.lang === "hun" ? `Védekezés: +${Math.round(st.def * 2.1)} Pajzs.` : `Defend: +${Math.round(st.def * 2.1)} Shield.`);
+          const sh = Math.round(st.def * 2.1);
+          gainShield(sh);
+          SFX.play("shield");
+          setFx({ playerAnim: "anim-shield", playerFloat: `+${sh} SHD`, playerColor: "var(--chart-1)" });
+          c.combatLog.unshift(G.lang === "hun" ? `Védekezés: +${sh} Pajzs.` : `Defend: +${sh} Shield.`);
         } else if (sid === "steal") {
           const stolen = 25 * st.mult;
           G.currency += stolen;
           if (enemy.shield > 0) { c.shield += enemy.shield; enemy.shield = 0; }
           enemy.burn += Math.round(st.mag * 0.45);
+          SFX.play("magic");
+          setFx({ enemyAnim: "anim-hit", enemyFloat: "BURN!", enemyColor: "var(--warning)" });
           c.combatLog.unshift(G.lang === "hun" ? `Lopás: +${stolen} ${t(G.race.currency)} + Égetés!` : `Steal: +${stolen} ${t(G.race.currency)} + Burn!`);
         } else if (sid === "spread") {
           const heal = Math.round(st.maxHp * 0.16 * (hasRelic("pestilence") ? 0.7 : 1));
           G.hp = Math.min(st.maxHp, G.hp + heal);
           enemy.poison = Math.max(Math.round(st.mag * 0.4), enemy.poison * 2);
+          SFX.play("heal");
+          setFx({ playerAnim: "anim-shield", playerFloat: `+${heal} HP`, playerColor: "var(--success)", enemyFloat: "POISON", enemyColor: "var(--success)" });
           c.combatLog.unshift(G.lang === "hun" ? `Terjedés: +${heal} HP, Méreg = ${enemy.poison}.` : `Spread: +${heal} HP, Poison = ${enemy.poison}.`);
         } else if (sid === "summon") {
           c.summonActive = true;
-          gainShield(Math.round(st.def * 1.1));
+          const sh = Math.round(st.def * 1.1);
+          gainShield(sh);
+          SFX.play("magic");
+          setFx({ playerAnim: "anim-shield", playerFloat: `SUMMON +${sh}`, playerColor: "var(--chart-4)" });
           c.combatLog.unshift(G.lang === "hun" ? "Szellemi őr megidézve!" : "Spectral Guard summoned!");
         } else if (sid === "control") {
           enemy.stunned = true;
           c.silenceCurseTurns = 2;
           c.hand.forEach((hCard) => (hCard.faceDown = false));
+          SFX.play("unmask");
+          setFx({ enemyAnim: "anim-hit", enemyFloat: "STUNNED!", enemyColor: "var(--primary)" });
           c.combatLog.unshift(G.lang === "hun" ? "Irányítás: ellenfél bénítva & átok elnémítva!" : "Control: enemy stunned & curse silenced!");
         }
       }
@@ -1214,6 +1693,7 @@
       if (!c || c.status !== "fighting") return;
       const st = getStats();
       const enemy = c.enemy;
+      c.fx = null;
 
       // Summon & DoT ticks
       if (c.summonActive) {
@@ -1244,16 +1724,30 @@
           if (c.adaptReady) { inc = Math.round(inc * 0.75); c.adaptReady = false; }
           if (c.dodge || (hasRelic("liar") && Math.random() < 0.3)) {
             c.dodge = false;
+            SFX.play("shield");
+            G.fxSeq++;
+            c.fx = { playerAnim: "anim-shield", playerFloat: "DODGED!", playerColor: "var(--chart-1)", seq: G.fxSeq };
             c.combatLog.unshift(G.lang === "hun" ? "Kitértél a támadás elől!" : "Dodged the incoming attack!");
           } else if (G.race.passive.id === "telekinesis" && !c.telekinesisUsed) {
             c.telekinesisUsed = true;
             enemy.hp = Math.max(0, enemy.hp - inc);
+            SFX.play("magic");
+            G.fxSeq++;
+            c.fx = { enemyAnim: "anim-crit", enemyFloat: `REFLECT -${inc}`, enemyColor: "var(--primary)", seq: G.fxSeq };
             c.combatLog.unshift(G.lang === "hun" ? `Telekinézis visszaverte (${inc} sebzés)!` : `Telekinesis reflected ${inc} dmg back!`);
           } else {
             const blocked = Math.min(c.shield, inc);
             c.shield -= blocked;
             const taken = Math.max(0, Math.round(((inc - blocked) * 100) / (100 + st.def)));
             G.hp = Math.max(0, G.hp - taken);
+            SFX.play(taken > 0 ? "hurt" : "shield");
+            G.fxSeq++;
+            c.fx = {
+              playerAnim: taken > 0 ? "anim-hit" : "anim-shield",
+              playerFloat: taken > 0 ? `-${taken} HP` : "BLOCKED!",
+              playerColor: taken > 0 ? "var(--error)" : "var(--chart-1)",
+              seq: G.fxSeq,
+            };
             if (blocked > 0 && G.race.passive.id === "attack") {
               const ret = Math.round(st.atk * 0.45);
               enemy.hp = Math.max(0, enemy.hp - ret);
@@ -1270,6 +1764,7 @@
         const echo = Math.round(c.storedTimeEcho * 0.4);
         G.hp = Math.max(0, G.hp - echo);
         c.storedTimeEcho = 0;
+        SFX.play("hurt");
         c.combatLog.unshift(G.lang === "hun" ? `Idő-visszhang (Horelaa'th): -${echo} HP!` : `Time Echo (Horelaa'th): -${echo} HP!`);
       }
 
@@ -1277,11 +1772,12 @@
       if (G.hp <= 0 && G.race.passive.id === "revive" && !c.reviveUsed) {
         c.reviveUsed = true;
         G.hp = Math.round(st.maxHp * 0.35);
+        SFX.play("evolve");
         c.combatLog.unshift(G.lang === "hun" ? "FELTÁMASZTÁS! Stelmar nem engedi el az életet (35% HP)!" : "REVIVE! Stelmar refuses death (35% HP)!");
       }
 
       if (enemy.hp <= 0) { handleVictory(); render(); return; }
-      if (G.hp <= 0) { c.status = "lost"; render(); return; }
+      if (G.hp <= 0) { c.status = "lost"; SFX.play("hurt"); render(); return; }
 
       c.turn++;
       if (c.sensoryImmuneTurns > 0) c.sensoryImmuneTurns--;
@@ -1295,6 +1791,7 @@
     function handleVictory() {
       const c = G.combat;
       c.status = "won";
+      SFX.play("victory");
       const mult = TIER_CURVE[G.level - 1].mult * (c.enemy.rewardMult || 1);
       const curGain = Math.round(75 * mult * (hasRelic("death") ? 2 : 1));
       const m1Gain = Math.round(7 * mult * (hasRelic("famine") ? 2 : 1));
@@ -1433,6 +1930,12 @@
       const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
       document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "hun" ? active : idle}`;
       document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "eng" ? active : idle}`;
+      const sfxBtn = document.getElementById("btn-sfx");
+      if (sfxBtn) {
+        sfxBtn.textContent = SFX.enabled
+          ? G.lang === "hun" ? "🔊 Hang: Be" : "🔊 SFX: On"
+          : G.lang === "hun" ? "🔇 Hang: Ki" : "🔇 SFX: Off";
+      }
       renderCloudHeader();
     }
 
@@ -1533,9 +2036,16 @@
       const hpPct = Math.round((G.hp / st.maxHp) * 100);
       const lifeText = st.evo.life === "short" ? u.lifespanShort : st.evo.life === "long" ? u.lifespanLong : u.lifespanImmortal;
       const evoSheet = ART_MAP.evos[G.race.id];
+      const pFx = G.screen === "combat" && G.combat && G.combat.fx ? G.combat.fx : null;
+      const barAnim = pFx && pFx.playerAnim ? pFx.playerAnim : G.ascendFx ? "anim-ascend" : "";
 
       return `
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+        <section class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3 ${barAnim}">
+          ${
+            pFx && pFx.playerFloat
+              ? `<div class="fx-float text-sm font-black font-mono px-2.5 py-0.5 rounded-full bg-[var(--card)] border shadow-lg" style="color:${pFx.playerColor || "var(--foreground)"};border-color:${pFx.playerColor || "var(--primary)"}">${esc(pFx.playerFloat)}</div>`
+              : ""
+          }
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-3 h-9 rounded-full shrink-0" style="background:${G.race.accent}"></span>
@@ -1545,6 +2055,7 @@
                   <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Lv ${G.level} (&times;${st.mult}) · ${esc(t(st.evo.form))}</span>
                   <span class="text-xs text-[var(--muted-foreground)]">${esc(G.race.name)} · ${esc(G.currentRealm || G.race.country)}</span>
                   ${st.homeBiomeBonus ? `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:var(--success);color:var(--success)">${G.lang === "hun" ? "Hazai Biom +15% SPD" : "Home Biome +15% SPD"}</span>` : ""}
+                  ${G.nextBattleShield > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:var(--chart-1);color:var(--chart-1)">+${G.nextBattleShield} ${G.lang === "hun" ? "Kezdő Pajzs" : "Next Shield"}</span>` : ""}
                 </div>
                 <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
                   ${esc(t(st.evo.mount))} · ${esc(t(st.evo.env))} · ${esc(lifeText)}
@@ -1599,6 +2110,8 @@
 
     function renderWorldMap() {
       const title = G.lang === "hun" ? "A 7 Birodalom Térképe — Kattints az utazáshoz" : "The 7 Realms Overworld — Click a Realm to Travel";
+      const biome = getCurrentBiome();
+      const faunaList = (biome.fauna || []).map((f) => f.name).join(" · ");
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1624,6 +2137,10 @@
               `;
             }).join("")}
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <span><strong class="text-[var(--foreground)]">${G.lang === "hun" ? "Biom bónusz:" : "Biome Bonus:"}</strong> <span style="color:var(--primary)">${esc(t(biome.bonusLabel))}</span></span>
+            <span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">${G.lang === "hun" ? "Helyi fauna:" : "Local Fauna:"}</strong> ${esc(faunaList)}</span>
+          </div>
         </section>
       `;
     }
@@ -1635,6 +2152,7 @@
       const canEvolve = nextCost && G.currency >= nextCost.cost && G.mat1 >= nextCost.m1 && G.mat2 >= nextCost.m2;
       const horsemenLeft = HORSEMEN.length - G.relics.length;
       const al = ALLIANCES[G.race.allianceId];
+      const biome = getCurrentBiome();
 
       return `
         ${renderChampionBar()}
@@ -1651,7 +2169,12 @@
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[var(--foreground)]">${esc(u.hubActions)} · ${esc(G.currentRealm || G.race.country)}</h2>
-            <span class="text-xs text-[var(--muted-foreground)]">${G.defeatedDemons.length}/8 ${G.lang === "hun" ? "Érzék-Démon" : "Sense-Demons"}</span>
+            <div class="flex items-center gap-2 text-xs">
+              <button type="button" id="act-event" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold">
+                ${G.lang === "hun" ? "✦ Biom Esemény:" : "✦ Realm Event:"} ${esc(t(biome.event.title))}
+              </button>
+              <span class="text-[var(--muted-foreground)]">${G.defeatedDemons.length}/8 ${G.lang === "hun" ? "Érzék-Démon" : "Sense-Demons"}</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1839,6 +2362,42 @@
       `;
     }
 
+    function renderRealmEvent() {
+      const ev = G.activeEvent;
+      if (!ev) return renderHub();
+      const isHun = G.lang === "hun";
+      return `
+        ${renderChampionBar()}
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider" style="color:var(--primary)">${esc(ev.realm)} · ${isHun ? "Biom Esemény" : "Biome Event"}</div>
+              <h2 class="text-lg font-bold text-[var(--foreground)]">${esc(t(ev.event.title))}</h2>
+            </div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)]">
+            <img src="${ART_MAP.worldMap}" alt="${esc(ev.realm)}" class="w-full max-h-48 object-cover" />
+          </div>
+          <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+            ${esc(t(ev.event.body))}
+          </p>
+          <div class="grid grid-cols-1 gap-2">
+            ${ev.event.choices
+              .map(
+                (ch) => `
+              <button type="button" data-event-choice="${esc(ch.id)}" class="card-btn text-left p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold text-[var(--foreground)]">
+                ✦ ${esc(t(ch.label))}
+              </button>`
+              )
+              .join("")}
+            <button type="button" id="btn-event-leave" class="card-btn text-left p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+              ${isHun ? "Továbbhaladás a birodalomban" : "Continue exploring the realm"}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
     function renderCombat() {
       const u = TXT[G.lang];
       const c = G.combat;
@@ -1846,6 +2405,7 @@
       const ePct = Math.round((e.hp / e.maxHp) * 100);
       const demon = e.demon;
       const curseActive = demon && c.sensoryImmuneTurns <= 0 && c.silenceCurseTurns <= 0;
+      const eFx = c.fx || null;
 
       const bossArt =
         e.kind === "demon"
@@ -1886,7 +2446,12 @@
         ${renderChampionBar()}
 
         <!-- Enemy Arena Card -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <section class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 ${eFx && eFx.enemyAnim ? eFx.enemyAnim : ""}">
+          ${
+            eFx && eFx.enemyFloat
+              ? `<div class="fx-float text-base font-black font-mono px-3 py-1 rounded-full bg-[var(--card)] border shadow-lg" style="color:${eFx.enemyColor || "var(--error)"};border-color:${eFx.enemyColor || "var(--error)"}">${esc(eFx.enemyFloat)}</div>`
+              : ""
+          }
           <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
             <img src="${bossArt}" alt="${esc(e.name)}" class="w-full max-h-48 object-contain mx-auto" />
           </div>
@@ -2210,6 +2775,7 @@
       const root = document.getElementById("game-root");
       if (G.screen === "select") root.innerHTML = renderSelect();
       else if (G.screen === "hub") root.innerHTML = renderHub();
+      else if (G.screen === "event") root.innerHTML = renderRealmEvent();
       else if (G.screen === "spot") root.innerHTML = renderSpot();
       else if (G.screen === "horseman") root.innerHTML = renderHorseman();
       else if (G.screen === "combat") root.innerHTML = renderCombat();
@@ -2222,6 +2788,15 @@
     document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
     document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
     document.getElementById("btn-restart").addEventListener("click", () => { G.screen = "select"; render(); });
+    const sfxEl = document.getElementById("btn-sfx");
+    if (sfxEl) {
+      sfxEl.addEventListener("click", () => {
+        SFX.enabled = !SFX.enabled;
+        localStorage.setItem("valendor_sfx", SFX.enabled ? "on" : "off");
+        if (SFX.enabled) SFX.play("shield");
+        renderChrome();
+      });
+    }
 
     document.addEventListener("click", async (e) => {
       if (e.target.closest("#btn-toggle-lb")) { G.showLeaderboard = !G.showLeaderboard; render(); return; }
@@ -2297,11 +2872,16 @@
       if (e.target.closest("#btn-toggle-relic-art")) { G.showRelicArt = !G.showRelicArt; render(); return; }
 
       if (e.target.closest("#act-forage")) { doForage(); return; }
+      if (e.target.closest("#act-event")) { openRealmEvent(); return; }
       if (e.target.closest("#act-demon")) { openSpotEncounter(); return; }
       if (e.target.closest("#act-horseman")) { openHorsemanEncounter(); return; }
       if (e.target.closest("#act-alliance")) { forgeAlliance(); return; }
       if (e.target.closest("#act-evolve")) { evolveChampion(); return; }
       if (e.target.closest("#act-endgame")) { G.screen = "endgame"; render(); return; }
+
+      const evChoice = e.target.closest("[data-event-choice]");
+      if (evChoice) { resolveRealmEvent(evChoice.dataset.eventChoice); return; }
+      if (e.target.closest("#btn-event-leave")) { G.activeEvent = null; G.screen = "hub"; render(); return; }
 
       const spot = e.target.closest("[data-spot-idx]");
       if (spot) { resolveSpotChoice(Number(spot.dataset.spotIdx)); return; }

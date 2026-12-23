@@ -166,13 +166,21 @@ function testPlayableRpgSimulation() {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, getStats, startRun, travelToRealm, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, render };`,
+    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, REALM_BIOMES, SFX, getStats, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, render };`,
     ctx,
     { filename: 'play.html' }
   );
 
   const api = ctx.__test;
   const root = getEl('game-root');
+
+  // Verify all 7 realm biomes have local fauna & 2-choice events, and SFX is headless-safe
+  assert.equal(Object.keys(api.REALM_BIOMES).length, 7);
+  for (const [realm, biome] of Object.entries(api.REALM_BIOMES)) {
+    assert.ok(biome.fauna.length >= 3, `Realm ${realm} should have >= 3 local fauna entries`);
+    assert.equal(biome.event.choices.length, 2, `Realm ${realm} event should have 2 choices`);
+  }
+  api.SFX.play('evolve');
 
   // 1. Initial select screen renders faction emblems & 6 playable evolution sheets
   assert.equal(api.G.screen, 'select');
@@ -187,26 +195,36 @@ function testPlayableRpgSimulation() {
   assert.equal(homeStats.homeBiomeBonus, true);
   assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 7-Realm World Map');
 
-  // 3. Travel to Elareth -> loses Home-Biome +15% SPD bonus
+  // 3. Travel to Gorventhar -> run Ancient Stone Forge event -> grants opening Shield for next battle
+  api.travelToRealm('Gorventhar');
+  assert.equal(api.G.currentRealm, 'Gorventhar');
+  api.openRealmEvent();
+  assert.equal(api.G.screen, 'event');
+  assert.ok(root.innerHTML.includes('data-event-choice="temper"'), 'Gorventhar event missing temper choice');
+  api.resolveRealmEvent('temper');
+  assert.equal(api.G.screen, 'hub');
+  assert.ok(api.G.nextBattleShield > 0, 'Gorventhar temper event should grant nextBattleShield');
+
+  // 4. Travel to Elareth -> loses Home-Biome +15% SPD bonus
   api.travelToRealm('Elareth');
   assert.equal(api.G.currentRealm, 'Elareth');
   const awayStats = api.getStats();
   assert.equal(awayStats.homeBiomeBonus, false);
   assert.ok(awayStats.spd < homeStats.spd, 'Traveling outside homeland should remove +15% Home-Biome SPD bonus');
 
-  // 4. Attempting to enter Valendor at Lv 1 stays locked in hub
+  // 5. Attempting to enter Valendor at Lv 1 stays locked in hub
   api.travelToRealm('Valendor');
   assert.equal(api.G.screen, 'hub');
   assert.equal(api.G.currentRealm, 'Elareth');
 
-  // 5. Toggle Evolution Art & Relic Art strips cleanly
+  // 6. Toggle Evolution Art & Relic Art strips cleanly
   api.G.showEvoArt = true;
   api.G.showRelicArt = true;
   api.render();
   assert.ok(root.innerHTML.includes('/assets/09_Evolution_Drahmari.jpg'), 'Evolution Art strip missing Drahmari sheet');
   assert.ok(root.innerHTML.includes('/assets/03_Horsemen_Relics.jpg'), 'Relic Art strip missing Horsemen Relics sheet');
 
-  // 6. Undercover Sense-Demon Spot encounter + Unmask + Combat turn
+  // 7. Undercover Sense-Demon Spot encounter + Unmask + Combat turn (carries nextBattleShield & triggers combat FX!)
   api.openSpotEncounter();
   assert.equal(api.G.screen, 'spot');
   assert.ok(root.innerHTML.includes('/assets/'), 'Spot encounter missing guise reference art');
@@ -215,10 +233,13 @@ function testPlayableRpgSimulation() {
   api.resolveSpotChoice(correctIdx);
   assert.equal(api.G.screen, 'combat');
   assert.equal(api.G.combat.enemy.unmasked, true);
+  assert.ok(api.G.combat.shield > 0, 'Opening shield from Gorventhar forge event should carry into combat');
   assert.ok(root.innerHTML.includes('/assets/05_Sense_Demons_True_Forms.jpg'), 'Demon combat missing True Forms art');
   const playable = api.G.combat.hand.find((c) => c.cost <= api.G.combat.energy);
   assert.ok(playable, 'Combat hand must have at least one playable card');
   api.playCard(playable.uid);
+  assert.ok(api.G.combat.fx && api.G.combat.fx.seq > 0, 'Playing a card should emit combat hit/shield FX');
+  assert.ok(root.innerHTML.includes('fx-float'), 'Combat arena should render floating FX badge');
   if (api.G.combat.status === 'fighting') api.endPlayerTurn();
 
   // 7. Horseman encounter & relic claim
