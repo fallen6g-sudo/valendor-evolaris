@@ -318,7 +318,7 @@ async function testExpressServerRoutes() {
       { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'Valendor' },
       { path: '/play', type: 'text/html', contains: 'cloud-sync.js' },
-      { path: '/tabletop', type: 'text/html', contains: 'Valendor' },
+      { path: '/tabletop', type: 'text/html', contains: 'cover-booklet' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
