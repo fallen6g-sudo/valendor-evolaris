@@ -294,7 +294,7 @@ async function testExpressServerRoutes() {
     });
 
     const checks = [
-      { path: '/', type: 'text/html', contains: 'Valendor Evolaris' },
+      { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'Valendor' },
       { path: '/play', type: 'text/html', contains: 'cloud-sync.js' },
       { path: '/tabletop', type: 'text/html', contains: 'Valendor' },

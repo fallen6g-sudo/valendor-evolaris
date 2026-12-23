@@ -59,6 +59,9 @@
     <!-- Core Interactive Experiences -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="module-cards"></section>
 
+    <!-- Hall of Champions Preview Widget -->
+    <section id="champions-widget" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5"></section>
+
     <!-- 13-Sheet Visual Art Bible Gallery -->
     <section id="art-bible" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -182,7 +185,19 @@
       lang: localStorage.getItem("valendor_lang") || "hun",
       light: localStorage.getItem("valendor_theme") === "light",
       artFilter: "all",
+      lbFilter: "all",
       lightboxIndex: -1,
+    };
+
+    let cloudState = {
+      ready: false,
+      user: null,
+      savedRun: null,
+      leaderboard: [],
+      busy: false,
+      errorMsg: null,
+      needsExternalBrowser: false,
+      standaloneUrl: typeof window !== "undefined" && window.location ? window.location.href : "",
     };
 
     const t = (obj) => obj[state.lang] ?? obj.hun;
@@ -190,6 +205,154 @@
 
     function getFilteredArt() {
       return state.artFilter === "all" ? ART_SHEETS : ART_SHEETS.filter((s) => s.group === state.artFilter);
+    }
+
+    function renderChampionsWidget() {
+      const host = document.getElementById("champions-widget");
+      if (!host) return;
+      const isHun = state.lang === "hun";
+      const rows = (
+        state.lbFilter === "paraloid"
+          ? cloudState.leaderboard.filter((r) => r.paraloidRun || r.raceId === "paraloid")
+          : cloudState.leaderboard
+      ).slice(0, 5);
+
+      const savedChip =
+        cloudState.user && cloudState.savedRun
+          ? `<div class="rounded-lg p-3 bg-[var(--secondary)] border border-[var(--primary)] flex flex-wrap items-center justify-between gap-2 text-xs">
+               <div>
+                 <span class="font-bold" style="color:var(--primary)">${isHun ? "Aktív mentésed:" : "Your Saved Chronicle:"}</span>
+                 <span class="text-[var(--foreground)] font-semibold ml-1">${esc(cloudState.savedRun.raceId)} · Lv ${cloudState.savedRun.level} (${esc(cloudState.savedRun.currentRealm)})</span>
+               </div>
+               <a href="/play" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] no-underline hover:opacity-90">${
+                 isHun ? "Folytatás a játékban →" : "Resume in /play →"
+               }</a>
+             </div>`
+          : "";
+
+      const errHtml = cloudState.errorMsg
+        ? `<div class="rounded-lg p-3 bg-[var(--content)] border text-xs text-[var(--foreground)] space-y-1.5" style="border-color:var(--warning)">
+             <div>${esc(cloudState.errorMsg)}</div>
+             ${
+               cloudState.needsExternalBrowser
+                 ? `<a href="${esc(cloudState.standaloneUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold no-underline">Open in Browser to Sign In</a>`
+                 : ""
+             }
+           </div>`
+        : "";
+
+      const bodyHtml = !cloudState.user
+        ? `<div class="rounded-lg p-4 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
+             <div class="space-y-0.5 max-w-xl">
+               <div class="text-xs font-semibold text-[var(--foreground)]">${
+                 isHun ? "Mérd össze a 6. szintű és NG+ Paraloid győzelmeidet!" : "Compare Level 6 Ascensions & NG+ Paraloid Victories!"
+               }</div>
+               <div class="text-xs text-[var(--muted-foreground)]">${
+                 isHun
+                   ? "Jelentkezz be Google-fiókoddal a ranglista és a felhős mentéseid megtekintéséhez, vagy indítsd el azonnal az RPG-t."
+                   : "Sign in with Google to view live Hall of Champions rankings and saved runs, or jump straight into the RPG."
+               }</div>
+             </div>
+             <div class="flex flex-wrap items-center gap-2">
+               <button type="button" id="btn-hub-signin" ${cloudState.busy ? "disabled" : ""} class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50">${
+                 isHun ? "Bejelentkezés Google-lal" : "Sign in with Google"
+               }</button>
+               ${
+                 cloudState.needsExternalBrowser
+                   ? `<a href="${esc(cloudState.standaloneUrl)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] no-underline">Open in Browser to Sign In</a>`
+                   : ""
+               }
+               <a href="/play" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] no-underline">${
+                 isHun ? "Ugrás a játékba →" : "Enter /play →"
+               }</a>
+             </div>
+           </div>`
+        : rows.length === 0
+        ? `<div class="rounded-lg p-4 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+             <span class="text-[var(--muted-foreground)]">${
+               state.lbFilter === "paraloid"
+                 ? isHun
+                   ? "Még nincs rögzített NG+ Paraloid győzelem — légy te az első bajnok!"
+                   : "No NG+ Paraloid completions recorded yet — claim the first spot!"
+                 : isHun
+                 ? "A Bajnokok Csarnoka még üres — érd el a 6. szintet és írd be a neved!"
+                 : "The Hall of Champions awaits its first Level 6 victor!"
+             }</span>
+             <a href="/play" class="px-3.5 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] no-underline hover:opacity-90">${
+               isHun ? "Játék indítása →" : "Play Now →"
+             }</a>
+           </div>`
+        : `<div class="overflow-x-auto">
+             <table class="w-full text-xs text-left border-collapse">
+               <thead>
+                 <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                   <th class="py-2 pr-2">#</th>
+                   <th class="py-2 pr-2">${isHun ? "Bajnok" : "Champion"}</th>
+                   <th class="py-2 pr-2">${isHun ? "Faj" : "Race"}</th>
+                   <th class="py-2 pr-2">${isHun ? "Végjáték" : "Ending"}</th>
+                   <th class="py-2 pr-2 text-right font-mono">${isHun ? "Kör" : "Turns"}</th>
+                   <th class="py-2 text-right font-mono">${isHun ? "Pont" : "Score"}</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 ${rows
+                   .map(
+                     (r, idx) => `
+                   <tr class="border-b border-[var(--card-border)] last:border-0">
+                     <td class="py-2 pr-2 font-mono font-bold text-[var(--muted-foreground)]">${idx + 1}</td>
+                     <td class="py-2 pr-2 font-semibold text-[var(--foreground)]">${esc(r.playerName)}</td>
+                     <td class="py-2 pr-2">${esc(r.raceName || r.raceId)}${
+                       r.paraloidRun || r.raceId === "paraloid"
+                         ? ` <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--primary)] text-[10px] font-bold">NG+</span>`
+                         : ""
+                     }</td>
+                     <td class="py-2 pr-2 text-[var(--muted-foreground)]">${esc(r.endingTitle || r.endingId)}</td>
+                     <td class="py-2 pr-2 text-right font-mono">${r.turns}</td>
+                     <td class="py-2 text-right font-mono font-bold" style="color:var(--primary)">${r.score}</td>
+                   </tr>`
+                   )
+                   .join("")}
+               </tbody>
+             </table>
+           </div>`;
+
+      host.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${
+              isHun ? "Bajnokok Csarnoka — Top 5" : "Hall of Champions — Top 5"
+            }</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${
+              isHun ? "Valendor 6. szintű világrendjei és titkos NG+ Paraloid futamok" : "Top Level 6 ascensions and secret NG+ Paraloid runs across Valendor"
+            }</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" data-hub-lb="all" class="px-2.5 py-1 rounded-lg border ${
+              state.lbFilter === "all"
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]"
+            }">${isHun ? "Összes" : "All Runs"}</button>
+            <button type="button" data-hub-lb="paraloid" class="px-2.5 py-1 rounded-lg border ${
+              state.lbFilter === "paraloid"
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]"
+            }">NG+ Paraloid</button>
+            ${
+              cloudState.user
+                ? `<button type="button" id="btn-hub-signout" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${
+                    isHun ? "Kilépés" : "Sign Out"
+                  }</button>`
+                : ""
+            }
+            <a href="/play" class="px-3 py-1 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] no-underline">${
+              isHun ? "Játék →" : "Play →"
+            }</a>
+          </div>
+        </div>
+        ${errHtml}
+        ${savedChip}
+        ${bodyHtml}
+      `;
     }
 
     function render() {
@@ -224,6 +387,8 @@
         `
         )
         .join("");
+
+      renderChampionsWidget();
 
       document.getElementById("art-heading").textContent = c.artHeading;
       document.getElementById("art-sub").textContent = c.artSub;
@@ -289,7 +454,18 @@
       render();
     });
 
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
+      const lbBtn = e.target.closest("[data-hub-lb]");
+      if (lbBtn) { state.lbFilter = lbBtn.dataset.hubLb; renderChampionsWidget(); return; }
+      if (e.target.closest("#btn-hub-signin")) {
+        if (window.ValendorCloud) await window.ValendorCloud.signIn();
+        return;
+      }
+      if (e.target.closest("#btn-hub-signout")) {
+        if (window.ValendorCloud) await window.ValendorCloud.signOut();
+        return;
+      }
+
       const f = e.target.closest("[data-art-filter]");
       if (f) { state.artFilter = f.dataset.artFilter; render(); return; }
       const art = e.target.closest("[data-open-art]");
@@ -317,7 +493,21 @@
       else if (e.key === "ArrowRight") { state.lightboxIndex = (state.lightboxIndex + 1) % len; renderLightbox(); }
     });
 
+    function attachHubCloud() {
+      if (typeof window !== "undefined" && window.ValendorCloud) {
+        window.ValendorCloud.subscribe((next) => {
+          cloudState = next;
+          renderChampionsWidget();
+        });
+      }
+    }
+
     render();
+    if (typeof window !== "undefined") {
+      if (window.ValendorCloud) attachHubCloud();
+      else if (window.addEventListener) window.addEventListener("load", attachHubCloud);
+    }
   </script>
+  <script type="module" src="/cloud-sync.js"></script>
 </body>
 </html>
