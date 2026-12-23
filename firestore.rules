@@ -1,0 +1,240 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection run_saves (ID: {saveId} == owner UID) -> fields:
+//    ownerId: string (required, immutable, == auth.uid, <= 128)
+//    displayName: string (required, non-whitespace, 1..60)
+//    raceId: string (required, canonical 7-race enum)
+//    currentRealm: string (required, canonical 7-realm enum)
+//    level: int (required, 1..6)
+//    hp: int (required, 0..100000)
+//    currency: int (required, 0..10000000)
+//    mat1: int (required, 0..1000000)
+//    mat2: int (required, 0..1000000)
+//    alliance: bool (required)
+//    paraloidUnlocked: bool (required)
+//    relics: list<string> (required, unique, <= 7, canonical horseman IDs)
+//    defeatedDemons: list<string> (required, unique, <= 8, canonical underscored demon IDs)
+//    turnCount: int (required, 0..100000)
+//    lang: string (required, 'hun' | 'eng')
+//    updatedAt: timestamp (required, == request.time)
+//
+// 2. Collection leaderboard (ID: auto-generated {entryId}) -> fields:
+//    ownerId: string (required, immutable, == auth.uid, <= 128)
+//    playerName: string (required, non-whitespace, non-email display name, 1..60)
+//    raceId: string (required, canonical 7-race enum)
+//    raceName: string (required, canonical display name matching raceId)
+//    endingId: string (required, 'order' | 'balance' | 'chaos' | 'sovereign')
+//    endingTitle: string (required, non-whitespace, 1..120)
+//    level: int (required, == 6)
+//    turns: int (required, 1..100000)
+//    relicsCount: int (required, 0..7)
+//    demonsDefeated: int (required, 0..8)
+//    paraloidRun: bool (required, must match raceId == 'paraloid')
+//    score: int (required, exact deterministic Valendor Champion Score)
+//    completedAt: timestamp (required, == request.time)
+//
+// Access Matrix:
+// - Collection run_saves -> get: owner (saveId == auth.uid); list: owner (resource.data.ownerId == auth.uid);
+//   create: owner (saveId == auth.uid && ownerId == auth.uid, validated);
+//   update: owner (ownerId immutable, validated); delete: owner.
+// - Collection leaderboard -> get/list: any authenticated user (non-PII Hall of Champions records);
+//   create: authenticated owner (ownerId == auth.uid, validated including exact score & raceName);
+//   update: denied (immutable records); delete: owner (resource.data.ownerId == auth.uid).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidRaceId(raceId) {
+      return raceId is string
+        && raceId in ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid'];
+    }
+
+    function canonicalRaceName(raceId) {
+      return {
+        'aerithar': 'Aerithar',
+        'gorhun': 'Gorhûn',
+        'drahmari': 'Drahmari',
+        'xerian': 'Xerián',
+        'stelmar': 'Stelmar',
+        'heliark': 'Heliark',
+        'paraloid': 'Paraloid'
+      }[raceId];
+    }
+
+    function isValidRealm(realm) {
+      return realm is string
+        && realm in ['Elareth', 'Gorventhar', 'Khelldomar', 'Evoxira', 'Drahquloth', 'Cealmyra', 'Valendor'];
+    }
+
+    function paraloidBonus(raceId) {
+      return {
+        'aerithar': 0,
+        'gorhun': 0,
+        'drahmari': 0,
+        'xerian': 0,
+        'stelmar': 0,
+        'heliark': 0,
+        'paraloid': 500
+      }[raceId];
+    }
+
+    function endingBonus(endingId) {
+      return {
+        'order': 0,
+        'balance': 0,
+        'chaos': 0,
+        'sovereign': 400
+      }[endingId];
+    }
+
+    function expectedScoreBase(data) {
+      return 1000
+        + data.demonsDefeated * 150
+        + data.relicsCount * 200
+        + paraloidBonus(data.raceId)
+        + endingBonus(data.endingId);
+    }
+
+    function hasExactChampionScore(data) {
+      return data.score is int
+        && ((data.turns <= 100 && data.score == expectedScoreBase(data) - data.turns * 5)
+            || (data.turns > 100 && data.score == expectedScoreBase(data) - 500));
+    }
+
+    function isValidRunSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'raceId', 'currentRealm', 'level', 'hp',
+          'currency', 'mat1', 'mat2', 'alliance', 'paraloidUnlocked',
+          'relics', 'defeatedDemons', 'turnCount', 'lang', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'raceId', 'currentRealm', 'level', 'hp',
+          'currency', 'mat1', 'mat2', 'alliance', 'paraloidUnlocked',
+          'relics', 'defeatedDemons', 'turnCount', 'lang', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.displayName is string
+        && data.displayName.trim().size() >= 1
+        && data.displayName.size() <= 60
+        && isValidRaceId(data.raceId)
+        && isValidRealm(data.currentRealm)
+        && data.level is int
+        && data.level >= 1
+        && data.level <= 6
+        && data.hp is int
+        && data.hp >= 0
+        && data.hp <= 100000
+        && data.currency is int
+        && data.currency >= 0
+        && data.currency <= 10000000
+        && data.mat1 is int
+        && data.mat1 >= 0
+        && data.mat1 <= 1000000
+        && data.mat2 is int
+        && data.mat2 >= 0
+        && data.mat2 <= 1000000
+        && data.alliance is bool
+        && data.paraloidUnlocked is bool
+        && data.relics is list
+        && data.relics.size() <= 7
+        && data.relics.toSet().size() == data.relics.size()
+        && data.relics.hasOnly(['pestilence', 'war', 'famine', 'calamity', 'madness', 'liar', 'death'])
+        && data.defeatedDemons is list
+        && data.defeatedDemons.size() <= 8
+        && data.defeatedDemons.toSet().size() == data.defeatedDemons.size()
+        && data.defeatedDemons.hasOnly(['v_eman', 'hi_rd', 'ari_s', 'yell_owe', 'const_aid', 'soolee_th', 'horelaa_th', 'v_ale_ekor'])
+        && data.turnCount is int
+        && data.turnCount >= 0
+        && data.turnCount <= 100000
+        && data.lang is string
+        && data.lang in ['hun', 'eng']
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'playerName', 'raceId', 'raceName', 'endingId', 'endingTitle',
+          'level', 'turns', 'relicsCount', 'demonsDefeated', 'paraloidRun', 'score', 'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'playerName', 'raceId', 'raceName', 'endingId', 'endingTitle',
+          'level', 'turns', 'relicsCount', 'demonsDefeated', 'paraloidRun', 'score', 'completedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.playerName is string
+        && data.playerName.trim().size() >= 1
+        && data.playerName.size() <= 60
+        && !data.playerName.matches(".*@.*")
+        && isValidRaceId(data.raceId)
+        && data.raceName is string
+        && data.raceName == canonicalRaceName(data.raceId)
+        && data.endingId is string
+        && data.endingId in ['order', 'balance', 'chaos', 'sovereign']
+        && data.endingTitle is string
+        && data.endingTitle.trim().size() >= 1
+        && data.endingTitle.size() <= 120
+        && data.level is int
+        && data.level == 6
+        && data.turns is int
+        && data.turns >= 1
+        && data.turns <= 100000
+        && data.relicsCount is int
+        && data.relicsCount >= 0
+        && data.relicsCount <= 7
+        && data.demonsDefeated is int
+        && data.demonsDefeated >= 0
+        && data.demonsDefeated <= 8
+        && data.paraloidRun is bool
+        && ((data.raceId == 'paraloid' && data.paraloidRun == true)
+            || (data.raceId != 'paraloid' && data.paraloidRun == false))
+        && hasExactChampionScore(data)
+        && data.completedAt is timestamp
+        && data.completedAt == request.time;
+    }
+
+    match /run_saves/{saveId} {
+      allow get: if isOwner(saveId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(saveId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidRunSave(request.resource.data);
+      allow update: if isOwner(saveId)
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidRunSave(request.resource.data);
+      allow delete: if isOwner(saveId)
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /leaderboard/{entryId} {
+      allow get, list: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidLeaderboardEntry(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

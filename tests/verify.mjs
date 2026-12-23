@@ -166,7 +166,7 @@ function testPlayableRpgSimulation() {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, getStats, startRun, travelToRealm, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, render };`,
+    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, getStats, startRun, travelToRealm, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, render };`,
     ctx,
     { filename: 'play.html' }
   );
@@ -229,7 +229,19 @@ function testPlayableRpgSimulation() {
   api.claimHorsemanRelic(false);
   assert.equal(api.G.relics.length, 1);
 
-  // 8. Ascend Lv 1 -> Lv 6 & unlock Valendor Core + Divine Union Ending + NG+ Paraloid
+  // 8. Cloud save payload export & restore roundtrip (including canonical underscored demon IDs)
+  api.G.defeatedDemons = ['v_eman', 'yell_owe'];
+  const savedPayload = api.exportSavePayload();
+  assert.equal(savedPayload.raceId, 'drahmari');
+  assert.deepEqual(Array.from(savedPayload.defeatedDemons), ['v_eman', 'yell_owe']);
+  api.startRun('aerithar');
+  assert.equal(api.G.race.id, 'aerithar');
+  assert.equal(api.loadFromCloudSave(savedPayload), true);
+  assert.equal(api.G.race.id, 'drahmari');
+  assert.equal(api.G.currentRealm, 'Elareth');
+  assert.deepEqual(Array.from(api.G.defeatedDemons), ['v_eman', 'yell_owe']);
+
+  // 9. Ascend Lv 1 -> Lv 6 & unlock Valendor Core + Divine Union Ending + NG+ Paraloid + Score
   api.G.currency = 100000;
   api.G.mat1 = 10000;
   api.G.mat2 = 10000;
@@ -246,9 +258,11 @@ function testPlayableRpgSimulation() {
   assert.ok(root.innerHTML.includes('/assets/13_Evolution_Paraloid.jpg'), 'Endgame missing Paraloid art');
   api.triggerUnionEnding('balance');
   assert.equal(api.G.screen, 'ending');
+  assert.equal(api.G.endingId, 'balance');
   assert.equal(api.G.paraloidUnlocked, true);
+  assert.ok(api.computeLocalScore() >= 1000, 'Expected Champion Score >= 1000 for Lv 6 run with demons & relic');
 
-  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Lv6 Ascension -> Endgame -> NG+ Paraloid)');
+  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Cloud Save/Load -> Lv6 Ascension -> Endgame -> NG+ Paraloid)');
 }
 
 async function testExpressServerRoutes() {
@@ -282,10 +296,12 @@ async function testExpressServerRoutes() {
     const checks = [
       { path: '/', type: 'text/html', contains: 'Valendor Evolaris' },
       { path: '/explorer', type: 'text/html', contains: 'Valendor' },
-      { path: '/play', type: 'text/html', contains: '01_Valendor_World_Map.jpg' },
+      { path: '/play', type: 'text/html', contains: 'cloud-sync.js' },
       { path: '/tabletop', type: 'text/html', contains: 'Valendor' },
+      { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
+      { path: '/api/firebase-config', type: 'application/json', contains: 'valendor-evolaris-db' },
       { path: '/healthz', type: 'application/json', contains: '"status":"ok"' },
       { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
     ];

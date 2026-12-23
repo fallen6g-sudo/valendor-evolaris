@@ -9,6 +9,7 @@ const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_JSON = path.join(__dirname, 'data', 'valendor_evolaris.json');
 const GDD_MD = path.join(__dirname, 'docs', 'Valendor_Evolaris_GDD.md');
+const FIREBASE_CFG = path.join(__dirname, 'firebase-applet-config.json');
 
 app.use(express.static(PUBLIC_DIR, { maxAge: '1h' }));
 
@@ -38,6 +39,15 @@ app.get('/api/gdd', (_req, res) => {
   }
   res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
   return res.sendFile(GDD_MD);
+});
+
+app.get('/api/firebase-config', (_req, res) => {
+  if (!fs.existsSync(FIREBASE_CFG)) {
+    return res.status(404).json({ error: 'Cloud config not found' });
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  return res.sendFile(FIREBASE_CFG);
 });
 
 app.get('/healthz', (_req, res) => {

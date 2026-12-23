@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "RunSave": {
+      "title": "Valendor Run Save",
+      "description": "A player's persistent in-progress Valendor Evolaris RPG campaign snapshot, stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns this save slot.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name.",
+          "maxLength": 60
+        },
+        "raceId": {
+          "type": "string",
+          "description": "Canonical race identifier.",
+          "pattern": "^(aerithar|gorhun|drahmari|xerian|stelmar|heliark|paraloid)$"
+        },
+        "currentRealm": {
+          "type": "string",
+          "description": "Current realm on the 7-Realm Overworld Map.",
+          "pattern": "^(Elareth|Gorventhar|Khelldomar|Evoxira|Drahquloth|Cealmyra|Valendor)$"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Evolution tier from 1 to 6."
+        },
+        "hp": {
+          "type": "integer",
+          "description": "Current champion hit points."
+        },
+        "currency": {
+          "type": "integer",
+          "description": "Current faction currency balance."
+        },
+        "mat1": {
+          "type": "integer",
+          "description": "Current primary evolution material count."
+        },
+        "mat2": {
+          "type": "integer",
+          "description": "Current secondary evolution material count."
+        },
+        "alliance": {
+          "type": "boolean",
+          "description": "Whether the Lv 3 Elemental Alliance has been forged."
+        },
+        "paraloidUnlocked": {
+          "type": "boolean",
+          "description": "Whether the secret NG+ Paraloid race is unlocked."
+        },
+        "relics": {
+          "type": "array",
+          "description": "Equipped Horsemen relic IDs (up to 7)."
+        },
+        "defeatedDemons": {
+          "type": "array",
+          "description": "Defeated Sense-Demon IDs (up to 8)."
+        },
+        "turnCount": {
+          "type": "integer",
+          "description": "Total exploration turns elapsed in this run."
+        },
+        "lang": {
+          "type": "string",
+          "description": "Preferred UI language.",
+          "pattern": "^(hun|eng)$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp when the save was last written."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "raceId",
+        "currentRealm",
+        "level",
+        "hp",
+        "currency",
+        "mat1",
+        "mat2",
+        "alliance",
+        "paraloidUnlocked",
+        "relics",
+        "defeatedDemons",
+        "turnCount",
+        "lang",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "Hall of Champions Entry",
+      "description": "An immutable record of a completed Level 6 Valendor Evolaris campaign or NG+ Paraloid run.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who completed this run.",
+          "maxLength": 128
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public champion display name (non-email).",
+          "maxLength": 60
+        },
+        "raceId": {
+          "type": "string",
+          "description": "Race ID played for this run.",
+          "pattern": "^(aerithar|gorhun|drahmari|xerian|stelmar|heliark|paraloid)$"
+        },
+        "raceName": {
+          "type": "string",
+          "description": "Canonical race display name.",
+          "maxLength": 40
+        },
+        "endingId": {
+          "type": "string",
+          "description": "Ending achieved at Valendor's Core.",
+          "pattern": "^(order|balance|chaos|sovereign)$"
+        },
+        "endingTitle": {
+          "type": "string",
+          "description": "Localized ending title.",
+          "maxLength": 120
+        },
+        "level": {
+          "type": "integer",
+          "description": "Final evolution level (must be 6)."
+        },
+        "turns": {
+          "type": "integer",
+          "description": "Turns taken to complete the campaign."
+        },
+        "relicsCount": {
+          "type": "integer",
+          "description": "Number of Horsemen relics equipped (0..7)."
+        },
+        "demonsDefeated": {
+          "type": "integer",
+          "description": "Number of Sense-Demons defeated (0..8)."
+        },
+        "paraloidRun": {
+          "type": "boolean",
+          "description": "True if completed as the secret NG+ Paraloid race."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Computed Valendor Champion Score."
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Server timestamp when the run was submitted."
+        }
+      },
+      "required": [
+        "ownerId",
+        "playerName",
+        "raceId",
+        "raceName",
+        "endingId",
+        "endingTitle",
+        "level",
+        "turns",
+        "relicsCount",
+        "demonsDefeated",
+        "paraloidRun",
+        "score",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/run_saves/{saveId}": {
+      "schema": "RunSave",
+      "description": "Per-user cloud campaign save slot keyed by user UID."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Shared Hall of Champions leaderboard for Level 6 and NG+ Paraloid completions."
+    }
+  }
+}

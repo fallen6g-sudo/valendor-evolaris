@@ -31,7 +31,8 @@
         <span class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">Valendor Evolaris</span>
         <span id="hdr-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div id="cloud-header" class="flex flex-wrap items-center gap-1.5"></div>
         <button id="btn-restart" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5" role="group" aria-label="Language">
           <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">HUN</button>
@@ -42,6 +43,9 @@
 
     <!-- Main Game Container -->
     <main id="game-root" class="space-y-4 min-w-0"></main>
+
+    <!-- Persistent Hall of Champions Leaderboard & Cloud Chronicles Panel -->
+    <div id="cloud-panel" class="space-y-4 min-w-0"></div>
   </div>
 
   <script>
@@ -598,6 +602,8 @@
       currentRealm: null,
       showEvoArt: false,
       showRelicArt: false,
+      showLeaderboard: false,
+      lbFilter: "all", // all | paraloid
       level: 1,
       hp: 0,
       currency: 60,
@@ -612,12 +618,90 @@
       activeSpot: null,
       activeHorseman: null,
       combat: null,
+      endingId: null,
       endingResult: null,
+      endingSubmitted: false,
+      cloudNotice: null,
+    };
+
+    let CLOUD = {
+      ready: false,
+      user: null,
+      savedRun: null,
+      leaderboard: [],
+      busy: false,
+      statusMsg: null,
+      errorMsg: null,
+      needsExternalBrowser: false,
+      standaloneUrl: typeof window !== "undefined" && window.location ? window.location.href : "",
     };
 
     const t = (v) => (v && typeof v === "object" ? v[G.lang] ?? v.hun ?? "" : String(v ?? ""));
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const hasRelic = (id) => G.relics.includes(id);
+
+    function exportSavePayload() {
+      if (!G.race) return null;
+      return {
+        raceId: G.race.id,
+        currentRealm: G.currentRealm || G.race.country,
+        level: G.level,
+        hp: G.hp,
+        currency: G.currency,
+        mat1: G.mat1,
+        mat2: G.mat2,
+        alliance: G.alliance,
+        paraloidUnlocked: G.paraloidUnlocked,
+        relics: [...G.relics],
+        defeatedDemons: [...G.defeatedDemons],
+        turnCount: G.turnCount,
+        lang: G.lang,
+      };
+    }
+
+    function loadFromCloudSave(save) {
+      if (!save) return false;
+      const foundRace = RACES.find((r) => r.id === save.raceId);
+      if (!foundRace) return false;
+      G.race = foundRace;
+      G.currentRealm = save.currentRealm || foundRace.country;
+      G.level = Math.max(1, Math.min(6, Number(save.level) || 1));
+      G.currency = Math.max(0, Number(save.currency) || 0);
+      G.mat1 = Math.max(0, Number(save.mat1) || 0);
+      G.mat2 = Math.max(0, Number(save.mat2) || 0);
+      G.alliance = Boolean(save.alliance);
+      G.paraloidUnlocked = Boolean(save.paraloidUnlocked || G.paraloidUnlocked);
+      G.relics = Array.isArray(save.relics) ? save.relics.filter((id) => HORSEMEN.some((h) => h.id === id)) : [];
+      G.defeatedDemons = Array.isArray(save.defeatedDemons)
+        ? save.defeatedDemons.filter((id) => SENSE_DEMONS.some((d) => d.id === id))
+        : [];
+      G.turnCount = Math.max(1, Number(save.turnCount) || 1);
+      const st = getStats();
+      G.hp = Math.max(1, Math.min(st.maxHp, Number(save.hp) || st.maxHp));
+      G.endingId = null;
+      G.endingResult = null;
+      G.endingSubmitted = false;
+      G.combat = null;
+      G.activeSpot = null;
+      G.activeHorseman = null;
+      G.log = [
+        G.lang === "hun"
+          ? `Mentett krónika betöltve: ${st.evo.name} (Lv ${G.level}) — ${G.currentRealm}.`
+          : `Saved chronicle restored: ${st.evo.name} (Lv ${G.level}) — ${G.currentRealm}.`,
+      ];
+      G.screen = "hub";
+      render();
+      return true;
+    }
+
+    function computeLocalScore() {
+      const d = G.defeatedDemons.length;
+      const r = G.relics.length;
+      const turns = Math.max(1, G.turnCount || 1);
+      const paraloidRun = G.race && G.race.id === "paraloid";
+      const base = 1000 + d * 150 + r * 200 + (paraloidRun ? 500 : 0) + (G.endingId === "sovereign" ? 400 : 0);
+      return Math.max(100, base - Math.min(500, turns * 5));
+    }
 
     function getStats() {
       const tc = TIER_CURVE[G.level - 1];
@@ -659,6 +743,9 @@
       G.relics = [];
       G.defeatedDemons = [];
       G.turnCount = 1;
+      G.endingId = null;
+      G.endingResult = null;
+      G.endingSubmitted = false;
       G.hp = getStats().maxHp;
       G.log = [
         G.lang === "hun"
@@ -1225,6 +1312,8 @@
       }
       if (c.enemy.kind === "beme") {
         G.paraloidUnlocked = true;
+        G.endingId = "sovereign";
+        G.endingSubmitted = false;
         G.endingResult = {
           title: { hun: "A Magányos Szuverén (Titkos Végjáték)", eng: "Solitary Sovereign (Secret Ending)" },
           body: {
@@ -1237,6 +1326,8 @@
 
     function triggerUnionEnding(orderKey) {
       G.paraloidUnlocked = true;
+      G.endingId = orderKey;
+      G.endingSubmitted = false;
       const map = {
         order: {
           title: { hun: "A Rend Világrendje (Isteni Egyesülés)", eng: "World Order of Order (Divine Union)" },
@@ -1281,6 +1372,55 @@
     // =========================================================================
     // RENDERING
     // =========================================================================
+    function renderCloudHeader() {
+      const host = document.getElementById("cloud-header");
+      if (!host) return;
+      const isHun = G.lang === "hun";
+      const canSave = G.race && (G.screen === "hub" || G.screen === "endgame");
+      const lbLabel = isHun ? "Bajnokok Csarnoka" : "Hall of Champions";
+      const saveLabel = isHun ? "Mentés" : "Save Run";
+      const signInLabel = isHun ? "Bejelentkezés Google-lal" : "Sign in with Google";
+      const signOutLabel = isHun ? "Kilépés" : "Sign Out";
+
+      const parts = [];
+      parts.push(
+        `<button id="btn-toggle-lb" type="button" class="text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+          G.showLeaderboard
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+            : "border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        }">${esc(lbLabel)}</button>`
+      );
+
+      if (canSave) {
+        parts.push(
+          `<button id="btn-cloud-save" type="button" ${CLOUD.busy ? "disabled" : ""} class="text-xs px-2.5 py-1 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] disabled:opacity-50">${esc(
+            CLOUD.busy ? "..." : saveLabel
+          )}</button>`
+        );
+      }
+
+      if (CLOUD.user) {
+        parts.push(
+          `<span class="text-xs px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] max-w-[140px] truncate" title="${esc(
+            CLOUD.user.displayName
+          )}">${esc(CLOUD.user.displayName)}</span>`
+        );
+        parts.push(
+          `<button id="btn-cloud-signout" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${esc(
+            signOutLabel
+          )}</button>`
+        );
+      } else {
+        parts.push(
+          `<button id="btn-cloud-signin" type="button" ${CLOUD.busy ? "disabled" : ""} class="text-xs px-2.5 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50">${esc(
+            signInLabel
+          )}</button>`
+        );
+      }
+
+      host.innerHTML = parts.join("");
+    }
+
     function renderChrome() {
       const u = TXT[G.lang];
       document.documentElement.lang = G.lang === "hun" ? "hu" : "en";
@@ -1293,6 +1433,40 @@
       const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
       document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "hun" ? active : idle}`;
       document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "eng" ? active : idle}`;
+      renderCloudHeader();
+    }
+
+    function renderSavedRunBanner() {
+      if (!CLOUD.user || !CLOUD.savedRun) return "";
+      const s = CLOUD.savedRun;
+      const raceObj = RACES.find((r) => r.id === s.raceId);
+      const evoObj = raceObj ? raceObj.evos[Math.max(0, Math.min(5, (s.level || 1) - 1))] : null;
+      const isHun = G.lang === "hun";
+      return `
+        <div class="rounded-xl p-3.5 bg-[var(--secondary)] border border-[var(--primary)] flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5 min-w-0">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--primary)">${
+              isHun ? "Mentett Krónika Elérhető" : "Saved Chronicle Available"
+            }</div>
+            <div class="text-sm font-bold text-[var(--foreground)]">
+              ${esc(raceObj ? raceObj.name : s.raceId)}${evoObj ? ` · ${esc(evoObj.name)}` : ""} (Lv ${s.level}) — ${esc(s.currentRealm)}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">
+              ${isHun ? "Kör" : "Turn"} ${s.turnCount || 1} · ${(s.relics || []).length}/7 ${isHun ? "Relikvia" : "Relics"} · ${(s.defeatedDemons || []).length}/8 ${
+        isHun ? "Démon" : "Demons"
+      }${s.paraloidUnlocked ? " · NG+ Paraloid" : ""}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-cloud-load" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+              ${isHun ? "Folytatás" : "Resume Run"}
+            </button>
+            <button type="button" id="btn-cloud-delete-save" class="px-3 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              ${isHun ? "Mentés törlése" : "Delete Save"}
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function renderSelect() {
@@ -1300,6 +1474,7 @@
       const available = RACES.filter((r) => !r.secret || G.paraloidUnlocked);
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          ${renderSavedRunBanner()}
           <div class="relative rounded-xl overflow-hidden border border-[var(--card-border)]">
             <img src="${ART_MAP.emblems}" alt="Valendor Evolaris Faction Heraldry" class="w-full h-36 sm:h-48 object-cover object-center" />
             <div class="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-transparent to-transparent flex items-end p-4">
@@ -1827,6 +2002,9 @@
 
     function renderEnding() {
       const u = TXT[G.lang];
+      const isHun = G.lang === "hun";
+      const score = computeLocalScore();
+      const isParaloid = G.race && G.race.id === "paraloid";
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4 text-center">
           <div class="rounded-xl overflow-hidden border border-[var(--card-border)] max-w-2xl mx-auto">
@@ -1835,12 +2013,194 @@
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(u.endingDone)}</div>
           <h2 class="text-xl font-bold text-[var(--foreground)]">${esc(t(G.endingResult.title))}</h2>
           <p class="text-sm text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">${esc(t(G.endingResult.body))}</p>
-          <div class="inline-block text-xs px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-            ${esc(u.secretUnlocked)} · Paraloid
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl mx-auto text-xs font-mono tabular-nums">
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">${isHun ? "Pontszám" : "Score"}</div>
+              <div class="text-base font-bold" style="color:var(--primary)">${score}</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">${isHun ? "Körök" : "Turns"}</div>
+              <div class="text-base font-bold">${G.turnCount || 1}</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">${isHun ? "Relikviák" : "Relics"}</div>
+              <div class="text-base font-bold">${G.relics.length}/7</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">${isHun ? "Démonok" : "Demons"}</div>
+              <div class="text-base font-bold">${G.defeatedDemons.length}/8</div>
+            </div>
           </div>
-          <div>
+
+          <div class="inline-block text-xs px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            ${esc(isParaloid ? (isHun ? "NG+ Paraloid Teljesítés!" : "NG+ Paraloid Completion!") : `${u.secretUnlocked} · Paraloid`)}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+            <button type="button" id="btn-submit-leaderboard" ${G.endingSubmitted || CLOUD.busy ? "disabled" : ""} class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] hover:opacity-90 disabled:opacity-60">
+              ${esc(
+                G.endingSubmitted
+                  ? isHun
+                    ? "Felkerült a Bajnokok Csarnokába!"
+                    : "Recorded in Hall of Champions!"
+                  : isHun
+                  ? "Rögzítés a Bajnokok Csarnokába"
+                  : "Submit to Hall of Champions"
+              )}
+            </button>
             <button type="button" id="btn-play-again" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(u.playAgain)}</button>
           </div>
+        </section>
+      `;
+    }
+
+    function renderCloudPanel() {
+      const host = document.getElementById("cloud-panel");
+      if (!host) return;
+      const isHun = G.lang === "hun";
+      const showPanel = G.showLeaderboard || G.screen === "ending" || Boolean(CLOUD.errorMsg) || Boolean(G.cloudNotice);
+      if (!showPanel) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const noticeBanner = G.cloudNotice
+        ? `<div class="rounded-xl px-4 py-2.5 text-xs bg-[var(--secondary)] border border-[var(--primary)] text-[var(--foreground)] flex items-center justify-between gap-2">
+             <span>${esc(G.cloudNotice)}</span>
+             <button type="button" id="btn-dismiss-notice" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-bold">&times;</button>
+           </div>`
+        : "";
+
+      const errorBanner = CLOUD.errorMsg
+        ? `<div class="rounded-xl px-4 py-2.5 text-xs bg-[var(--card)] border text-[var(--foreground)] space-y-1.5" style="border-color:var(--warning)">
+             <div>${esc(CLOUD.errorMsg)}</div>
+             ${
+               CLOUD.needsExternalBrowser
+                 ? `<a href="${esc(CLOUD.standaloneUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold no-underline">Open in Browser to Sign In</a>`
+                 : ""
+             }
+           </div>`
+        : "";
+
+      if (!G.showLeaderboard && G.screen !== "ending") {
+        host.innerHTML = `${noticeBanner}${errorBanner}`;
+        return;
+      }
+
+      const filtered =
+        G.lbFilter === "paraloid"
+          ? CLOUD.leaderboard.filter((row) => row.paraloidRun || row.raceId === "paraloid")
+          : CLOUD.leaderboard;
+
+      const bodyHtml = !CLOUD.user
+        ? `<div class="rounded-lg p-4 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
+             <div class="text-xs text-[var(--muted-foreground)]">
+               ${
+                 isHun
+                   ? "Jelentkezz be a Google-fiókoddal a felhős mentésekhez és a Bajnokok Csarnoka ranglistájának megtekintéséhez."
+                   : "Sign in with Google to save your campaigns online and compare Level 6 & NG+ Paraloid completions in the Hall of Champions."
+               }
+             </div>
+             <div class="flex flex-wrap gap-2">
+               <button type="button" id="btn-cloud-signin-panel" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                 ${isHun ? "Bejelentkezés Google-lal" : "Sign in with Google"}
+               </button>
+               ${
+                 CLOUD.needsExternalBrowser
+                   ? `<a href="${esc(CLOUD.standaloneUrl)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] no-underline">Open in Browser to Sign In</a>`
+                   : ""
+               }
+             </div>
+           </div>`
+        : filtered.length === 0
+        ? `<div class="rounded-lg p-4 bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] text-center">
+             ${
+               G.lbFilter === "paraloid"
+                 ? isHun
+                   ? "Még nincs rögzített NG+ Paraloid teljesítés — légy te az első!"
+                   : "No NG+ Paraloid completions recorded yet — be the first to claim the throne!"
+                 : isHun
+                 ? "A Bajnokok Csarnoka még üres — érj el 6. szintet és rögzítsd a győzelmedet!"
+                 : "The Hall of Champions awaits its first Level 6 victor!"
+             }
+           </div>`
+        : `<div class="overflow-x-auto">
+             <table class="w-full text-xs text-left border-collapse">
+               <thead>
+                 <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                   <th class="py-2 pr-2">#</th>
+                   <th class="py-2 pr-2">${isHun ? "Bajnok" : "Champion"}</th>
+                   <th class="py-2 pr-2">${isHun ? "Faj" : "Race"}</th>
+                   <th class="py-2 pr-2">${isHun ? "Végjáték" : "Ending"}</th>
+                   <th class="py-2 pr-2 text-right font-mono">${isHun ? "Kör" : "Turns"}</th>
+                   <th class="py-2 pr-2 text-right font-mono">${isHun ? "Rel." : "Relics"}</th>
+                   <th class="py-2 pr-2 text-right font-mono">${isHun ? "Dém." : "Demons"}</th>
+                   <th class="py-2 text-right font-mono">${isHun ? "Pont" : "Score"}</th>
+                   <th class="py-2 pl-2"></th>
+                 </tr>
+               </thead>
+               <tbody>
+                 ${filtered
+                   .map(
+                     (row, idx) => `
+                   <tr class="border-b border-[var(--card-border)] last:border-0">
+                     <td class="py-2 pr-2 font-mono font-bold text-[var(--muted-foreground)]">${idx + 1}</td>
+                     <td class="py-2 pr-2 font-semibold text-[var(--foreground)]">${esc(row.playerName)}</td>
+                     <td class="py-2 pr-2">
+                       <span>${esc(row.raceName || row.raceId)}</span>
+                       ${
+                         row.paraloidRun || row.raceId === "paraloid"
+                           ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--primary)] text-[10px] font-bold">NG+</span>`
+                           : ""
+                       }
+                     </td>
+                     <td class="py-2 pr-2 text-[var(--muted-foreground)]">${esc(row.endingTitle || row.endingId)}</td>
+                     <td class="py-2 pr-2 text-right font-mono">${row.turns}</td>
+                     <td class="py-2 pr-2 text-right font-mono">${row.relicsCount}/7</td>
+                     <td class="py-2 pr-2 text-right font-mono">${row.demonsDefeated}/8</td>
+                     <td class="py-2 text-right font-mono font-bold" style="color:var(--primary)">${row.score}</td>
+                     <td class="py-2 pl-2 text-right">
+                       ${
+                         CLOUD.user && row.ownerId === CLOUD.user.uid
+                           ? `<button type="button" data-delete-lb="${esc(row.id)}" class="text-[11px] px-1.5 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="${
+                               isHun ? "Törlés" : "Remove"
+                             }">&times;</button>`
+                           : ""
+                       }
+                     </td>
+                   </tr>
+                 `
+                   )
+                   .join("")}
+               </tbody>
+             </table>
+           </div>`;
+
+      host.innerHTML = `
+        ${noticeBanner}
+        ${errorBanner}
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[var(--foreground)]">${isHun ? "Bajnokok Csarnoka — Valendor Ranglista" : "Hall of Champions — Valendor Leaderboard"}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${
+                isHun ? "6. szintű világrendek és NG+ Paraloid győzelmek összehasonlítása" : "Compare Level 6 ascensions and NG+ Paraloid completions"
+              }</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button type="button" data-lb-filter="all" class="px-2.5 py-1 rounded-lg border ${
+                G.lbFilter === "all"
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                  : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]"
+              }">${isHun ? "Összes" : "All Runs"}</button>
+              <button type="button" data-lb-filter="paraloid" class="px-2.5 py-1 rounded-lg border ${
+                G.lbFilter === "paraloid"
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                  : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]"
+              }">NG+ Paraloid</button>
+            </div>
+          </div>
+          ${bodyHtml}
         </section>
       `;
     }
@@ -1855,6 +2215,7 @@
       else if (G.screen === "combat") root.innerHTML = renderCombat();
       else if (G.screen === "endgame") root.innerHTML = renderEndgame();
       else if (G.screen === "ending") root.innerHTML = renderEnding();
+      renderCloudPanel();
     }
 
     // Event Wiring
@@ -1862,7 +2223,70 @@
     document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
     document.getElementById("btn-restart").addEventListener("click", () => { G.screen = "select"; render(); });
 
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-toggle-lb")) { G.showLeaderboard = !G.showLeaderboard; render(); return; }
+      if (e.target.closest("#btn-dismiss-notice")) { G.cloudNotice = null; render(); return; }
+
+      const lbTab = e.target.closest("[data-lb-filter]");
+      if (lbTab) { G.lbFilter = lbTab.dataset.lbFilter; render(); return; }
+
+      if (e.target.closest("#btn-cloud-signin") || e.target.closest("#btn-cloud-signin-panel")) {
+        if (window.ValendorCloud) await window.ValendorCloud.signIn();
+        return;
+      }
+      if (e.target.closest("#btn-cloud-signout")) {
+        if (window.ValendorCloud) await window.ValendorCloud.signOut();
+        return;
+      }
+      if (e.target.closest("#btn-cloud-save")) {
+        const payload = exportSavePayload();
+        if (payload && window.ValendorCloud) {
+          const ok = await window.ValendorCloud.saveRun(payload);
+          if (ok) {
+            G.cloudNotice = G.lang === "hun" ? "Krónika sikeresen elmentve!" : "Chronicle saved to your account!";
+            render();
+          }
+        }
+        return;
+      }
+      if (e.target.closest("#btn-cloud-load")) {
+        if (CLOUD.savedRun) loadFromCloudSave(CLOUD.savedRun);
+        return;
+      }
+      if (e.target.closest("#btn-cloud-delete-save")) {
+        if (window.ValendorCloud) {
+          await window.ValendorCloud.deleteSavedRun();
+          G.cloudNotice = G.lang === "hun" ? "Mentett krónika törölve." : "Saved chronicle deleted.";
+          render();
+        }
+        return;
+      }
+      if (e.target.closest("#btn-submit-leaderboard")) {
+        if (window.ValendorCloud && G.race && G.endingId && G.endingResult && !G.endingSubmitted) {
+          const ok = await window.ValendorCloud.submitLeaderboard({
+            raceId: G.race.id,
+            raceName: G.race.name,
+            endingId: G.endingId,
+            endingTitle: t(G.endingResult.title),
+            turns: Math.max(1, G.turnCount || 1),
+            relicsCount: G.relics.length,
+            demonsDefeated: G.defeatedDemons.length,
+          });
+          if (ok) {
+            G.endingSubmitted = true;
+            G.showLeaderboard = true;
+            G.cloudNotice = G.lang === "hun" ? "Győzelmed bekerült a Bajnokok Csarnokába!" : "Your victory has been recorded in the Hall of Champions!";
+            render();
+          }
+        }
+        return;
+      }
+      const delLb = e.target.closest("[data-delete-lb]");
+      if (delLb && window.ValendorCloud) {
+        await window.ValendorCloud.deleteLeaderboardEntry(delLb.dataset.deleteLb);
+        return;
+      }
+
       const pick = e.target.closest("[data-pick-race]");
       if (pick) { startRun(pick.dataset.pickRace); return; }
 
@@ -1910,7 +2334,24 @@
       if (e.target.closest("#btn-play-again")) { G.screen = "select"; render(); return; }
     });
 
+    function attachCloudBridge() {
+      if (typeof window !== "undefined" && window.ValendorCloud) {
+        window.ValendorCloud.subscribe((next) => {
+          CLOUD = next;
+          if (next.savedRun && next.savedRun.paraloidUnlocked) {
+            G.paraloidUnlocked = true;
+          }
+          render();
+        });
+      }
+    }
+
     render();
+    if (typeof window !== "undefined") {
+      if (window.ValendorCloud) attachCloudBridge();
+      else if (window.addEventListener) window.addEventListener("load", attachCloudBridge);
+    }
   </script>
+  <script type="module" src="/cloud-sync.js"></script>
 </body>
 </html>
