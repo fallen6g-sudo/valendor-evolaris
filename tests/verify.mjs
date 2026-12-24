@@ -29,7 +29,7 @@ const EXPECTED_ASSETS = [
   '14_Sense_Demons_Other_Races.jpg',
 ];
 
-const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html'];
+const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html'];
 
 function extractInlineScripts(html) {
   const scripts = [];
@@ -339,7 +339,38 @@ function testTabletopKitRender() {
   ctx.__tt.render();
   assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
   assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
-  console.log('PASS [5/6] Headless Tabletop A4 Kit verified (Cover Booklet + 2-Page World Map & Turn-Tracker Playmat, HUN + ENG)');
+  console.log('PASS [5/7] Headless Tabletop A4 Kit verified (Cover Booklet + 2-Page World Map & Turn-Tracker Playmat, HUN + ENG)');
+}
+
+function testPitchDeckRender() {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'pitch.html'), 'utf8');
+  const scripts = extractInlineScripts(html);
+  const mainScript = scripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const els = new Map();
+  const getEl = (id) => {
+    if (!els.has(id)) els.set(id, { innerHTML: '', textContent: '', className: '', addEventListener() {} });
+    return els.get(id);
+  };
+  const ctx = vm.createContext({
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: { lang: 'hu' },
+      getElementById: getEl,
+      addEventListener() {},
+    },
+    window: { print() {} },
+  });
+  vm.runInContext(`${mainScript}\n;globalThis.__pitch = { STATE, buildSlides, render };`, ctx, { filename: 'pitch.html' });
+  const hunSlides = ctx.__pitch.buildSlides();
+  assert.equal(hunSlides.length, 10, 'Pitch deck must render 10 slides in HUN');
+  assert.ok(hunSlides.join('').includes('Yell&quot;Owe'), 'Pitch deck must preserve canonical Yell"Owe');
+  ctx.__pitch.STATE.lang = 'eng';
+  ctx.__pitch.STATE.overview = true;
+  ctx.__pitch.render();
+  const root = getEl('pitch-root');
+  assert.ok(root.innerHTML.includes('Studio Pitch Deck'), 'ENG pitch deck missing title');
+  assert.ok(root.innerHTML.includes('3,220'), 'ENG pitch deck missing Monte Carlo telemetry');
+  console.log('PASS [6/7] Headless 10-Slide Bilingual Studio Pitch Deck verified (HUN + ENG)');
 }
 
 async function testExpressServerRoutes() {
@@ -375,9 +406,11 @@ async function testExpressServerRoutes() {
       { path: '/explorer', type: 'text/html', contains: 'Valendor' },
       { path: '/play', type: 'text/html', contains: 'codex-drawer' },
       { path: '/tabletop', type: 'text/html', contains: 'playmat-tracker' },
+      { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
+      { path: '/api/balance', type: 'text/markdown', contains: '3,220' },
       { path: '/api/firebase-config', type: 'application/json', contains: 'valendor-evolaris-db' },
       { path: '/healthz', type: 'application/json', contains: '"status":"ok"' },
       { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
@@ -396,7 +429,7 @@ async function testExpressServerRoutes() {
         assert.ok(buf.byteLength > 10_000, `Asset ${c.path} returned unexpectedly small payload`);
       }
     }
-    console.log(`PASS [6/6] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
+    console.log(`PASS [7/7] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
   } finally {
     child.kill('SIGTERM');
     await new Promise((resolve) => {
@@ -415,6 +448,7 @@ async function main() {
   testCodexJsonIntegrity();
   testPlayableRpgSimulation();
   testTabletopKitRender();
+  testPitchDeckRender();
   await testExpressServerRoutes();
   console.log('\nALL NODE VERIFICATION CHECKS PASSED.');
 }

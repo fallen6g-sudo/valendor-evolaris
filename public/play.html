@@ -1292,13 +1292,14 @@
           return;
         }
         const dragon = REALM_BIOMES.Evoxira.fauna[0];
+        const dBase = getTierEnemyBaseline("reef");
         startCombat({
           kind: "fauna",
           name: dragon.name,
           subtitle: dragon,
-          hp: Math.round(st.maxHp * 0.9),
-          atk: Math.round(st.atk * 0.92 + st.mag * 0.25),
-          def: Math.round(st.def * 0.78),
+          hp: dBase.hp,
+          atk: dBase.atk,
+          def: dBase.def,
           rewardMult: 2.0,
         });
         return;
@@ -1338,6 +1339,32 @@
       render();
     }
 
+    function getTierEnemyBaseline(kind) {
+      const mult = TIER_CURVE[G.level - 1].mult;
+      // Smoothly compensates for 100 / (100 + DEF) mitigation growth across Lv 1..6
+      const defComp = 1 + (mult - 1) * 0.14;
+      const baseHp = 115 * mult;
+      const baseAtk = 32 * mult * defComp;
+      const baseDef = 13 * mult;
+      if (kind === "fauna") {
+        return { hp: Math.round(baseHp * 0.95), atk: Math.round(baseAtk * 0.88), def: Math.round(baseDef * 0.75) };
+      }
+      if (kind === "reef") {
+        return { hp: Math.round(baseHp * 1.25), atk: Math.round(baseAtk * 1.05), def: Math.round(baseDef * 0.85) };
+      }
+      if (kind === "demon") {
+        return {
+          hp: Math.round(baseHp * (1.85 + (G.level >= 5 ? 0.15 : 0))),
+          atk: Math.round(baseAtk * 1.14),
+          def: Math.round(baseDef * 0.95),
+        };
+      }
+      if (kind === "horseman") {
+        return { hp: Math.round(baseHp * 2.0), atk: Math.round(baseAtk * 1.12), def: Math.round(baseDef * 0.95) };
+      }
+      return { hp: Math.round(baseHp * 2.95), atk: Math.round(baseAtk * 1.24), def: Math.round(baseDef * 1.05) };
+    }
+
     function doForage() {
       G.ascendFx = false;
       G.turnCount++;
@@ -1357,13 +1384,14 @@
       if (roll < 0.36) {
         const localPool = biome.fauna && biome.fauna.length ? biome.fauna : FAUNA_ENCOUNTERS;
         const fauna = localPool[Math.floor(Math.random() * localPool.length)];
+        const fBase = getTierEnemyBaseline("fauna");
         startCombat({
           kind: "fauna",
           name: fauna.name,
           subtitle: fauna,
-          hp: Math.round(st.maxHp * 0.72),
-          atk: Math.round(st.atk * 0.85 + st.mag * 0.2),
-          def: Math.round(st.def * 0.7),
+          hp: fBase.hp,
+          atk: fBase.atk,
+          def: fBase.def,
           rewardMult: 1.05,
         });
         return;
@@ -1401,20 +1429,20 @@
 
     function resolveSpotChoice(idx) {
       const { demon, guise, tells } = G.activeSpot;
-      const st = getStats();
       const isTrust = idx === -1;
       const pickedOk = !isTrust && tells[idx].ok;
       recordDemonDiscovery(demon.id, guise, pickedOk, false);
       SFX.play(pickedOk ? "unmask" : "hurt");
+      const dBase = getTierEnemyBaseline("demon");
 
       startCombat({
         kind: "demon",
         demon,
         name: `${demon.name} (${demon.latin})`,
         subtitle: { hun: `${t(demon.sense)} Érzék-Démona`, eng: `Sense-Demon of ${t(demon.sense)}` },
-        hp: Math.round(st.maxHp * (1.28 + (G.level >= 5 ? 0.12 : 0))),
-        atk: Math.round((st.atk + st.mag) * 0.68),
-        def: Math.round(st.def * 0.9),
+        hp: dBase.hp,
+        atk: dBase.atk,
+        def: dBase.def,
         rewardMult: 2.2,
         unmasked: pickedOk,
         ambushed: !pickedOk,
@@ -1446,15 +1474,15 @@
         render();
         return;
       }
-      const st = getStats();
+      const hBase = getTierEnemyBaseline("horseman");
       startCombat({
         kind: "horseman",
         horseman: h,
         name: t(h.name),
         subtitle: { hun: `A 7 Lovas egyike · ${t(h.slot)}`, eng: `One of the 7 Horsemen · ${t(h.slot)}` },
-        hp: Math.round(st.maxHp * 1.35),
-        atk: Math.round((st.atk + st.mag) * 0.72),
-        def: Math.round(st.def * 0.95),
+        hp: hBase.hp,
+        atk: hBase.atk,
+        def: hBase.def,
         rewardMult: 2.6,
       });
     }
@@ -1494,11 +1522,15 @@
     function buildDeck() {
       const r = G.race;
       const st = getStats();
+      const elemPower =
+        r.id === "gorhun"
+          ? Math.round((st.mag + st.def * 0.65) * 1.45)
+          : Math.round(st.mag * 1.85);
       return [
         { key: "light1", kind: "atk", cost: 1, name: r.lightWpn, power: Math.round(st.atk * 1.05 + st.spd * 0.25), desc: { hun: "Gyors könnyű támadás", eng: "Fast light weapon strike" } },
         { key: "light2", kind: "atk", cost: 1, name: r.lightWpn, power: Math.round(st.atk * 0.95 + st.spd * 0.35), shield: Math.round(st.def * 0.4), desc: { hun: "Könnyű csapás + kis pajzs", eng: "Light strike + light guard" } },
         { key: "heavy1", kind: "heavy", cost: 2, name: r.heavyWpn, power: Math.round(st.atk * 1.75 + st.mag * 0.35), shatter: true, desc: { hun: "Erős nehéz csapás (pajzstörő)", eng: "Heavy finisher (shatters Shield)" } },
-        { key: "magic1", kind: "mag", cost: 2, name: r.element, power: Math.round(st.mag * 1.85), desc: { hun: "Elemi mágikus/pszi csapás", eng: "Elemental Magic/Psy surge" } },
+        { key: "magic1", kind: "mag", cost: 2, name: r.element, power: elemPower, desc: { hun: r.id === "gorhun" ? "Tektonikus Föld-csapás (DEF + MAG)" : "Elemi mágikus/pszi csapás", eng: r.id === "gorhun" ? "Tectonic Earth surge (DEF + MAG)" : "Elemental Magic/Psy surge" } },
         { key: "skill1", kind: "skill", cost: 1, name: r.skill, desc: r.skill.desc },
         { key: "mount1", kind: "mount", cost: 1, name: st.evo.mount, power: Math.round((st.atk + st.spd) * 0.8), shield: Math.round(st.def * 0.85), desc: { hun: "Hátas roham: támadás + pajzs", eng: "Mount charge: strike + Shield" } },
       ];
@@ -1519,7 +1551,7 @@
         ...cfg,
         maxHp: enemyMaxHp,
         hp: enemyMaxHp,
-        shield: 0,
+        shield: cfg.ambushed ? Math.round(cfg.def * 1.4) : 0,
         poison: 0,
         burn: 0,
         stunned: false,
@@ -1571,12 +1603,12 @@
             : `UNMASKED! ${cfg.demon.name}'s disguise shatters — +1 Energy & 2 turns Sensory Immunity!`
         );
       } else if (cfg.ambushed) {
-        const ambDmg = Math.round(enemy.atk * 0.6);
+        const ambDmg = Math.round(st.maxHp * 0.24);
         G.hp = Math.max(1, G.hp - ambDmg);
         c.combatLog.push(
           G.lang === "hun"
-            ? `CSAPDA! ${cfg.demon.name} lecsapott (-${ambDmg} HP) és aktiválta érzék-átkát!`
-            : `AMBUSHED! ${cfg.demon.name} struck first (-${ambDmg} HP) with their sensory curse active!`
+            ? `CSAPDA! ${cfg.demon.name} lecsapott (-${ambDmg} HP, +${enemy.shield} Pajzs) és aktiválta érzék-átkát!`
+            : `AMBUSHED! ${cfg.demon.name} struck first (-${ambDmg} HP, +${enemy.shield} Shield) with their sensory curse active!`
         );
       }
 
@@ -1705,6 +1737,7 @@
           crit = true;
           dmg = Math.round(dmg * 1.6);
           c.energy++;
+          enemy.burn += Math.max(2, Math.round(st.atk * 0.28));
         }
 
         const defFactor = isMag ? enemy.def * 0.6 : enemy.def;
@@ -1808,10 +1841,13 @@
           const stolen = 25 * st.mult;
           G.currency += stolen;
           if (enemy.shield > 0) { c.shield += enemy.shield; enemy.shield = 0; }
-          enemy.burn += Math.round(st.mag * 0.45);
+          const siphonRes = dealDmg(Math.round(st.atk * 0.75), false, false);
+          const siphonHeal = Math.round(st.maxHp * 0.16 * (hasRelic("pestilence") ? 0.7 : 1));
+          G.hp = Math.min(st.maxHp, G.hp + siphonHeal);
+          enemy.burn += Math.round(st.mag * 0.5);
           SFX.play("magic");
-          setFx({ enemyAnim: "anim-hit", enemyFloat: "BURN!", enemyColor: "var(--warning)" });
-          c.combatLog.unshift(G.lang === "hun" ? `Lopás: +${stolen} ${t(G.race.currency)} + Égetés!` : `Steal: +${stolen} ${t(G.race.currency)} + Burn!`);
+          setFx({ enemyAnim: "anim-hit", enemyFloat: `-${siphonRes.net} BURN!`, enemyColor: "var(--warning)", playerAnim: "anim-shield", playerFloat: `+${siphonHeal} HP`, playerColor: "var(--success)" });
+          c.combatLog.unshift(G.lang === "hun" ? `Lopás: ${siphonRes.net} sebzés, +${siphonHeal} HP, +${stolen} ${t(G.race.currency)} + Égetés!` : `Steal: ${siphonRes.net} dmg, +${siphonHeal} HP, +${stolen} ${t(G.race.currency)} + Burn!`);
         } else if (sid === "spread") {
           const heal = Math.round(st.maxHp * 0.16 * (hasRelic("pestilence") ? 0.7 : 1));
           G.hp = Math.min(st.maxHp, G.hp + heal);
@@ -2012,14 +2048,14 @@
     }
 
     function challengeBeme() {
-      const st = getStats();
+      const bBase = getTierEnemyBaseline("beme");
       startCombat({
         kind: "beme",
         name: "Beme (Paraloid · Lét / Be)",
         subtitle: { hun: "Valendor Titkos Narrátora", eng: "The Secret Narrator of Valendor" },
-        hp: Math.round(st.maxHp * 1.65),
-        atk: Math.round((st.atk + st.mag) * 0.8),
-        def: Math.round(st.def * 1.05),
+        hp: bBase.hp,
+        atk: bBase.atk,
+        def: bBase.def,
         rewardMult: 3.0,
       });
     }

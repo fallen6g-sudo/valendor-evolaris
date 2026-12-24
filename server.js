@@ -9,6 +9,7 @@ const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_JSON = path.join(__dirname, 'data', 'valendor_evolaris.json');
 const GDD_MD = path.join(__dirname, 'docs', 'Valendor_Evolaris_GDD.md');
+const BALANCE_MD = path.join(__dirname, 'docs', 'Valendor_Evolaris_Balance_Report.md');
 const FIREBASE_CFG = path.join(__dirname, 'firebase-applet-config.json');
 
 app.use(express.static(PUBLIC_DIR, { maxAge: '1h' }));
@@ -25,6 +26,10 @@ app.get('/tabletop', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'tabletop.html'));
 });
 
+app.get('/pitch', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'pitch.html'));
+});
+
 app.get('/api/codex', (_req, res) => {
   if (!fs.existsSync(DATA_JSON)) {
     return res.status(404).json({ error: 'Codex data not found' });
@@ -39,6 +44,14 @@ app.get('/api/gdd', (_req, res) => {
   }
   res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
   return res.sendFile(GDD_MD);
+});
+
+app.get('/api/balance', (_req, res) => {
+  if (!fs.existsSync(BALANCE_MD)) {
+    return res.status(404).send('Balance report not found');
+  }
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  return res.sendFile(BALANCE_MD);
 });
 
 app.get('/api/firebase-config', (_req, res) => {
