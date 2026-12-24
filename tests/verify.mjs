@@ -26,6 +26,7 @@ const EXPECTED_ASSETS = [
   '11_Evolution_Stelmar.jpg',
   '12_Evolution_Heliark.jpg',
   '13_Evolution_Paraloid.jpg',
+  '14_Sense_Demons_Other_Races.jpg',
 ];
 
 const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html'];

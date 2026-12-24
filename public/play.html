@@ -822,6 +822,7 @@
       horsemen: "/assets/04_Horsemen_Portraits.jpg",
       demonsTrue: "/assets/05_Sense_Demons_True_Forms.jpg",
       demonsHuman: "/assets/06_Sense_Demons_Human_Guises.jpg",
+      demonsOther: "/assets/14_Sense_Demons_Other_Races.jpg",
       evos: {
         aerithar: "/assets/07_Evolution_Aerithar.jpg",
         gorhun: "/assets/08_Evolution_Gorhun.jpg",
@@ -2277,7 +2278,7 @@
       const { demon, guise, tells } = G.activeSpot;
       const scene = guise === "human" ? demon.humanScene : demon.otherScene;
       const homelandHint = guise === "other" && demon.infiltrates === G.race.id;
-      const artSrc = guise === "human" ? ART_MAP.demonsHuman : (ART_MAP.evos[demon.infiltrates] || ART_MAP.emblems);
+      const artSrc = guise === "human" ? ART_MAP.demonsHuman : ART_MAP.demonsOther;
 
       return `
         ${renderChampionBar()}

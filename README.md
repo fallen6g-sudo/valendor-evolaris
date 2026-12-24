@@ -1,6 +1,6 @@
 # Valendor Evolaris
 
-Bilingual (`HUN` / `ENG`) fantasy worldbuilding codex, playable vertical-slice RPG, 13-sheet visual art bible, Game Design Document, and printable A4 tabletop playtest kit.
+Bilingual (`HUN` / `ENG`) fantasy worldbuilding codex, playable vertical-slice RPG, 14-sheet visual art bible, Game Design Document, and printable A4 tabletop playtest kit.
 
 ## Project Structure
 
@@ -8,7 +8,7 @@ Bilingual (`HUN` / `ENG`) fantasy worldbuilding codex, playable vertical-slice R
 - `data/valendor_evolaris.json` & `data/valendor_evolaris.yaml` — Structured bilingual game-data exports.
 - `scripts/export_valendor.py` — Repeatable Python exporter regenerating JSON and YAML from the workbook.
 - `docs/Valendor_Evolaris_GDD.md` — Complete Game Design Document & Lore Bible (Hybrid Exploration + Card-Driven RPG).
-- `public/` — Web portal (`index.html`), Lore Codex (`explorer.html`), Playable RPG Prototype (`play.html`), Printable A4 Tabletop Kit (`tabletop.html`), and the 13-sheet Visual Art Bible (`assets/`).
+- `public/` — Web portal (`index.html`), Lore Codex (`explorer.html`), Playable RPG Prototype (`play.html`), Printable A4 Tabletop Kit (`tabletop.html`), and the 14-sheet Visual Art Bible (`assets/`).
 - `server.js` — Lightweight Node.js server exposing `/`, `/explorer`, `/play`, `/tabletop`, `/api/codex`, and `/api/gdd`.
 
 ## Local Usage

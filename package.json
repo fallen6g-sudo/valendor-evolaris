@@ -1,7 +1,7 @@
 {
   "name": "valendor-evolaris",
   "version": "1.0.0",
-  "description": "Valendor Evolaris — Bilingual Worldbuilding Codex, Playable Vertical-Slice RPG, 13-Sheet Visual Art Bible, and Printable Tabletop Kit.",
+  "description": "Valendor Evolaris — Bilingual Worldbuilding Codex, Playable Vertical-Slice RPG, 14-Sheet Visual Art Bible, and Printable Tabletop Kit.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
