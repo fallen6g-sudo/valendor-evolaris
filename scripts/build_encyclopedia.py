@@ -57,7 +57,7 @@ def build():
     # Embed World Map + all 80 clean portraits as compact inline base64 data URIs
     world_map_uri = encode_jpeg_b64(ASSETS / "01_Valendor_World_Map.jpg", max_dim=1100, quality=80)
     emblems_uri = encode_jpeg_b64(ASSETS / "02_Faction_Emblems.jpg", max_dim=900, quality=78)
-    pantheon_uri = encode_jpeg_b64(ASSETS / "20_Six_Level6_Gods_Pantheon.jpg", max_dim=1100, quality=82)
+    pantheon_uri = encode_jpeg_b64(ASSETS / "21_Seven_Gods_Complete_Pantheon.jpg", max_dim=1100, quality=82)
 
     race_sections = []
     for r in data["races"]:

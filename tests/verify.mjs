@@ -33,6 +33,7 @@ const EXPECTED_ASSETS = [
   '18_Fauna_Mammals_Part1.jpg',
   '19_Fauna_Mammals_Part2.jpg',
   '20_Six_Level6_Gods_Pantheon.jpg',
+  '21_Seven_Gods_Complete_Pantheon.jpg',
 ];
 
 const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
