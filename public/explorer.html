@@ -18,9 +18,10 @@
   <div class="valendor-backbar no-print">
     <a href="/">&larr; Valendor Evolaris Hub</a>
     <div style="display:flex;gap:0.5rem;align-items:center;">
-      <a href="/explorer">Codex</a>
+      <a href="/explorer" style="font-weight:700;color:var(--primary);">Codex</a>
       <a href="/play">Play RPG</a>
       <a href="/tabletop">Tabletop A4</a>
+      <a href="/pitch">Pitch Deck</a>
       <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
     </div>
   </div>
@@ -75,6 +76,9 @@
     <!-- Main Dynamic Content -->
     <main id="app-content" class="min-w-0 space-y-5"></main>
   </div>
+
+  <!-- Portrait Zoom Lightbox -->
+  <div id="portrait-lightbox"></div>
 
   <script>
     const RAW = {
@@ -471,13 +475,64 @@
       paraloid: "var(--primary)",
     };
 
+    const REALM_MAP_PINS = [
+      {
+        country: "Cealmyra", raceId: "heliark", left: 21, top: 22, accent: "var(--chart-6)",
+        bonus: { hun: "+25% Minden Nyersanyag & +15% Gyógyulás", eng: "+25% All Materials & +15% Healing" },
+        fauna: ["Ibisz", "Okapi", "Hermelin"],
+        infiltrators: ["v_eman"],
+      },
+      {
+        country: "Khelldomar", raceId: "drahmari", left: 79, top: 22, accent: "var(--chart-5)",
+        bonus: { hun: "+35% Mellék Nyersanyag (Obszidián kürtők)", eng: "+35% Secondary Material (Obsidian Vents)" },
+        fauna: ["Álmosmadár", "Hydrosaurus", "Jaguarundi"],
+        infiltrators: ["ari_s"],
+      },
+      {
+        country: "Gorventhar", raceId: "gorhun", left: 16, top: 58, accent: "var(--chart-2)",
+        bonus: { hun: "+35% Fő Nyersanyag (Mély gránitbányák)", eng: "+35% Primary Material (Deep Granite Mines)" },
+        fauna: ["Maned wolf", "Ormányos Medve", "Kakapo"],
+        infiltrators: ["soolee_th"],
+      },
+      {
+        country: "Elareth", raceId: "aerithar", left: 84, top: 58, accent: "var(--chart-1)",
+        bonus: { hun: "+25% Valuta (Felhő-kereskedelmi utak)", eng: "+25% Currency (Sky-Trade Routes)" },
+        fauna: ["Repülő Mókus", "Colugo", "Repülő gyík"],
+        infiltrators: ["hi_rd"],
+      },
+      {
+        country: "Evoxira", raceId: "xerian", left: 25, top: 82, accent: "var(--chart-3)",
+        bonus: { hun: "×2 Gyűjtési Gyógyulás (Élő korallvizek)", eng: "2× Forage Healing (Living Coral Waters)" },
+        fauna: ["Kéksárkány", "Kőhal", "Axolotl", "Gaviál"],
+        infiltrators: ["yell_owe", "const_aid"],
+      },
+      {
+        country: "Drahquloth", raceId: "stelmar", left: 75, top: 82, accent: "var(--chart-4)",
+        bonus: { hun: "+30% Valuta & +25% Mellék (Holdfény-kripták)", eng: "+30% Currency & +25% Secondary (Moonlit Crypts)" },
+        fauna: ["Papucscsőrű", "Nagy orrú repülőkutya", "Cibetmacska"],
+        infiltrators: ["horelaa_th"],
+      },
+      {
+        country: "Valendor", raceId: "paraloid", left: 50, top: 52, accent: "var(--primary)",
+        bonus: { hun: "6. Szintű Mag · +30% Minden Zsákmány", eng: "Level 6 Core · +30% All Loot" },
+        fauna: ["Irukandzsi", "Szíjhal", "Vörös panda"],
+        infiltrators: ["v_ale_ekor"],
+      },
+    ];
+
+    const evoPortrait = (raceId, lv) => `/assets/portraits/evos/${raceId}_lv${lv}.jpg`;
+    const demonPortrait = (demonId, form) => `/assets/portraits/demons/${demonId}_${form}.jpg`;
+
     const state = {
-      lang: "hun",
+      lang: localStorage.getItem("valendor_lang") || "hun",
       tab: "races",
       selectedRaceId: "aerithar",
+      showWorldMap: true,
       compareMode: false,
       statsLevel: 1,
       demonElementFilter: "all",
+      demonFormById: {}, // { [demonId]: 'human' | 'other' | 'true' }
+      zoomPortrait: null, // { src, title, subtitle }
       query: "",
     };
 
@@ -577,6 +632,116 @@
       `;
     }
 
+    function renderWorldMapExplorer(selectedRace) {
+      const isHun = state.lang === "hun";
+      const pin = REALM_MAP_PINS.find((p) => p.raceId === selectedRace.id) || REALM_MAP_PINS[0];
+      const infiltratorObjs = pin.infiltrators
+        .map((id) => DATA.sense_demons.find((d) => d.id === id))
+        .filter(Boolean);
+      const apex = selectedRace.evolutions[5];
+
+      return `
+        <section id="explorer-world-map" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">
+                ${isHun ? "🗺️ A 7 Birodalom Interaktív Térképe — Kattints egy Birodalomra!" : "🗺️ Interactive 7-Realm World Map — Click Any Realm Pin"}
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${
+                isHun
+                  ? "Bármelyik birodalomra kattintva megtekintheted a fajt, a 6 evolúciós portrét, az Isteni Szférát, a helyi faunát és a beépült Érzék-Démont."
+                  : "Click any realm pin to inspect its race, 6 individual evolution portraits, Lv 6 Divine Domain, local fauna, and infiltrating Sense-Demon."
+              }</p>
+            </div>
+            <button type="button" id="btn-toggle-world-map" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              ${state.showWorldMap ? (isHun ? "Térkép elrejtése" : "Hide Map") : (isHun ? "Térkép mutatása" : "Show Map")}
+            </button>
+          </div>
+
+          ${
+            state.showWorldMap
+              ? `
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+              <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris Interactive 7-Realm World Map" class="w-full h-full object-cover select-none" />
+              ${REALM_MAP_PINS.map((p) => {
+                const isSel = p.raceId === selectedRace.id;
+                const rObj = DATA.races.find((r) => r.id === p.raceId);
+                return `
+                  <button type="button" data-map-race="${p.raceId}"
+                    style="left:${p.left}%; top:${p.top}%; transform:translate(-50%,-50%); border-color:${isSel ? "var(--primary)" : p.accent};"
+                    class="absolute px-2 py-1 sm:px-2.5 sm:py-1 rounded-full border-2 text-xs font-bold shadow-md transition-transform hover:scale-105 ${
+                      isSel
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] scale-105"
+                        : "bg-[var(--card)]/90 text-[var(--foreground)]"
+                    }">
+                    <span>${isSel ? "★ " : ""}${esc(p.country)} <span class="hidden sm:inline opacity-80 font-normal">· ${esc(rObj ? rObj.name : "")}</span></span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Selected Realm Lore Pin Dossier -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 flex items-center gap-3">
+                <button type="button" data-zoom-src="${evoPortrait(selectedRace.id, 6)}" data-zoom-title="${esc(t(apex.name))} (Lv 6 · ${esc(selectedRace.name)})" data-zoom-sub="${esc(t(selectedRace.divine_domain))}"
+                  class="w-16 h-20 rounded-lg overflow-hidden border border-[var(--primary)] bg-[var(--background)] shrink-0 hover:opacity-90">
+                  <img src="${evoPortrait(selectedRace.id, 6)}" alt="${esc(t(apex.name))}" class="w-full h-full object-cover" />
+                </button>
+                <div class="min-w-0 space-y-1">
+                  <div class="font-bold text-sm text-[var(--foreground)]">${esc(pin.country)} · ${esc(selectedRace.name)}</div>
+                  <div class="font-semibold" style="color:var(--primary)">✦ Lv6: ${esc(t(selectedRace.divine_domain))}</div>
+                  <div class="text-[var(--muted-foreground)]">${esc(t(pin.bonus))}</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
+                <div class="font-bold text-[var(--foreground)]">${isHun ? "Helyi Fauna (Biom)" : "Canonical Local Fauna"}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${pin.fauna
+                    .map(
+                      (fn) => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]">${esc(fn)}</span>`
+                    )
+                    .join("")}
+                </div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${
+                  isHun ? "Hazai biom harci bónusz: +15% SPD" : "Home-Biome combat bonus: +15% SPD"
+                }</div>
+              </div>
+
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
+                <div class="font-bold text-[var(--foreground)]">${isHun ? "Beépült Érzék-Démon (Más Fajú Álca)" : "Infiltrating Sense-Demon (Other-Race Guise)"}</div>
+                <div class="space-y-1.5">
+                  ${infiltratorObjs
+                    .map(
+                      (dm) => `
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" data-zoom-src="${demonPortrait(dm.id, "other")}" data-zoom-title="${esc(dm.name)} — ${isHun ? "Más Fajú Álca" : "Other-Race Guise"}" data-zoom-sub="${esc(t(dm.forms.other_race_guise))}"
+                          class="w-10 h-11 rounded-md overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0 hover:border-[var(--primary)]">
+                          <img src="${demonPortrait(dm.id, "other")}" alt="${esc(dm.name)} Other-Race Guise" class="w-full h-full object-cover" />
+                        </button>
+                        <div class="min-w-0">
+                          <div class="font-bold text-[var(--foreground)] truncate">${esc(dm.name)} <span class="font-normal text-[var(--muted-foreground)]">(${esc(dm.latin)})</span></div>
+                          <div class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(t(dm.sense))}</div>
+                        </div>
+                      </div>
+                      <button type="button" data-jump-demon="${dm.id}" class="shrink-0 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[11px] font-semibold">
+                        ${isHun ? "3 Alak →" : "3 Forms →"}
+                      </button>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </section>
+      `;
+    }
+
     function renderRaces() {
       const u = UI[state.lang];
       const q = state.query.trim().toLowerCase();
@@ -589,6 +754,8 @@
       if (!visibleRaces.some((r) => r.id === state.selectedRaceId)) {
         state.selectedRaceId = visibleRaces[0].id;
       }
+
+      const activeRaceForMap = visibleRaces.find((r) => r.id === state.selectedRaceId) || visibleRaces[0];
 
       const topControls = `
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -639,6 +806,7 @@
           .join("");
 
         return `
+          ${renderWorldMapExplorer(activeRaceForMap)}
           ${topControls}
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
             <div class="overflow-x-auto">
@@ -663,7 +831,7 @@
         `;
       }
 
-      const race = visibleRaces.find((r) => r.id === state.selectedRaceId) || visibleRaces[0];
+      const race = activeRaceForMap;
       const accent = RACE_ACCENT[race.id] || "var(--primary)";
 
       const paraloidCallout =
@@ -687,49 +855,60 @@
             : "border-color:var(--warning); color:var(--warning)";
           const qHit = q && matchesQuery(evo, q);
           const s = evo.stats;
+          const portraitSrc = evoPortrait(race.id, evo.level);
           return `
-            <div class="bg-[var(--content)] border rounded-xl p-3.5 flex flex-col justify-between gap-3 ${
+            <div class="bg-[var(--content)] border rounded-xl overflow-hidden flex flex-col justify-between ${
               qHit ? "border-[var(--primary)]" : "border-[var(--card-border)]"
             }">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-                    ${esc(u.levelPrefix)} ${evo.level} · &times;${s.tier_multiplier}
-                  </span>
-                  <span class="text-xs font-medium px-2 py-0.5 rounded-full border" style="${lifeBadgeStyle}">
-                    ${esc(t(evo.lifespan))} · ${esc(fmtYears(evo.lifespan_years))}
-                  </span>
-                </div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <div class="text-base font-bold text-[var(--foreground)]">${esc(t(evo.name))}</div>
-                  <span class="text-xs font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${esc(u.power)} ${s.power_rating}</span>
-                </div>
-                <div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(t(evo.form))}</div>
-                ${
-                  evo.level === 6 && race.divine_domain
-                    ? `<div class="mt-1 px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--primary)] text-xs font-semibold text-[var(--foreground)]">✦ ${state.lang === "hun" ? "Isteni szféra" : "Divine Domain"}: ${esc(t(race.divine_domain))}</div>`
-                    : ""
-                }
-              </div>
+              <button type="button" data-zoom-src="${portraitSrc}" data-zoom-title="${esc(t(evo.name))} (${esc(race.name)} · Lv ${evo.level})" data-zoom-sub="${esc(t(evo.form))} · ${esc(t(evo.mount))}"
+                class="group relative w-full h-56 bg-[var(--background)] border-b border-[var(--card-border)] overflow-hidden block">
+                <img src="${portraitSrc}" alt="${esc(t(evo.name))} (${esc(t(evo.form))})" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
+                <span class="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--card)]/90 text-[var(--foreground)] border border-[var(--border)]">
+                  ${esc(u.levelPrefix)} ${evo.level} · &times;${s.tier_multiplier}
+                </span>
+                <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                  🔍
+                </span>
+              </button>
 
-              <!-- Compact RPG Stat Grid -->
-              <div class="grid grid-cols-5 gap-1 text-center text-xs bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5 font-mono tabular-nums">
-                <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold text-[var(--foreground)]">${s.hp}</div></div>
-                <div><div class="text-[var(--muted-foreground)]">ATK</div><div class="font-semibold text-[var(--foreground)]">${s.atk}</div></div>
-                <div><div class="text-[var(--muted-foreground)]">MAG</div><div class="font-semibold text-[var(--foreground)]">${s.mag_psy}</div></div>
-                <div><div class="text-[var(--muted-foreground)]">DEF</div><div class="font-semibold text-[var(--foreground)]">${s.def}</div></div>
-                <div><div class="text-[var(--muted-foreground)]">SPD</div><div class="font-semibold text-[var(--foreground)]">${s.spd}</div></div>
-              </div>
+              <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-base font-bold text-[var(--foreground)]">${esc(t(evo.name))}</div>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full border" style="${lifeBadgeStyle}">
+                      ${esc(t(evo.lifespan))} · ${esc(fmtYears(evo.lifespan_years))}
+                    </span>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(t(evo.form))}</div>
+                    <span class="text-xs font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${esc(u.power)} ${s.power_rating}</span>
+                  </div>
+                  ${
+                    evo.level === 6 && race.divine_domain
+                      ? `<div class="mt-1 px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--primary)] text-xs font-semibold text-[var(--foreground)]">✦ ${state.lang === "hun" ? "Isteni szféra" : "Divine Domain"}: ${esc(t(race.divine_domain))}</div>`
+                      : ""
+                  }
+                </div>
 
-              <!-- Mount, Habitat & Evo Cost -->
-              <div class="pt-2 border-t border-[var(--card-border)] space-y-1 text-xs text-[var(--muted-foreground)]">
-                <div><span class="font-medium text-[var(--foreground)]">${esc(u.mount)}:</span> ${esc(t(evo.mount))}</div>
-                <div><span class="font-medium text-[var(--foreground)]">${esc(u.environment)}:</span> ${esc(t(evo.preferred_environment))}</div>
-                ${
-                  evo.level > 1
-                    ? `<div><span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}</div>`
-                    : ""
-                }
+                <!-- Compact RPG Stat Grid -->
+                <div class="grid grid-cols-5 gap-1 text-center text-xs bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5 font-mono tabular-nums">
+                  <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold text-[var(--foreground)]">${s.hp}</div></div>
+                  <div><div class="text-[var(--muted-foreground)]">ATK</div><div class="font-semibold text-[var(--foreground)]">${s.atk}</div></div>
+                  <div><div class="text-[var(--muted-foreground)]">MAG</div><div class="font-semibold text-[var(--foreground)]">${s.mag_psy}</div></div>
+                  <div><div class="text-[var(--muted-foreground)]">DEF</div><div class="font-semibold text-[var(--foreground)]">${s.def}</div></div>
+                  <div><div class="text-[var(--muted-foreground)]">SPD</div><div class="font-semibold text-[var(--foreground)]">${s.spd}</div></div>
+                </div>
+
+                <!-- Mount, Habitat & Evo Cost -->
+                <div class="pt-2 border-t border-[var(--card-border)] space-y-1 text-xs text-[var(--muted-foreground)]">
+                  <div><span class="font-medium text-[var(--foreground)]">${esc(u.mount)}:</span> ${esc(t(evo.mount))}</div>
+                  <div><span class="font-medium text-[var(--foreground)]">${esc(u.environment)}:</span> ${esc(t(evo.preferred_environment))}</div>
+                  ${
+                    evo.level > 1
+                      ? `<div><span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}</div>`
+                      : ""
+                  }
+                </div>
               </div>
             </div>
           `;
@@ -737,6 +916,7 @@
         .join("");
 
       return `
+        ${renderWorldMapExplorer(race)}
         ${topControls}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
@@ -835,16 +1015,19 @@
                 const accent = RACE_ACCENT[r.id] || "var(--primary)";
                 return `
                   <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5 hover:border-[var(--primary)] cursor-pointer" data-open-race="${r.id}">
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <div class="flex items-center gap-1.5">
-                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent}"></span>
-                          <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(r.name)}</h3>
-                          <span class="text-xs text-[var(--muted-foreground)]">· ${esc(t(evo.name))}</span>
+                    <div class="flex items-center justify-between gap-2.5">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${evoPortrait(r.id, lvl)}" alt="${esc(t(evo.name))}" class="w-12 h-16 rounded-lg object-cover border border-[var(--card-border)] bg-[var(--background)] shrink-0" />
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent}"></span>
+                            <h3 class="text-sm font-bold text-[var(--foreground)] truncate">${esc(r.name)}</h3>
+                            <span class="text-xs text-[var(--muted-foreground)] truncate">· ${esc(t(evo.name))}</span>
+                          </div>
+                          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(t(evo.form))} · ${esc(fmtYears(evo.lifespan_years))}</div>
                         </div>
-                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(t(evo.form))} · ${esc(fmtYears(evo.lifespan_years))}</div>
                       </div>
-                      <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">${s.power_rating}</span>
+                      <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] shrink-0">${s.power_rating}</span>
                     </div>
                     <div class="space-y-1.5">
                       ${barRow("HP", s.hp, maxVals.hp, "var(--success)")}
@@ -1022,55 +1205,114 @@
         return `${filterBar}<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
       }
 
+      const isHun = state.lang === "hun";
+      const formLabels = {
+        human: isHun ? "Emberi álca" : "Human Guise",
+        other: isHun ? "Más fajú álca" : "Other-Race",
+        true: isHun ? "Igazi démon" : "True Form",
+      };
+
       const cards = filtered
-        .map(
-          (d) => `
-          <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col justify-between">
-            <div class="space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-xs text-[var(--muted-foreground)]">#${d.index} · ${esc(t(d.sense))}</div>
-                  <h3 class="text-base font-bold text-[var(--foreground)]">${esc(d.name)}</h3>
-                </div>
-                <div class="flex flex-wrap gap-1 justify-end">
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(d.latin)}</span>
-                  <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${esc(t(d.primary_element))}</span>
+        .map((d) => {
+          const activeForm = state.demonFormById[d.id] || "true";
+          const mainImg = demonPortrait(d.id, activeForm);
+          const formCaption =
+            activeForm === "human"
+              ? t(d.forms.human_guise)
+              : activeForm === "other"
+              ? t(d.forms.other_race_guise)
+              : `${t(d.sense)} · ${d.latin}`;
+          return `
+          <article id="demon-card-${d.id}" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col justify-between">
+            <!-- Individual 3-Form Character Portrait Showcase -->
+            <div class="bg-[var(--background)] border-b border-[var(--card-border)] p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">#${d.index} · ${esc(formLabels[activeForm])}</span>
+                <div class="flex gap-1">
+                  ${["human", "other", "true"]
+                    .map(
+                      (fk) => `
+                    <button type="button" data-demon-form-id="${d.id}" data-demon-form="${fk}" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition-colors ${
+                      activeForm === fk
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                        : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    }">${esc(formLabels[fk])}</button>
+                  `
+                    )
+                    .join("")}
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
-                  <div class="text-[var(--muted-foreground)]">${esc(u.organ)}</div>
-                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.organ))}</div>
-                </div>
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
-                  <div class="text-[var(--muted-foreground)]">${esc(u.medium)}</div>
-                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.medium))}</div>
-                </div>
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 col-span-2">
-                  <div class="text-[var(--muted-foreground)]">${esc(u.stimulus)} · ${esc(u.measurement)}</div>
-                  <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.stimulus))} <span class="text-[var(--muted-foreground)]">(${esc(t(d.measurement))})</span></div>
+
+              <div class="grid grid-cols-4 gap-2 items-center">
+                <button type="button" data-zoom-src="${mainImg}" data-zoom-title="${esc(d.name)} — ${esc(formLabels[activeForm])}" data-zoom-sub="${esc(formCaption)}"
+                  class="col-span-3 relative h-56 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] block group">
+                  <img src="${mainImg}" alt="${esc(d.name)} ${esc(formLabels[activeForm])}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
+                  <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">🔍</span>
+                </button>
+                <div class="flex flex-col gap-1.5">
+                  ${["human", "other", "true"]
+                    .map(
+                      (fk) => `
+                    <button type="button" data-demon-form-id="${d.id}" data-demon-form="${fk}"
+                      class="rounded-lg overflow-hidden border-2 transition-colors bg-[var(--content)] ${
+                        activeForm === fk ? "border-[var(--primary)]" : "border-[var(--card-border)] opacity-75 hover:opacity-100"
+                      }" title="${esc(formLabels[fk])}">
+                      <img src="${demonPortrait(d.id, fk)}" alt="${esc(d.name)} ${esc(formLabels[fk])}" loading="lazy" class="w-full h-[68px] object-cover block" />
+                    </button>
+                  `
+                    )
+                    .join("")}
                 </div>
               </div>
             </div>
-            <div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
-              <div><span class="text-[var(--muted-foreground)]">${esc(u.sins)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.sin_1))} · ${esc(t(d.sin_2))}</span></div>
-              <div><span class="text-[var(--muted-foreground)]">${esc(u.deadlySin)}:</span> <span class="font-semibold text-[var(--foreground)]">${esc(t(d.deadly_sin))}</span></div>
+
+            <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs text-[var(--muted-foreground)]">#${d.index} · ${esc(t(d.sense))}</div>
+                    <h3 class="text-base font-bold text-[var(--foreground)]">${esc(d.name)}</h3>
+                  </div>
+                  <div class="flex flex-wrap gap-1 justify-end">
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(d.latin)}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${esc(t(d.primary_element))}</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
+                    <div class="text-[var(--muted-foreground)]">${esc(u.organ)}</div>
+                    <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.organ))}</div>
+                  </div>
+                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">
+                    <div class="text-[var(--muted-foreground)]">${esc(u.medium)}</div>
+                    <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.medium))}</div>
+                  </div>
+                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 col-span-2">
+                    <div class="text-[var(--muted-foreground)]">${esc(u.stimulus)} · ${esc(u.measurement)}</div>
+                    <div class="font-medium text-[var(--foreground)] mt-0.5">${esc(t(d.stimulus))} <span class="text-[var(--muted-foreground)]">(${esc(t(d.measurement))})</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
+                <div><span class="text-[var(--muted-foreground)]">${esc(u.sins)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.sin_1))} · ${esc(t(d.sin_2))}</span></div>
+                <div><span class="text-[var(--muted-foreground)]">${esc(u.deadlySin)}:</span> <span class="font-semibold text-[var(--foreground)]">${esc(t(d.deadly_sin))}</span></div>
+              </div>
+              ${
+                d.forms
+                  ? `<div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
+                      <div><span class="text-[var(--muted-foreground)]">${esc(u.humanGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.human_guise))}</span></div>
+                      <div><span class="text-[var(--muted-foreground)]">${esc(u.hiddenTell)}:</span> <span class="text-[var(--foreground)]">${esc(t(d.forms.hidden_tell))}</span></div>
+                      <div><span class="text-[var(--muted-foreground)]">${esc(u.otherRaceGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.other_race_guise))}</span></div>
+                    </div>`
+                  : ""
+              }
             </div>
-            ${
-              d.forms
-                ? `<div class="pt-2.5 border-t border-[var(--card-border)] space-y-1 text-xs">
-                    <div><span class="text-[var(--muted-foreground)]">${esc(u.humanGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.human_guise))}</span></div>
-                    <div><span class="text-[var(--muted-foreground)]">${esc(u.hiddenTell)}:</span> <span class="text-[var(--foreground)]">${esc(t(d.forms.hidden_tell))}</span></div>
-                    <div><span class="text-[var(--muted-foreground)]">${esc(u.otherRaceGuise)}:</span> <span class="font-medium text-[var(--foreground)]">${esc(t(d.forms.other_race_guise))}</span></div>
-                  </div>`
-                : ""
-            }
           </article>
-        `
-        )
+        `;
+        })
         .join("");
 
-      return `${filterBar}<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cards}</div>`;
+      return `${filterBar}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${cards}</div>`;
     }
 
     function renderHorsemen() {
@@ -1167,6 +1409,32 @@
       `;
     }
 
+    function renderPortraitLightbox() {
+      const host = document.getElementById("portrait-lightbox");
+      if (!host) return;
+      if (!state.zoomPortrait) {
+        host.innerHTML = "";
+        return;
+      }
+      const z = state.zoomPortrait;
+      host.innerHTML = `
+        <div id="portrait-backdrop" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div class="max-w-lg w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-[var(--foreground)] truncate">${esc(z.title)}</div>
+                ${z.subtitle ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${esc(z.subtitle)}</div>` : ""}
+              </div>
+              <button type="button" id="btn-close-zoom" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-bold">&times;</button>
+            </div>
+            <div class="p-4 bg-[var(--background)] flex items-center justify-center">
+              <img src="${esc(z.src)}" alt="${esc(z.title)}" class="max-h-[72vh] w-auto object-contain rounded-xl" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       renderHeader();
       const container = document.getElementById("app-content");
@@ -1176,10 +1444,11 @@
       else if (state.tab === "demons") container.innerHTML = renderDemons();
       else if (state.tab === "horsemen") container.innerHTML = renderHorsemen();
       else if (state.tab === "fauna") container.innerHTML = renderFauna();
+      renderPortraitLightbox();
     }
 
-    document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; render(); });
-    document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; render(); });
+    document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
+    document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
     document.getElementById("search-input").addEventListener("input", (e) => { state.query = e.target.value; render(); });
     document.getElementById("clear-search").addEventListener("click", () => {
       state.query = "";
@@ -1194,7 +1463,56 @@
       }
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.zoomPortrait) {
+        state.zoomPortrait = null;
+        renderPortraitLightbox();
+      }
+    });
+
     document.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-close-zoom") || e.target.id === "portrait-backdrop") {
+        state.zoomPortrait = null;
+        renderPortraitLightbox();
+        return;
+      }
+      const zoomBtn = e.target.closest("[data-zoom-src]");
+      if (zoomBtn) {
+        state.zoomPortrait = {
+          src: zoomBtn.dataset.zoomSrc,
+          title: zoomBtn.dataset.zoomTitle || "",
+          subtitle: zoomBtn.dataset.zoomSub || "",
+        };
+        renderPortraitLightbox();
+        return;
+      }
+      if (e.target.closest("#btn-toggle-world-map")) {
+        state.showWorldMap = !state.showWorldMap;
+        render();
+        return;
+      }
+      const mapBtn = e.target.closest("[data-map-race]");
+      if (mapBtn) {
+        state.selectedRaceId = mapBtn.dataset.mapRace;
+        state.compareMode = false;
+        render();
+        return;
+      }
+      const jumpDemon = e.target.closest("[data-jump-demon]");
+      if (jumpDemon) {
+        const dId = jumpDemon.dataset.jumpDemon;
+        state.tab = "demons";
+        state.demonElementFilter = "all";
+        state.demonFormById[dId] = "other";
+        render();
+        return;
+      }
+      const dfBtn = e.target.closest("[data-demon-form-id]");
+      if (dfBtn) {
+        state.demonFormById[dfBtn.dataset.demonFormId] = dfBtn.dataset.demonForm;
+        render();
+        return;
+      }
       const tabBtn = e.target.closest("[data-tab]");
       if (tabBtn) { state.tab = tabBtn.dataset.tab; render(); return; }
       const jumpBtn = e.target.closest("[data-jump-tab]");

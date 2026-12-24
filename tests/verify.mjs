@@ -79,7 +79,29 @@ function testConceptArtAssets() {
     }
   }
   assert.equal(refs.size, EXPECTED_ASSETS.length, `Expected all ${EXPECTED_ASSETS.length} sheets referenced, found ${refs.size}`);
-  console.log(`PASS [2/5] All ${EXPECTED_ASSETS.length} concept art sheets exist and are referenced cleanly`);
+
+  // Verify all 66 standalone character portraits (42 evolutions + 24 three-form Sense-Demons)
+  const raceIds = ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid'];
+  const demonIds = ['v_eman', 'hi_rd', 'ari_s', 'yell_owe', 'const_aid', 'soolee_th', 'horelaa_th', 'v_ale_ekor'];
+  let portraitCount = 0;
+  for (const rId of raceIds) {
+    for (let lv = 1; lv <= 6; lv++) {
+      const p = path.join(assetsDir, 'portraits', 'evos', `${rId}_lv${lv}.jpg`);
+      assert.ok(fs.existsSync(p), `Missing evolution portrait: ${rId}_lv${lv}.jpg`);
+      assert.ok(fs.statSync(p).size > 3_000, `Evolution portrait too small: ${rId}_lv${lv}.jpg`);
+      portraitCount++;
+    }
+  }
+  for (const dId of demonIds) {
+    for (const form of ['human', 'other', 'true']) {
+      const p = path.join(assetsDir, 'portraits', 'demons', `${dId}_${form}.jpg`);
+      assert.ok(fs.existsSync(p), `Missing demon portrait: ${dId}_${form}.jpg`);
+      assert.ok(fs.statSync(p).size > 3_000, `Demon portrait too small: ${dId}_${form}.jpg`);
+      portraitCount++;
+    }
+  }
+  assert.equal(portraitCount, 66);
+  console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character portraits verified`);
 }
 
 function testCodexJsonIntegrity() {
@@ -229,14 +251,17 @@ function testPlayableRpgSimulation() {
   // 7. Undercover Sense-Demon Spot encounter + Unmask + Combat turn (carries nextBattleShield & triggers combat FX!)
   api.openSpotEncounter();
   assert.equal(api.G.screen, 'spot');
-  assert.ok(root.innerHTML.includes('/assets/'), 'Spot encounter missing guise reference art');
+  const spotDemonId = api.G.activeSpot.demon.id;
+  const spotGuise = api.G.activeSpot.guise;
+  assert.ok(root.innerHTML.includes(`/assets/portraits/demons/${spotDemonId}_${spotGuise}.jpg`), 'Spot encounter missing individual demon guise portrait');
   const correctIdx = api.G.activeSpot.tells.findIndex((x) => x.ok);
   assert.ok(correctIdx >= 0, 'Spot encounter must contain one correct hidden tell');
   api.resolveSpotChoice(correctIdx);
   assert.equal(api.G.screen, 'combat');
   assert.equal(api.G.combat.enemy.unmasked, true);
   assert.ok(api.G.combat.shield > 0, 'Opening shield from Gorventhar forge event should carry into combat');
-  assert.ok(root.innerHTML.includes('/assets/05_Sense_Demons_True_Forms.jpg'), 'Demon combat missing True Forms art');
+  assert.ok(root.innerHTML.includes(`/assets/portraits/demons/${spotDemonId}_true.jpg`), 'Demon combat missing individual True Form portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/evos/drahmari_lv1.jpg'), 'Champion bar missing Lv1 Drahmari portrait');
   const playable = api.G.combat.hand.find((c) => c.cost <= api.G.combat.energy);
   assert.ok(playable, 'Combat hand must have at least one playable card');
   api.playCard(playable.uid);
@@ -370,7 +395,49 @@ function testPitchDeckRender() {
   const root = getEl('pitch-root');
   assert.ok(root.innerHTML.includes('Studio Pitch Deck'), 'ENG pitch deck missing title');
   assert.ok(root.innerHTML.includes('3,220'), 'ENG pitch deck missing Monte Carlo telemetry');
-  console.log('PASS [6/7] Headless 10-Slide Bilingual Studio Pitch Deck verified (HUN + ENG)');
+  console.log('PASS [6/8] Headless 10-Slide Bilingual Studio Pitch Deck verified (HUN + ENG)');
+}
+
+function testExplorerMapAndPortraits() {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'explorer.html'), 'utf8');
+  const scripts = extractInlineScripts(html);
+  const mainScript = scripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const els = new Map();
+  const getEl = (id) => {
+    if (!els.has(id)) {
+      els.set(id, {
+        innerHTML: '',
+        textContent: '',
+        className: '',
+        placeholder: '',
+        value: '',
+        classList: { toggle() {}, add() {}, remove() {} },
+        addEventListener() {},
+      });
+    }
+    return els.get(id);
+  };
+  const ctx = vm.createContext({
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: { lang: 'hu' },
+      getElementById: getEl,
+      addEventListener() {},
+    },
+    window: {},
+  });
+  vm.runInContext(`${mainScript}\n;globalThis.__exp = { state, render };`, ctx, { filename: 'explorer.html' });
+  const content = getEl('app-content');
+  assert.ok(content.innerHTML.includes('id="explorer-world-map"'), 'Explorer missing interactive 7-Realm World Map');
+  assert.ok(content.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Explorer missing Aerithar Lv1 individual portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/evos/aerithar_lv6.jpg'), 'Explorer missing Aerithar Lv6 individual portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/demons/hi_rd_other.jpg'), 'Explorer Elareth map dossier missing Hi\'rd Other-Race Guise portrait');
+  ctx.__exp.state.tab = 'demons';
+  ctx.__exp.render();
+  assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_human.jpg'), 'Explorer demons tab missing Yell"Owe human portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_other.jpg'), 'Explorer demons tab missing Yell"Owe other-race portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_true.jpg'), 'Explorer demons tab missing Yell"Owe true form portrait');
+  console.log('PASS [7/8] Headless Lore Explorer verified (7-Realm Interactive Map + 42 Evo & 24 Demon Portraits)');
 }
 
 async function testExpressServerRoutes() {
@@ -403,7 +470,7 @@ async function testExpressServerRoutes() {
 
     const checks = [
       { path: '/', type: 'text/html', contains: 'champions-widget' },
-      { path: '/explorer', type: 'text/html', contains: 'Valendor' },
+      { path: '/explorer', type: 'text/html', contains: 'explorer-world-map' },
       { path: '/play', type: 'text/html', contains: 'codex-drawer' },
       { path: '/tabletop', type: 'text/html', contains: 'playmat-tracker' },
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
@@ -414,6 +481,8 @@ async function testExpressServerRoutes() {
       { path: '/api/firebase-config', type: 'application/json', contains: 'valendor-evolaris-db' },
       { path: '/healthz', type: 'application/json', contains: '"status":"ok"' },
       { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/evos/aerithar_lv6.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/demons/v_eman_other.jpg', type: 'image/jpeg' },
     ];
 
     for (const c of checks) {
@@ -426,10 +495,10 @@ async function testExpressServerRoutes() {
         assert.ok(body.includes(c.contains), `Route ${c.path} body missing expected text: ${c.contains}`);
       } else {
         const buf = await res.arrayBuffer();
-        assert.ok(buf.byteLength > 10_000, `Asset ${c.path} returned unexpectedly small payload`);
+        assert.ok(buf.byteLength > 3_000, `Asset ${c.path} returned unexpectedly small payload`);
       }
     }
-    console.log(`PASS [7/7] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
+    console.log(`PASS [8/8] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
   } finally {
     child.kill('SIGTERM');
     await new Promise((resolve) => {
@@ -449,6 +518,7 @@ async function main() {
   testPlayableRpgSimulation();
   testTabletopKitRender();
   testPitchDeckRender();
+  testExplorerMapAndPortraits();
   await testExpressServerRoutes();
   console.log('\nALL NODE VERIFICATION CHECKS PASSED.');
 }

@@ -836,6 +836,8 @@
         paraloid: "/assets/13_Evolution_Paraloid.jpg",
       },
     };
+    const evoPortrait = (raceId, lv) => `/assets/portraits/evos/${raceId}_lv${lv}.jpg`;
+    const demonPortrait = (demonId, form) => `/assets/portraits/demons/${demonId}_${form}.jpg`;
 
     const REALM_NODES = [
       { country: "Cealmyra", raceId: "heliark", left: 21, top: 22, el: { hun: "Fény", eng: "Light" }, accent: "var(--chart-6)" },
@@ -2250,8 +2252,10 @@
               : ""
           }
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-3 h-9 rounded-full shrink-0" style="background:${G.race.accent}"></span>
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-xl overflow-hidden border-2 bg-[var(--background)] shrink-0 shadow-sm" style="border-color:${G.race.accent}">
+                <img src="${evoPortrait(G.race.id, G.level)}" alt="${esc(st.evo.name)} (Lv ${G.level})" class="w-full h-full object-cover block" />
+              </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm sm:text-base font-bold text-[var(--foreground)]">${esc(st.evo.name)}</span>
@@ -2473,7 +2477,7 @@
       const { demon, guise, tells } = G.activeSpot;
       const scene = guise === "human" ? demon.humanScene : demon.otherScene;
       const homelandHint = guise === "other" && demon.infiltrates === G.race.id;
-      const artSrc = guise === "human" ? ART_MAP.demonsHuman : ART_MAP.demonsOther;
+      const artSrc = demonPortrait(demon.id, guise);
 
       return `
         ${renderChampionBar()}
@@ -2485,8 +2489,8 @@
             </span>
           </div>
 
-          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-            <img src="${artSrc}" alt="Undercover Guise Reference" class="w-full max-h-60 object-contain mx-auto" />
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] py-2 flex justify-center">
+            <img src="${artSrc}" alt="Undercover Stranger Portrait" class="h-64 sm:h-72 w-auto object-contain rounded-lg" />
           </div>
 
           <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
@@ -2612,12 +2616,12 @@
       const eFx = c.fx || null;
 
       const bossArt =
-        e.kind === "demon"
-          ? ART_MAP.demonsTrue
+        e.kind === "demon" && demon
+          ? demonPortrait(demon.id, "true")
           : e.kind === "horseman"
           ? ART_MAP.horsemen
           : e.kind === "beme"
-          ? ART_MAP.evos.paraloid
+          ? evoPortrait("paraloid", 6)
           : ART_MAP.worldMap;
 
       let intentLabel = "";
@@ -3116,7 +3120,21 @@
                   </div>
                   ${
                     seen
-                      ? `<div class="space-y-1 text-[var(--muted-foreground)]">
+                      ? `<div class="grid grid-cols-3 gap-2">
+                           <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)] text-center">
+                             <img src="${demonPortrait(d.id, "human")}" alt="${esc(d.name)} Human" class="w-full h-24 object-contain" />
+                             <div class="text-[10px] py-0.5 text-[var(--muted-foreground)]">${isHun ? "Emberi" : "Human"}</div>
+                           </div>
+                           <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)] text-center">
+                             <img src="${demonPortrait(d.id, "other")}" alt="${esc(d.name)} Other-Race" class="w-full h-24 object-contain" />
+                             <div class="text-[10px] py-0.5 text-[var(--muted-foreground)]">${isHun ? "Más faj" : "Other-Race"}</div>
+                           </div>
+                           <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)] text-center">
+                             <img src="${demonPortrait(d.id, "true")}" alt="${esc(d.name)} True Form" class="w-full h-24 object-contain" />
+                             <div class="text-[10px] py-0.5 text-[var(--muted-foreground)]">${isHun ? "Igazi alak" : "True Form"}</div>
+                           </div>
+                         </div>
+                         <div class="space-y-1 text-[var(--muted-foreground)]">
                            <div><strong class="text-[var(--foreground)]">${isHun ? "Rejtett jel:" : "Hidden Tell:"}</strong> ${esc(t(tellObj))}</div>
                            <div><strong class="text-[var(--foreground)]">${isHun ? "Érzék-Átok:" : "Sensory Curse:"}</strong> ${esc(t(d.curseDesc))}</div>
                          </div>`
@@ -3202,17 +3220,17 @@
               const unlocked = CODEX.domains.includes(r.id);
               const apex = r.evos[5];
               return `
-                <article class="rounded-xl overflow-hidden border text-xs ${
+                <article class="rounded-xl overflow-hidden border text-xs flex ${
                   unlocked ? "bg-[var(--content)] border-[var(--primary)]" : "bg-[var(--content)]/50 border-dashed border-[var(--card-border)] opacity-75"
                 }">
                   ${
                     unlocked
-                      ? `<div class="h-28 w-full overflow-hidden border-b border-[var(--card-border)] bg-[var(--background)]">
-                           <img src="${ART_MAP.evos[r.id]}" alt="${esc(r.name)} Level 6 Lineup" class="w-full h-full object-cover" />
+                      ? `<div class="w-24 sm:w-28 shrink-0 overflow-hidden border-r border-[var(--card-border)] bg-[var(--background)]">
+                           <img src="${evoPortrait(r.id, 6)}" alt="${esc(apex.name)} (Lv 6)" class="w-full h-full object-cover block" />
                          </div>`
                       : ""
                   }
-                  <div class="p-3.5 space-y-1.5">
+                  <div class="p-3.5 space-y-1.5 flex-1 min-w-0">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>
