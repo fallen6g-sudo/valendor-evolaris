@@ -593,8 +593,8 @@ races:
     hun: Mozgás
     eng: Motion
   divine_domain:
-    hun: Háború — Ellentétek
-    eng: War — Opposites
+    hun: Háború — Ellentétek / Feszültség
+    eng: War — Opposites / Tension
   light_weapon:
     hun: Tőr
     eng: Dagger
@@ -842,8 +842,8 @@ races:
         hun: 300 Arany + 200 Lélek
         eng: 300 Gold + 200 Soul
     divine_domain:
-      hun: Háború — Ellentétek
-      eng: War — Opposites
+      hun: Háború — Ellentétek / Feszültség
+      eng: War — Opposites / Tension
 - id: xerian
   name: Xerián
   country: Evoxira
@@ -1127,8 +1127,8 @@ races:
     hun: Idő
     eng: Time
   divine_domain:
-    hun: Halál — Mozdulatlanság
-    eng: Death — Stillness
+    hun: Halál — Mozdulatlanság / Kitartás
+    eng: Death — Stillness / Persistence
   light_weapon:
     hun: Sarló
     eng: Sickle
@@ -1376,8 +1376,8 @@ races:
         hun: 300 Lélek + 200 Só
         eng: 300 Soul + 200 Salt
     divine_domain:
-      hun: Halál — Mozdulatlanság
-      eng: Death — Stillness
+      hun: Halál — Mozdulatlanság / Kitartás
+      eng: Death — Stillness / Persistence
 - id: heliark
   name: Heliark
   country: Cealmyra
@@ -1394,8 +1394,8 @@ races:
     hun: Tudat
     eng: Consciousness
   divine_domain:
-    hun: Fény — Jóslás / Kinyilatkoztatás
-    eng: Light — Divination
+    hun: Fény — Jóslás / Rend
+    eng: Light — Divination / Order
   light_weapon:
     hun: Pálca / Könyv
     eng: Wand / Tome
@@ -1643,8 +1643,8 @@ races:
         hun: 300 Levél + 200 Kenyér
         eng: 300 Leaf + 200 Bread
     divine_domain:
-      hun: Fény — Jóslás / Kinyilatkoztatás
-      eng: Light — Divination
+      hun: Fény — Jóslás / Rend
+      eng: Light — Divination / Order
 - id: paraloid
   name: Paraloid
   country: Valendor
@@ -1661,8 +1661,8 @@ races:
     hun: Tér
     eng: Space
   divine_domain:
-    hun: Lét — Teremtés
-    eng: Being — Creation
+    hun: Lét — Teremtés / Irányítás
+    eng: Being — Creation / Control
   light_weapon:
     hun: Ostor
     eng: Whip
@@ -1920,8 +1920,8 @@ races:
         hun: 300 Üveg + 200 Lélek, Kő
         eng: 300 Glass + 200 Soul, Stone
     divine_domain:
-      hun: Lét — Teremtés
-      eng: Being — Creation
+      hun: Lét — Teremtés / Irányítás
+      eng: Being — Creation / Control
 paraloid_lore:
   hun: A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj
     isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)

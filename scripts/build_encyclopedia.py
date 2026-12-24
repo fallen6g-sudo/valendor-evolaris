@@ -329,8 +329,8 @@ def build():
         <div class="kicker"><span class="lang-hun">A Hat 6. Szintű Isten — Panteon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span><span class="lang-eng">The Six Level-6 Ascended Gods — Pantheon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span></div>
         <img src="{pantheon_uri}" alt="The Six Level-6 Gods of Valendor Together" style="width:100%;max-height:440px;object-fit:contain;background:#0e121a;border-radius:10px;" />
         <p style="margin:4px 0 0;font-size:13px;">
-          <span class="lang-hun">E (Tudás — Egó / Fejlesztés) · Gorth (Erő — Túlélés / Becsület) · Dlord (Háború — Ellentétek) · Re'zh (Élet — Alkalmazkodás / Evolúció) · Still (Halál — Mozdulatlanság) · F'hadark (Fény — Jóslás) — középen Beme (Lét — Teremtés) asztrális szentélyében.</span>
-          <span class="lang-eng">E (Knowledge — Ego / Upgrade) · Gorth (Power — Survival / Honor) · Dlord (War — Opposites) · Re'zh (Life — Adaptation / Evolution) · Still (Death — Stillness) · F'hadark (Light — Divination) — gathered in the astral sanctuary of Beme (Being — Creation).</span>
+          <span class="lang-hun">E (Tudás — Egó / Fejlesztés) · Gorth (Erő — Túlélés / Becsület) · Dlord (Háború — Ellentétek / Feszültség) · Re'zh (Élet — Alkalmazkodás / Evolúció) · Still (Halál — Mozdulatlanság / Kitartás) · F'hadark (Fény — Jóslás / Rend) — középen Beme (Lét — Teremtés / Irányítás) asztrális szentélyében.</span>
+          <span class="lang-eng">E (Knowledge — Ego / Upgrade) · Gorth (Power — Survival / Honor) · Dlord (War — Opposites / Tension) · Re'zh (Life — Adaptation / Evolution) · Still (Death — Stillness / Persistence) · F'hadark (Light — Divination / Order) — gathered in the astral sanctuary of Beme (Being — Creation / Control).</span>
         </p>
       </div>
     </section>

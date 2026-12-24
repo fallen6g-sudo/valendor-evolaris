@@ -124,11 +124,11 @@ At **Level 6 (×10)**, each race's apex evolution ascends into one of Valendor's
 | :--- | :--- | :--- | :--- | :--- |
 | **Aerithar** | **E** *(Alien)* | Air | **Knowledge — Ego / Upgrade** | **Tudás — Egó / Fejlesztés** |
 | **Gorhûn** | **Gorth** *(Titan)* | Earth | **Power — Survival / Honor** | **Erő — Túlélés / Becsület** |
-| **Drahmari** | **Dlord** *(Devil)* | Fire | **War — Opposites** | **Háború — Ellentétek** |
+| **Drahmari** | **Dlord** *(Devil)* | Fire | **War — Opposites / Tension** | **Háború — Ellentétek / Feszültség** |
 | **Xerián** | **Re'zh** *(Falcon)* | Water | **Life — Adaptation / Evolution** | **Élet — Alkalmazkodás / Evolúció** |
-| **Stelmar** | **Still** *(Death)* | Dark | **Death — Stillness** | **Halál — Mozdulatlanság** |
-| **Heliark** | **F'hadark** *(God)* | Light | **Light — Divination** | **Fény — Jóslás / Kinyilatkoztatás** |
-| **Paraloid** | **Beme** *(Be)* | Soul | **Being — Creation** | **Lét — Teremtés** |
+| **Stelmar** | **Still** *(Death)* | Dark | **Death — Stillness / Persistence** | **Halál — Mozdulatlanság / Kitartás** |
+| **Heliark** | **F'hadark** *(God)* | Light | **Light — Divination / Order** | **Fény — Jóslás / Rend** |
+| **Paraloid** | **Beme** *(Be)* | Soul | **Being — Creation / Control** | **Lét — Teremtés / Irányítás** |
 
 ### Faction Mechanics & Evolution Ladders
 

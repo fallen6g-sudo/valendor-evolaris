@@ -155,7 +155,7 @@
       {
         id: "drahmari", name: "Drahmari", country: "Khelldomar", accent: "var(--chart-5)", allianceId: "order",
         element: { hun: "Tűz", eng: "Fire" }, philosophy: { hun: "Mozgás", eng: "Motion" },
-        divineDomain: { hun: "Háború — Ellentétek", eng: "War — Opposites" },
+        divineDomain: { hun: "Háború — Ellentétek / Feszültség", eng: "War — Opposites / Tension" },
         lightWpn: { hun: "Tőr", eng: "Dagger" }, heavyWpn: { hun: "Kard", eng: "Sword" },
         mat1: { hun: "Arany", eng: "Gold" }, mat2: { hun: "Lélek", eng: "Soul" },
         currency: { hun: "Arany", eng: "Gold" }, job: { hun: "Törvényenkívüli", eng: "Outlaw" },
@@ -193,7 +193,7 @@
       {
         id: "stelmar", name: "Stelmar", country: "Drahquloth", accent: "var(--chart-4)", allianceId: "chaos",
         element: { hun: "Sötét", eng: "Dark" }, philosophy: { hun: "Idő", eng: "Time" },
-        divineDomain: { hun: "Halál — Mozdulatlanság", eng: "Death — Stillness" },
+        divineDomain: { hun: "Halál — Mozdulatlanság / Kitartás", eng: "Death — Stillness / Persistence" },
         lightWpn: { hun: "Sarló", eng: "Sickle" }, heavyWpn: { hun: "Kasza", eng: "Scythe" },
         mat1: { hun: "Lélek", eng: "Soul" }, mat2: { hun: "Só", eng: "Salt" },
         currency: { hun: "Vér", eng: "Blood" }, job: { hun: "Harcos", eng: "Warrior" },
@@ -212,7 +212,7 @@
       {
         id: "heliark", name: "Heliark", country: "Cealmyra", accent: "var(--chart-6)", allianceId: "order",
         element: { hun: "Fény", eng: "Light" }, philosophy: { hun: "Tudat", eng: "Consciousness" },
-        divineDomain: { hun: "Fény — Jóslás / Kinyilatkoztatás", eng: "Light — Divination" },
+        divineDomain: { hun: "Fény — Jóslás / Rend", eng: "Light — Divination / Order" },
         lightWpn: { hun: "Pálca / Könyv", eng: "Wand / Tome" }, heavyWpn: { hun: "Bot", eng: "Staff" },
         mat1: { hun: "Levél", eng: "Leaf" }, mat2: { hun: "Kenyér", eng: "Bread" },
         currency: { hun: "IQ", eng: "IQ" }, job: { hun: "Bölcs", eng: "Sage" },
@@ -231,7 +231,7 @@
       {
         id: "paraloid", name: "Paraloid", country: "Valendor", accent: "var(--primary)", allianceId: "balance", secret: true,
         element: { hun: "Lélek", eng: "Soul" }, philosophy: { hun: "Tér", eng: "Space" },
-        divineDomain: { hun: "Lét — Teremtés", eng: "Being — Creation" },
+        divineDomain: { hun: "Lét — Teremtés / Irányítás", eng: "Being — Creation / Control" },
         lightWpn: { hun: "Ostor", eng: "Whip" }, heavyWpn: { hun: "Lánc", eng: "Chain" },
         mat1: { hun: "Üveg", eng: "Glass" }, mat2: { hun: "Lélek, Kő", eng: "Soul, Stone" },
         currency: { hun: "Pszi", eng: "Psy" }, job: { hun: "Létté Lét - Lenni", eng: "Be Being" },
@@ -3193,7 +3193,7 @@
       const u = TXT[G.lang];
       const isHun = G.lang === "hun";
       const myDomain = G.race && G.race.divineDomain ? t(G.race.divineDomain) : "";
-      const bemeDomain = isHun ? "Lét — Teremtés" : "Being — Creation";
+      const bemeDomain = isHun ? "Lét — Teremtés / Irányítás" : "Being — Creation / Control";
       return `
         ${renderChampionBar()}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
@@ -3666,8 +3666,8 @@
           <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 text-xs text-[var(--muted-foreground)]">
             ${
               isHun
-                ? "A 6. evolúciós szint (×10) elérésekor minden faj felébreszti saját Isteni Szféráját. A Valendor Magjában Bemével való találkozás a Lét — Teremtés szférát is feloldja."
-                : "Ascending to Evolution Level 6 (×10) awakens a race's Divine Domain. Reaching Valendor's Core and facing Beme also unlocks the Being — Creation domain."
+                ? "A 6. evolúciós szint (×10) elérésekor minden faj felébreszti saját Isteni Szféráját. A Valendor Magjában Bemével való találkozás a Lét — Teremtés / Irányítás szférát is feloldja."
+                : "Ascending to Evolution Level 6 (×10) awakens a race's Divine Domain. Reaching Valendor's Core and facing Beme also unlocks the Being — Creation / Control domain."
             }
           </div>
           <div class="grid grid-cols-1 gap-2.5">

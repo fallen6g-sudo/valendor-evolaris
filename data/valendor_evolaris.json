@@ -787,8 +787,8 @@
         "eng": "Motion"
       },
       "divine_domain": {
-        "hun": "Háború — Ellentétek",
-        "eng": "War — Opposites"
+        "hun": "Háború — Ellentétek / Feszültség",
+        "eng": "War — Opposites / Tension"
       },
       "light_weapon": {
         "hun": "Tőr",
@@ -1113,8 +1113,8 @@
             }
           },
           "divine_domain": {
-            "hun": "Háború — Ellentétek",
-            "eng": "War — Opposites"
+            "hun": "Háború — Ellentétek / Feszültség",
+            "eng": "War — Opposites / Tension"
           }
         }
       ]
@@ -1493,8 +1493,8 @@
         "eng": "Time"
       },
       "divine_domain": {
-        "hun": "Halál — Mozdulatlanság",
-        "eng": "Death — Stillness"
+        "hun": "Halál — Mozdulatlanság / Kitartás",
+        "eng": "Death — Stillness / Persistence"
       },
       "light_weapon": {
         "hun": "Sarló",
@@ -1819,8 +1819,8 @@
             }
           },
           "divine_domain": {
-            "hun": "Halál — Mozdulatlanság",
-            "eng": "Death — Stillness"
+            "hun": "Halál — Mozdulatlanság / Kitartás",
+            "eng": "Death — Stillness / Persistence"
           }
         }
       ]
@@ -1846,8 +1846,8 @@
         "eng": "Consciousness"
       },
       "divine_domain": {
-        "hun": "Fény — Jóslás / Kinyilatkoztatás",
-        "eng": "Light — Divination"
+        "hun": "Fény — Jóslás / Rend",
+        "eng": "Light — Divination / Order"
       },
       "light_weapon": {
         "hun": "Pálca / Könyv",
@@ -2172,8 +2172,8 @@
             }
           },
           "divine_domain": {
-            "hun": "Fény — Jóslás / Kinyilatkoztatás",
-            "eng": "Light — Divination"
+            "hun": "Fény — Jóslás / Rend",
+            "eng": "Light — Divination / Order"
           }
         }
       ]
@@ -2199,8 +2199,8 @@
         "eng": "Space"
       },
       "divine_domain": {
-        "hun": "Lét — Teremtés",
-        "eng": "Being — Creation"
+        "hun": "Lét — Teremtés / Irányítás",
+        "eng": "Being — Creation / Control"
       },
       "light_weapon": {
         "hun": "Ostor",
@@ -2540,8 +2540,8 @@
             }
           },
           "divine_domain": {
-            "hun": "Lét — Teremtés",
-            "eng": "Being — Creation"
+            "hun": "Lét — Teremtés / Irányítás",
+            "eng": "Being — Creation / Control"
           }
         }
       ]
