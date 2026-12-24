@@ -60,6 +60,7 @@
       <a href="/explorer">Codex</a>
       <a href="/play">Play RPG</a>
       <a href="/tabletop">Tabletop A4</a>
+      <a href="/pitch">Pitch Deck</a>
       <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
     </div>
   </div>
@@ -91,6 +92,9 @@
 
   <!-- Slide-Out In-Game Bestiary & Relic Codex Drawer -->
   <div id="codex-drawer"></div>
+
+  <!-- Live Deck Inspector Modal -->
+  <div id="deck-modal"></div>
 
   <script>
     // =========================================================================
@@ -838,6 +842,8 @@
     };
     const evoPortrait = (raceId, lv) => `/assets/portraits/evos/${raceId}_lv${lv}.jpg`;
     const demonPortrait = (demonId, form) => `/assets/portraits/demons/${demonId}_${form}.jpg`;
+    const horsemanPortrait = (horsemanId) => `/assets/portraits/horsemen/${horsemanId}.jpg`;
+    const relicPortrait = (horsemanId) => `/assets/portraits/relics/${horsemanId}.jpg`;
 
     const REALM_NODES = [
       { country: "Cealmyra", raceId: "heliark", left: 21, top: 22, el: { hun: "Fény", eng: "Light" }, accent: "var(--chart-6)" },
@@ -861,6 +867,7 @@
       showRelicArt: false,
       showLeaderboard: false,
       showCodex: false,
+      showDeck: false,
       codexTab: "fauna", // fauna | demons | relics | domains
       codexDemonForm: "true", // human | other | true
       lbFilter: "all", // all | paraloid
@@ -996,7 +1003,14 @@
 
     function toggleCodex(forceState) {
       G.showCodex = typeof forceState === "boolean" ? forceState : !G.showCodex;
-      if (G.showCodex) SFX.play("event");
+      if (G.showCodex) { G.showDeck = false; SFX.play("event"); }
+      render();
+    }
+
+    function toggleDeck(forceState) {
+      if (!G.race) return;
+      G.showDeck = typeof forceState === "boolean" ? forceState : !G.showDeck;
+      if (G.showDeck) { G.showCodex = false; SFX.play("event"); }
       render();
     }
 
@@ -1343,28 +1357,28 @@
 
     function getTierEnemyBaseline(kind) {
       const mult = TIER_CURVE[G.level - 1].mult;
-      // Smoothly compensates for 100 / (100 + DEF) mitigation growth across Lv 1..6
-      const defComp = 1 + (mult - 1) * 0.14;
+      // Smoothly compensates for 100 / (100 + DEF) mitigation growth & Lv 1..6 signature card unlocks
+      const defComp = 1 + (mult - 1) * 0.165;
       const baseHp = 115 * mult;
       const baseAtk = 32 * mult * defComp;
       const baseDef = 13 * mult;
       if (kind === "fauna") {
-        return { hp: Math.round(baseHp * 0.95), atk: Math.round(baseAtk * 0.88), def: Math.round(baseDef * 0.75) };
+        return { hp: Math.round(baseHp * 1.05), atk: Math.round(baseAtk * 0.92), def: Math.round(baseDef * 0.8) };
       }
       if (kind === "reef") {
-        return { hp: Math.round(baseHp * 1.25), atk: Math.round(baseAtk * 1.05), def: Math.round(baseDef * 0.85) };
+        return { hp: Math.round(baseHp * 1.35), atk: Math.round(baseAtk * 1.1), def: Math.round(baseDef * 0.9) };
       }
       if (kind === "demon") {
         return {
-          hp: Math.round(baseHp * (1.85 + (G.level >= 5 ? 0.15 : 0))),
-          atk: Math.round(baseAtk * 1.14),
-          def: Math.round(baseDef * 0.95),
+          hp: Math.round(baseHp * (2.18 + (G.level >= 5 ? 0.22 : 0))),
+          atk: Math.round(baseAtk * 1.25),
+          def: Math.round(baseDef * 1.02),
         };
       }
       if (kind === "horseman") {
-        return { hp: Math.round(baseHp * 2.0), atk: Math.round(baseAtk * 1.12), def: Math.round(baseDef * 0.95) };
+        return { hp: Math.round(baseHp * 2.4), atk: Math.round(baseAtk * 1.24), def: Math.round(baseDef * 1.02) };
       }
-      return { hp: Math.round(baseHp * 2.95), atk: Math.round(baseAtk * 1.24), def: Math.round(baseDef * 1.05) };
+      return { hp: Math.round(baseHp * 3.6), atk: Math.round(baseAtk * 1.34), def: Math.round(baseDef * 1.12) };
     }
 
     function doForage() {
@@ -1519,6 +1533,186 @@
     }
 
     // =========================================================================
+    // 42 CANONICAL TIER-UNLOCKED FACTION SIGNATURE CARDS (7 Races × 6 Tiers)
+    // =========================================================================
+    const FACTION_SIG_CARDS = {
+      aerithar: [
+        { lv: 1, key: "sig_ae_1", cost: 0, isMag: true, magScale: 0.75, draw: 1,
+          name: { hun: "Szellő-Szikra", eng: "Gale Spark" },
+          desc: { hun: "0 E · Gyors Levegő-csapás (MAG) + 1 lap húzása", eng: "0 E · Swift Air bolt (MAG) + draw 1 card" } },
+        { lv: 2, key: "sig_ae_2", cost: 1, isMag: false, atkScale: 0.9, magScale: 0.55, shieldScale: 0.85,
+          name: { hun: "Rúnapöröly Súly", eng: "Runehammer Weight" },
+          desc: { hun: "Súly-filozófia csapás (ATK+MAG) + Pajzs", eng: "Weight-philosophy strike (ATK+MAG) + Shield" } },
+        { lv: 3, key: "sig_ae_3", cost: 1, isMag: true, magScale: 1.05, spdScale: 0.45, energyGain: 1,
+          name: { hun: "Szélvihar-Vágta", eng: "Tempest Stride" },
+          desc: { hun: "MAG+SPD szélcsapás + 1 Energia visszatérítés", eng: "MAG+SPD gale strike + refund 1 Energy" } },
+        { lv: 4, key: "sig_ae_4", cost: 2, isMag: true, magScale: 1.55, shatter: true, dodge: true,
+          name: { hun: "Éter-Penge", eng: "Aether Galeblade" },
+          desc: { hun: "Pajzstörő MAG csapás + Kitérés felkészítése", eng: "Shield-shattering MAG strike + ready Dodge" } },
+        { lv: 5, key: "sig_ae_5", cost: 2, isMag: true, magScale: 1.95, spdScale: 0.5, draw: 1,
+          name: { hun: "Felhőcsúcs Villám", eng: "Cloudpeak Fulmination" },
+          desc: { hun: "Hatalmas égi MAG+SPD csapás + 1 lap húzása", eng: "Massive sky MAG+SPD burst + draw 1 card" } },
+        { lv: 6, key: "sig_ae_6", cost: 2, isMag: true, magScale: 2.15, shatter: true, draw: 2, energyGain: 1,
+          name: { hun: "Tudás Szingularitás", eng: "Knowledge Singularity" },
+          desc: { hun: "Isteni Egó-fejlesztés: pajzstörő MAG + 2 lap + 1 E", eng: "Divine Ego Upgrade: shatter MAG + draw 2 + 1 E" } },
+      ],
+      gorhun: [
+        { lv: 1, key: "sig_go_1", cost: 1, isMag: false, atkScale: 0.9, defScale: 0.55, shieldScale: 0.9,
+          name: { hun: "Gránit Ököl", eng: "Granite Knuckle" },
+          desc: { hun: "ATK+DEF ütés + erős kőpajzs", eng: "ATK+DEF bash + sturdy stone Shield" } },
+        { lv: 2, key: "sig_go_2", cost: 1, isMag: false, atkScale: 1.15, defScale: 0.45, shatter: true,
+          name: { hun: "Sivatagi Kőhasítás", eng: "Stone-Desert Cleave" },
+          desc: { hun: "Pajzstörő ATK+DEF csapás", eng: "Shield-shattering ATK+DEF cleave" } },
+        { lv: 3, key: "sig_go_3", cost: 1, isMag: false, defScale: 0.65, shieldScale: 1.35, healPct: 0.12,
+          name: { hun: "Bazalt Bástya", eng: "Basalt Bastion" },
+          desc: { hun: "Nehéz DEF pajzs + 12% HP gyógyulás + DEF ütés", eng: "Heavy DEF Shield + 12% HP heal + DEF slam" } },
+        { lv: 4, key: "sig_go_4", cost: 2, isMag: false, atkScale: 1.4, defScale: 0.95, stun: true,
+          name: { hun: "Mamut Földcsuszamlás", eng: "Mammoth Landslide" },
+          desc: { hun: "Súlyos ATK+DEF roham + Ellenfél megbénítása", eng: "Heavy ATK+DEF slam + Stun enemy" } },
+        { lv: 5, key: "sig_go_5", cost: 2, isMag: false, atkScale: 1.55, defScale: 1.1, shieldScale: 1.25, shatter: true,
+          name: { hun: "Behemót Rengés", eng: "Behemoth Quake" },
+          desc: { hun: "Pajzstörő ATK+DEF rengés + hatalmas Pajzs", eng: "Shattering ATK+DEF tremor + massive Shield" } },
+        { lv: 6, key: "sig_go_6", cost: 2, isMag: false, atkScale: 1.8, defScale: 1.3, shieldScale: 1.5, healPct: 0.14, shatter: true,
+          name: { hun: "Becsület Monolitja", eng: "Monolith of Honor" },
+          desc: { hun: "Isteni Erő: pajzstörő Titán csapás + Pajzs + 14% HP", eng: "Divine Power: shattering Titan slam + Shield + 14% HP" } },
+      ],
+      drahmari: [
+        { lv: 1, key: "sig_dr_1", cost: 0, isMag: false, atkScale: 0.7, burnScale: 0.35,
+          name: { hun: "Parázs-Szúrás", eng: "Cinder Prick" },
+          desc: { hun: "0 E · Gyors Tőr-csapás + Égetés", eng: "0 E · Quick Dagger jab + Burn" } },
+        { lv: 2, key: "sig_dr_2", cost: 1, isMag: false, atkScale: 1.05, shieldScale: 1.15, burnScale: 0.3,
+          name: { hun: "Kőszárny-Pajzs", eng: "Gargoyle Bulwark" },
+          desc: { hun: "ATK csapás + obszidián Pajzs + Égetés", eng: "ATK strike + obsidian Shield + Burn" } },
+        { lv: 3, key: "sig_dr_3", cost: 1, isMag: false, atkScale: 1.35, magScale: 0.45, burnScale: 0.45,
+          name: { hun: "Hamumező Vágás", eng: "Ashfield Oni Slash" },
+          desc: { hun: "Erős ATK+MAG tűzvágás + mély Égetés", eng: "Fierce ATK+MAG fire slash + deep Burn" } },
+        { lv: 4, key: "sig_dr_4", cost: 1, isMag: true, atkScale: 0.7, magScale: 0.85, healPct: 0.15, burnScale: 0.35,
+          name: { hun: "Obszidián Életerő-Láng", eng: "Obsidian Siphon" },
+          desc: { hun: "Mágikus lángcsapás + 15% HP életerő-elszívás + Égetés", eng: "Flame siphon (ATK+MAG) + 15% HP heal + Burn" } },
+        { lv: 5, key: "sig_dr_5", cost: 2, isMag: true, atkScale: 1.15, magScale: 1.25, shatter: true, burnScale: 0.65,
+          name: { hun: "Kaldera Sárkánytűz", eng: "Caldera Dragonbreath" },
+          desc: { hun: "Pajzstörő sárkánytűz (ATK+MAG) + pusztító Égetés", eng: "Shattering dragonfire (ATK+MAG) + searing Burn" } },
+        { lv: 6, key: "sig_dr_6", cost: 2, isMag: false, atkScale: 2.05, magScale: 0.9, shatter: true, burnScale: 0.8, shieldScale: 1.2, healPct: 0.16,
+          name: { hun: "Ellentétek Pokoltüze", eng: "Inferno of Opposites" },
+          desc: { hun: "Isteni Háború: pajzstörő csapás + Égetés + Pajzs + 16% HP", eng: "Divine War: shattering blitz + Burn + Shield + 16% HP" } },
+      ],
+      xerian: [
+        { lv: 1, key: "sig_xe_1", cost: 1, isMag: false, atkScale: 0.95, poisonScale: 0.45,
+          name: { hun: "Zátony-Méregnyíl", eng: "Reef Venom Shot" },
+          desc: { hun: "Íj-csapás + mélytengeri Méreg jelző", eng: "Bow strike + deep-reef Poison stacks" } },
+        { lv: 2, key: "sig_xe_2", cost: 0, isMag: false, atkScale: 0.65, spdScale: 0.5, draw: 1,
+          name: { hun: "Hiúz-Ugrás", eng: "Lynx Pounce" },
+          desc: { hun: "0 E · Villámgyors ATK+SPD karmolás + 1 lap", eng: "0 E · Swift ATK+SPD pounce + draw 1 card" } },
+        { lv: 3, key: "sig_xe_3", cost: 1, isMag: false, atkScale: 1.2, healPct: 0.13, poisonScale: 0.35,
+          name: { hun: "Mocsári Vérhold-Harapás", eng: "Mangrove Feral Bite" },
+          desc: { hun: "Vad ATK harapás + 13% HP regeneráció + Méreg", eng: "Feral ATK bite + 13% HP regen + Poison" } },
+        { lv: 4, key: "sig_xe_4", cost: 1, isMag: true, magScale: 0.9, shieldScale: 1.2, healPct: 0.12,
+          name: { hun: "Bambusz-Sámán Harmónia", eng: "Bamboo Shaman Guard" },
+          desc: { hun: "Víz-mágia + erős Pajzs + 12% HP gyógyulás", eng: "Water surge + strong Shield + 12% HP heal" } },
+        { lv: 5, key: "sig_xe_5", cost: 2, isMag: true, atkScale: 0.9, magScale: 1.2, shatter: true, poisonScale: 0.7,
+          name: { hun: "Mélytengeri Szigony", eng: "Trench Narwhal Lance" },
+          desc: { hun: "Pajzstörő mélytengeri szúrás + halálos Méreg", eng: "Shattering abyssal lance + lethal Poison" } },
+        { lv: 6, key: "sig_xe_6", cost: 2, isMag: true, magScale: 1.65, spdScale: 0.75, healPct: 0.16, poisonScale: 0.65, draw: 1,
+          name: { hun: "Evolúciós Viharfront", eng: "Evolutionary Stormfront" },
+          desc: { hun: "Isteni Élet: MAG+SPD csapás + 16% HP + Méreg + 1 lap", eng: "Divine Life: MAG+SPD surge + 16% HP + Poison + draw 1" } },
+      ],
+      stelmar: [
+        { lv: 1, key: "sig_st_1", cost: 1, isMag: true, magScale: 1.05, shieldScale: 0.75,
+          name: { hun: "Ködsarló Érintés", eng: "Mist-Sickle Touch" },
+          desc: { hun: "Sötét MAG sarlócsapás + kísérteti Pajzs", eng: "Dark MAG sickle slash + spectral Shield" } },
+        { lv: 2, key: "sig_st_2", cost: 1, isMag: false, atkScale: 1.15, defScale: 0.45, shatter: true,
+          name: { hun: "Kripta-Csontkasza", eng: "Crypt Bone-Reap" },
+          desc: { hun: "Pajzstörő ATK+DEF csontcsapás", eng: "Shield-shattering ATK+DEF bone slash" } },
+        { lv: 3, key: "sig_st_3", cost: 1, isMag: false, atkScale: 1.15, healPct: 0.14,
+          name: { hun: "Csatatéri Lélekszívás", eng: "Battlefield Feast" },
+          desc: { hun: "ATK harapás + 14% HP életerő visszanyerés", eng: "ATK rend + restore 14% Max HP" } },
+        { lv: 4, key: "sig_st_4", cost: 2, isMag: true, magScale: 1.45, summon: true, shieldScale: 0.9,
+          name: { hun: "Nekropolisz Idézés", eng: "Necropolis Dirge" },
+          desc: { hun: "Sötét MAG csapás + Szellemi őr megidézése + Pajzs", eng: "Dark MAG blast + summon Spectral Guard + Shield" } },
+        { lv: 5, key: "sig_st_5", cost: 2, isMag: true, atkScale: 0.95, magScale: 1.15, healPct: 0.18, shatter: true,
+          name: { hun: "Örök-Alkony Vérszívás", eng: "Eternal-Dusk Crimson" },
+          desc: { hun: "Pajzstörő vámpírcsapás + 18% HP gyógyulás", eng: "Shattering vampire strike + 18% HP drain" } },
+        { lv: 6, key: "sig_st_6", cost: 2, isMag: true, atkScale: 1.0, magScale: 1.75, stun: true, shatter: true,
+          name: { hun: "Drahquloth Csendje", eng: "Stillness of Death" },
+          desc: { hun: "Isteni Mozdulatlanság: pajzstörő csapás + Bénítás", eng: "Divine Stillness: shattering dark strike + Stun" } },
+      ],
+      heliark: [
+        { lv: 1, key: "sig_he_1", cost: 0, isMag: true, magScale: 0.75, healPct: 0.08,
+          name: { hun: "Tündér-Fényszikra", eng: "Fae Sunspark" },
+          desc: { hun: "0 E · Fény MAG szikra + 8% HP gyógyítás (Rend-indító!)", eng: "0 E · Light MAG spark + 8% HP heal (Order opener!)" } },
+        { lv: 2, key: "sig_he_2", cost: 1, isMag: true, magScale: 1.15, shieldScale: 0.95,
+          name: { hun: "Tisztás-Pajzs Sugár", eng: "Sunlit Glade Ward" },
+          desc: { hun: "Fény MAG sugár + kristályos Pajzs", eng: "Light MAG beam + crystalline Shield" } },
+        { lv: 3, key: "sig_he_3", cost: 1, isMag: true, magScale: 1.05, healPct: 0.15, cleanse: true,
+          name: { hun: "Szent Kinyilatkoztatás", eng: "Saintly Benediction" },
+          desc: { hun: "Fény MAG csapás + 15% HP + Démon-átok elnémítása", eng: "Light MAG strike + 15% HP + silence Demon curse" } },
+        { lv: 4, key: "sig_he_4", cost: 2, isMag: true, magScale: 1.7, shatter: true, burnScale: 0.35,
+          name: { hun: "Kristály-Kerub Ítélet", eng: "Cherub Prism Lance" },
+          desc: { hun: "Pajzstörő Fény MAG ítélet + szent Égetés", eng: "Shattering Light MAG lance + radiant Burn" } },
+        { lv: 5, key: "sig_he_5", cost: 2, isMag: true, magScale: 1.85, shieldScale: 1.2, stun: true,
+          name: { hun: "Szeráf Napkorona", eng: "Seraph Solar Corona" },
+          desc: { hun: "Fény MAG napkitörés + Pajzs + Bénítás", eng: "Light MAG flare + Shield + Stun" } },
+        { lv: 6, key: "sig_he_6", cost: 3, isMag: true, magScale: 2.55, shatter: true, healPct: 0.18, cleanse: true,
+          name: { hun: "Cealmyra Zenit-Jóslat", eng: "Zenith Divination" },
+          desc: { hun: "3 E · Isteni Jóslás (tökéletes Rend-záró): pajzstörő MAG + 18% HP", eng: "3 E · Divine Divination (Order finisher): shatter MAG + 18% HP" } },
+      ],
+      paraloid: [
+        { lv: 1, key: "sig_pa_1", cost: 0, isMag: true, magScale: 0.8, draw: 1,
+          name: { hun: "Gondolat-Visszhang", eng: "Thought Ripple" },
+          desc: { hun: "0 E · Pszi visszhang (MAG) + 1 lap húzása", eng: "0 E · Psy echo (MAG) + draw 1 card" } },
+        { lv: 2, key: "sig_pa_2", cost: 1, isMag: true, magScale: 1.15, shieldScale: 1.0, energyGain: 1,
+          name: { hun: "Tükör-Kérdés", eng: "Mirror Inquiry" },
+          desc: { hun: "Pszi MAG sugár + Pajzs + 1 Energia", eng: "Psy MAG ray + Shield + refund 1 Energy" } },
+        { lv: 3, key: "sig_pa_3", cost: 1, isMag: true, magScale: 1.2, healPct: 0.12, shieldScale: 0.9,
+          name: { hun: "Világ-Aura Fonal", eng: "World-Aura Thread" },
+          desc: { hun: "Pszi hullám + 12% HP + üveg Pajzs", eng: "Psy surge + 12% HP + glass Shield" } },
+        { lv: 4, key: "sig_pa_4", cost: 2, isMag: true, magScale: 1.6, dodge: true, shatter: true,
+          name: { hun: "Árnyék-Térhajlítás", eng: "Shadow Spacefold" },
+          desc: { hun: "Pajzstörő Pszi csapás + Tér-Kitérés felkészítése", eng: "Shattering Psy strike + ready Phase Dodge" } },
+        { lv: 5, key: "sig_pa_5", cost: 2, isMag: true, magScale: 1.9, draw: 2, stun: true,
+          name: { hun: "Narratív Válasz", eng: "Narrative Verdict" },
+          desc: { hun: "Pszi MAG ítélet + Bénítás + 2 lap húzása", eng: "Psy MAG verdict + Stun + draw 2 cards" } },
+        { lv: 6, key: "sig_pa_6", cost: 2, isMag: true, magScale: 2.35, shatter: true, healPct: 0.16, energyGain: 1,
+          name: { hun: "Lét-Teremtés Prizma", eng: "Prism of Creation" },
+          desc: { hun: "Isteni Lét: pajzstörő Pszi csapás + 16% HP + 1 Energia", eng: "Divine Being: shattering Psy burst + 16% HP + 1 Energy" } },
+      ],
+    };
+
+    function computeSigCard(sig, st) {
+      const power = Math.round(
+        (sig.atkScale ? st.atk * sig.atkScale : 0) +
+        (sig.magScale ? st.mag * sig.magScale : 0) +
+        (sig.defScale ? st.def * sig.defScale : 0) +
+        (sig.spdScale ? st.spd * sig.spdScale : 0)
+      );
+      const shield = sig.shieldScale ? Math.round(st.def * sig.shieldScale) : 0;
+      const heal = sig.healPct ? Math.round(st.maxHp * sig.healPct * (hasRelic("pestilence") ? 0.7 : 1)) : 0;
+      const burn = sig.burnScale ? Math.max(2, Math.round(st.mag * sig.burnScale)) : 0;
+      const poison = sig.poisonScale ? Math.max(2, Math.round(st.mag * sig.poisonScale)) : 0;
+      return {
+        key: sig.key,
+        kind: "sig",
+        sigLv: sig.lv,
+        cost: sig.cost,
+        isMag: !!sig.isMag,
+        shatter: !!sig.shatter,
+        stun: !!sig.stun,
+        dodge: !!sig.dodge,
+        summon: !!sig.summon,
+        cleanse: !!sig.cleanse,
+        draw: sig.draw || 0,
+        energyGain: sig.energyGain || 0,
+        power,
+        shield,
+        heal,
+        burn,
+        poison,
+        name: sig.name,
+        desc: sig.desc,
+      };
+    }
+
+    // =========================================================================
     // CARD-DRIVEN COMBAT ENGINE
     // =========================================================================
     function buildDeck() {
@@ -1528,7 +1722,7 @@
         r.id === "gorhun"
           ? Math.round((st.mag + st.def * 0.65) * 1.45)
           : Math.round(st.mag * 1.85);
-      return [
+      const core = [
         { key: "light1", kind: "atk", cost: 1, name: r.lightWpn, power: Math.round(st.atk * 1.05 + st.spd * 0.25), desc: { hun: "Gyors könnyű támadás", eng: "Fast light weapon strike" } },
         { key: "light2", kind: "atk", cost: 1, name: r.lightWpn, power: Math.round(st.atk * 0.95 + st.spd * 0.35), shield: Math.round(st.def * 0.4), desc: { hun: "Könnyű csapás + kis pajzs", eng: "Light strike + light guard" } },
         { key: "heavy1", kind: "heavy", cost: 2, name: r.heavyWpn, power: Math.round(st.atk * 1.75 + st.mag * 0.35), shatter: true, desc: { hun: "Erős nehéz csapás (pajzstörő)", eng: "Heavy finisher (shatters Shield)" } },
@@ -1536,6 +1730,10 @@
         { key: "skill1", kind: "skill", cost: 1, name: r.skill, desc: r.skill.desc },
         { key: "mount1", kind: "mount", cost: 1, name: st.evo.mount, power: Math.round((st.atk + st.spd) * 0.8), shield: Math.round(st.def * 0.85), desc: { hun: "Hátas roham: támadás + pajzs", eng: "Mount charge: strike + Shield" } },
       ];
+      const unlockedSigs = (FACTION_SIG_CARDS[r.id] || [])
+        .filter((sig) => sig.lv <= G.level)
+        .map((sig) => computeSigCard(sig, st));
+      return [...core, ...unlockedSigs];
     }
 
     function rollEnemyIntent(enemy) {
@@ -1703,7 +1901,7 @@
       }
 
       // Soolee'th Balance curse
-      const isAtkCard = card.kind === "atk" || card.kind === "heavy" || card.kind === "mag";
+      const isAtkCard = card.kind === "atk" || card.kind === "heavy" || card.kind === "mag" || (card.kind === "sig" && card.power > 0);
       if (curseActive && demon.curseType === "balance") {
         if (isAtkCard) {
           c.consecAttacks++;
@@ -1823,6 +2021,75 @@
             ? `${t(card.name)}${isQuake ? " (FÖLDRENGÉS!)" : ""}: ${res.net} sebzés + ${card.shield} pajzs.`
             : `${t(card.name)}${isQuake ? " (QUAKE!)" : ""}: ${res.net} dmg + ${card.shield} Shield.`
         );
+      } else if (card.kind === "sig") {
+        const notes = [];
+        let res = null;
+        if (card.power > 0) {
+          res = dealDmg(card.power, !!card.isMag, !!card.shatter);
+          notes.push(G.lang === "hun" ? `${res.net} sebzés${res.crit ? " (KRIT!)" : ""}` : `${res.net} dmg${res.crit ? " (CRIT!)" : ""}`);
+        }
+        if (card.shield > 0) {
+          gainShield(card.shield);
+          notes.push(`+${card.shield} ${G.lang === "hun" ? "Pajzs" : "Shield"}`);
+        }
+        if (card.heal > 0) {
+          G.hp = Math.min(st.maxHp, G.hp + card.heal);
+          if (curseActive && demon.curseType === "envy") {
+            enemy.hp = Math.min(enemy.maxHp, enemy.hp + Math.round(card.heal * 0.5));
+          }
+          notes.push(`+${card.heal} HP`);
+        }
+        if (card.burn > 0) {
+          enemy.burn += card.burn;
+          notes.push(G.lang === "hun" ? `+${card.burn} Égetés` : `+${card.burn} Burn`);
+        }
+        if (card.poison > 0) {
+          enemy.poison += card.poison;
+          notes.push(G.lang === "hun" ? `+${card.poison} Méreg` : `+${card.poison} Poison`);
+        }
+        if (card.stun) {
+          enemy.stunned = true;
+          notes.push(G.lang === "hun" ? "Bénítás" : "Stun");
+        }
+        if (card.dodge) {
+          c.dodge = true;
+          notes.push(G.lang === "hun" ? "Kitérés" : "Dodge");
+        }
+        if (card.summon) {
+          c.summonActive = true;
+          notes.push(G.lang === "hun" ? "Szellemi őr" : "Spectral Guard");
+        }
+        if (card.cleanse) {
+          c.silenceCurseTurns = Math.max(c.silenceCurseTurns, 2);
+          c.hand.forEach((hCard) => (hCard.faceDown = false));
+          notes.push(G.lang === "hun" ? "Átok elnémítva" : "Curse silenced");
+        }
+        if (card.energyGain > 0) {
+          c.energy += card.energyGain;
+          notes.push(`+${card.energyGain} E`);
+        }
+        if (card.draw > 0) {
+          const deck = buildDeck();
+          const drawCount = Math.min(card.draw, Math.max(0, 8 - c.hand.length));
+          for (let d = 0; d < drawCount; d++) {
+            c.hand.push({ ...deck[Math.floor(Math.random() * deck.length)], uid: `sigdr-${c.turn}-${d}-${Math.random()}`, faceDown: false });
+          }
+          if (drawCount > 0) notes.push(G.lang === "hun" ? `+${drawCount} lap` : `+${drawCount} card${drawCount > 1 ? "s" : ""}`);
+        }
+        SFX.play(card.shatter || card.stun || (res && res.crit) ? "heavy" : card.isMag ? "magic" : card.heal > 0 ? "heal" : "hit");
+        const fxObj = {};
+        if (res) {
+          fxObj.enemyAnim = card.shatter || card.stun || res.crit ? "anim-crit" : "anim-hit";
+          fxObj.enemyFloat = `${res.crit ? "CRIT! " : ""}-${res.net}${card.stun ? " STUN!" : ""}`;
+          fxObj.enemyColor = card.isMag ? "var(--chart-3)" : "var(--warning)";
+        }
+        if (card.shield > 0 || card.heal > 0 || card.dodge) {
+          fxObj.playerAnim = "anim-shield";
+          fxObj.playerFloat = card.heal > 0 ? `+${card.heal} HP` : card.shield > 0 ? `+${card.shield} SHD` : "DODGE";
+          fxObj.playerColor = card.heal > 0 ? "var(--success)" : "var(--chart-1)";
+        }
+        setFx(fxObj);
+        c.combatLog.unshift(`★ ${t(card.name)} (Lv ${card.sigLv}): ${notes.join(" · ")}.`);
       } else if (card.kind === "skill") {
         const sid = G.race.skill.id;
         if (sid === "escape" || sid === "teleport") {
@@ -2274,6 +2541,13 @@
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.currency} ${esc(t(G.race.currency))}</span>
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.mat1} ${esc(t(G.race.mat1))}</span>
               <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${G.mat2} ${esc(t(G.race.mat2))}</span>
+              <button type="button" id="btn-toggle-deck" class="font-sans px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+                G.showDeck
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                  : "bg-[var(--secondary)] border-[var(--border)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]"
+              }">
+                🃏 ${G.lang === "hun" ? "Pakli" : "Deck"} (${buildDeck().length})
+              </button>
               <button type="button" id="btn-toggle-evo-art" class="font-sans px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]">
                 ${G.showEvoArt ? (G.lang === "hun" ? "Evolúciós lap elrejtése" : "Hide Evolution Art") : (G.lang === "hun" ? "Evolúciós lap" : "Evolution Art")}
               </button>
@@ -2453,9 +2727,12 @@
               ${HORSEMEN.map((h) => {
                 const eq = hasRelic(h.id);
                 return `
-                  <div class="rounded-lg p-2 border ${eq ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--secondary-foreground)]" : "bg-[var(--content)] border-[var(--card-border)] text-[var(--muted-foreground)]"}">
-                    <div class="font-semibold">${esc(t(h.slot))}</div>
-                    <div class="truncate">${eq ? esc(t(h.name)) : "—"}</div>
+                  <div class="rounded-lg p-2 border flex items-center gap-2 ${eq ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--secondary-foreground)]" : "bg-[var(--content)] border-[var(--card-border)] text-[var(--muted-foreground)]"}">
+                    <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-9 h-9 rounded-md object-cover shrink-0 border border-[var(--card-border)] ${eq ? "" : "opacity-35 grayscale"}" />
+                    <div class="min-w-0">
+                      <div class="font-semibold truncate">${esc(t(h.slot))}</div>
+                      <div class="truncate">${eq ? esc(t(h.name)) : "—"}</div>
+                    </div>
                   </div>
                 `;
               }).join("")}
@@ -2537,12 +2814,14 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-              <img src="${ART_MAP.horsemen}" alt="The Seven Horsemen" class="w-full h-44 object-contain" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2 flex flex-col items-center gap-1.5">
+              <img src="${horsemanPortrait(h.id)}" alt="${esc(t(h.name))}" class="h-48 w-48 object-cover rounded-lg border border-[var(--card-border)]" />
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.name))} (${esc(t(h.color))})</span>
             </div>
-            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-              <img src="${ART_MAP.relics}" alt="Horsemen Wearable Relics" class="w-full h-44 object-contain" />
+            <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2 flex flex-col items-center gap-1.5">
+              <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="h-48 w-48 object-cover rounded-lg border border-[var(--card-border)]" />
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.slot))}</span>
             </div>
           </div>
 
@@ -2618,8 +2897,8 @@
       const bossArt =
         e.kind === "demon" && demon
           ? demonPortrait(demon.id, "true")
-          : e.kind === "horseman"
-          ? ART_MAP.horsemen
+          : e.kind === "horseman" && e.horseman
+          ? horsemanPortrait(e.horseman.id)
           : e.kind === "beme"
           ? evoPortrait("paraloid", 6)
           : ART_MAP.worldMap;
@@ -2712,7 +2991,8 @@
                 <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-mono">${esc(u.shield)}: ${c.shield}</span>
                 <span class="text-[var(--muted-foreground)]">${esc(u.combatTurn)} ${c.turn} ${c.dodge ? "· DODGE" : ""} ${c.summonActive ? "· SUMMON" : ""}</span>
               </div>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-open-deck="1" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] font-semibold">🃏 ${G.lang === "hun" ? "Pakli" : "Deck"} (${buildDeck().length})</button>
                 ${!hasRelic("war") ? `<button type="button" id="btn-retreat" class="px-3 py-1.5 rounded-lg border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${esc(u.retreat)}</button>` : ""}
                 <button type="button" id="btn-end-turn" class="px-3.5 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]">${esc(u.endTurn)}</button>
               </div>
@@ -2724,13 +3004,16 @@
                   let dispCost = card.cost;
                   if (card.kind === "heavy" && hasRelic("war") && !c.heavyDiscountUsed) dispCost = Math.max(0, dispCost - 1);
                   const disabled = dispCost > c.energy;
+                  const isSig = card.kind === "sig" && !card.faceDown;
                   return `
                     <button type="button" data-play-card="${card.uid}" ${disabled ? "disabled" : ""}
-                      class="card-btn text-left p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] disabled:opacity-45 space-y-1.5">
+                      style="${isSig ? `border-color:${G.race.accent};` : ""}"
+                      class="card-btn text-left p-3 rounded-xl bg-[var(--content)] border ${isSig ? "border-2" : "border-[var(--border)]"} hover:border-[var(--primary)] disabled:opacity-45 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[var(--foreground)]">${card.faceDown ? "???" : esc(t(card.name))}</span>
-                        <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">${dispCost} E</span>
+                        <span class="text-xs font-bold text-[var(--foreground)]">${card.faceDown ? "???" : `${isSig ? "★ " : ""}${esc(t(card.name))}`}</span>
+                        <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${dispCost} E</span>
                       </div>
+                      ${isSig ? `<div class="text-[10px] font-mono uppercase tracking-wider font-semibold" style="color:${G.race.accent}">Lv ${card.sigLv} ${G.lang === "hun" ? "Evolúciós Lap" : "Signature Card"}</div>` : ""}
                       <div class="text-xs text-[var(--muted-foreground)] leading-snug">
                         ${card.faceDown ? (G.lang === "hun" ? "V'eman elrejtette ezt a lapot!" : "Hidden by V'eman's Blinding Pride!") : esc(t(card.desc))}
                       </div>
@@ -3190,7 +3473,11 @@
                   </div>
                   ${
                     discovered
-                      ? `<blockquote class="italic text-[var(--muted-foreground)]">&ldquo;${esc(t(h.quote))}&rdquo;</blockquote>
+                      ? `<div class="flex items-start gap-2.5">
+                           <img src="${horsemanPortrait(h.id)}" alt="${esc(t(h.name))}" class="w-16 h-16 rounded-lg object-cover border border-[var(--card-border)] shrink-0" />
+                           <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-16 h-16 rounded-lg object-cover border border-[var(--card-border)] shrink-0" />
+                           <blockquote class="italic text-[var(--muted-foreground)] flex-1 min-w-0">&ldquo;${esc(t(h.quote))}&rdquo;</blockquote>
+                         </div>
                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                            <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]"><strong style="color:var(--success)">+ ${isHun ? "Áldás:" : "Blessing:"}</strong> ${esc(t(h.power))}</div>
                            <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]"><strong style="color:var(--error)">− ${isHun ? "Átok:" : "Curse:"}</strong> ${esc(t(h.curse))}</div>
@@ -3309,6 +3596,139 @@
       `;
     }
 
+    function renderDeckModal() {
+      const host = document.getElementById("deck-modal");
+      if (!host) return;
+      if (!G.showDeck || !G.race) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const isHun = G.lang === "hun";
+      const deck = buildDeck();
+      const coreCards = deck.filter((c) => c.kind !== "sig");
+      const unlockedSigs = deck.filter((c) => c.kind === "sig");
+      const allSigs = FACTION_SIG_CARDS[G.race.id] || [];
+      const lockedSigs = allSigs.filter((s) => s.lv > G.level);
+      const st = getStats();
+
+      const statPills = (card) => {
+        const pills = [];
+        if (card.power > 0) pills.push(`${card.isMag || card.kind === "mag" ? "MAG" : "DMG"} ${card.power}`);
+        if (card.shield > 0) pills.push(`${isHun ? "Pajzs" : "SHD"} +${card.shield}`);
+        if (card.heal > 0) pills.push(`HP +${card.heal}`);
+        if (card.burn > 0) pills.push(`${isHun ? "Égés" : "Burn"} +${card.burn}`);
+        if (card.poison > 0) pills.push(`${isHun ? "Méreg" : "Poison"} +${card.poison}`);
+        if (card.shatter) pills.push(isHun ? "Pajzstörő" : "Shatter");
+        if (card.stun) pills.push(isHun ? "Bénítás" : "Stun");
+        if (card.dodge) pills.push(isHun ? "Kitérés" : "Dodge");
+        if (card.summon) pills.push(isHun ? "Idézés" : "Summon");
+        if (card.cleanse) pills.push(isHun ? "Tisztítás" : "Cleanse");
+        if (card.draw > 0) pills.push(`+${card.draw} ${isHun ? "lap" : "draw"}`);
+        if (card.energyGain > 0) pills.push(`+${card.energyGain} E`);
+        return pills.length
+          ? `<div class="flex flex-wrap gap-1 pt-1">${pills.map((p) => `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]">${esc(p)}</span>`).join("")}</div>`
+          : "";
+      };
+
+      host.innerHTML = `
+        <div id="deck-backdrop" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65">
+          <div role="dialog" aria-modal="true" aria-label="Live Deck Inspector"
+            class="w-full max-w-3xl max-h-[88vh] bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${evoPortrait(G.race.id, G.level)}" alt="${esc(st.evo.name)}" class="w-11 h-14 rounded-lg object-cover border-2 shrink-0" style="border-color:${G.race.accent}" />
+                <div class="min-w-0">
+                  <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+                    🃏 ${esc(G.race.name)} · ${isHun ? "Élő Pakli-Áttekintő" : "Live Deck Inspector"} (${deck.length} ${isHun ? "lap" : "cards"})
+                  </h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">
+                    ${esc(st.evo.name)} (Lv ${G.level}, &times;${st.mult}) · ${coreCards.length} ${isHun ? "alaplap" : "core"} + ${unlockedSigs.length}/6 ${isHun ? "evolúciós aláíró lap" : "tier signature cards"}
+                  </p>
+                </div>
+              </div>
+              <button type="button" id="btn-close-deck" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">&times; ${isHun ? "Bezárás" : "Close"}</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+              <section class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  ${isHun ? `Feloldott Evolúciós Lapok (Lv 1–${G.level})` : `Unlocked Tier Signature Cards (Lv 1–${G.level})`}
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${unlockedSigs.map((card) => {
+                    const evo = G.race.evos[card.sigLv - 1];
+                    return `
+                      <article class="rounded-xl p-3 bg-[var(--content)] border-2 flex gap-2.5 items-start" style="border-color:${G.race.accent}">
+                        <img src="${evoPortrait(G.race.id, card.sigLv)}" alt="${esc(evo.name)}" class="w-11 h-14 rounded-md object-cover border border-[var(--card-border)] shrink-0" />
+                        <div class="min-w-0 flex-1 space-y-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[var(--foreground)] truncate">★ ${esc(t(card.name))}</span>
+                            <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${card.cost} E</span>
+                          </div>
+                          <div class="text-[10px] font-mono text-[var(--muted-foreground)]">Lv ${card.sigLv} · ${esc(evo.name)} (${esc(t(evo.form))})</div>
+                          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(t(card.desc))}</div>
+                          ${statPills(card)}
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              </section>
+
+              <section class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  ${isHun ? "Alap Faji Pakli (6 lap)" : "Core Faction Deck (6 Cards)"}
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  ${coreCards.map((card) => `
+                    <article class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[var(--foreground)] truncate">${esc(t(card.name))}</span>
+                        <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${card.cost} E</span>
+                      </div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${esc(t(card.desc))}</div>
+                      ${statPills(card)}
+                    </article>
+                  `).join("")}
+                </div>
+              </section>
+
+              ${
+                lockedSigs.length > 0
+                  ? `<section class="space-y-2">
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                        ${isHun ? `Következő Evolúciós Lapok (Lv ${G.level + 1}–6)` : `Upcoming Evolution Signature Cards (Lv ${G.level + 1}–6)`}
+                      </h3>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${lockedSigs.map((sig) => {
+                          const evo = G.race.evos[sig.lv - 1];
+                          return `
+                            <article class="rounded-xl p-3 bg-[var(--content)]/60 border border-dashed border-[var(--card-border)] opacity-80 flex gap-2.5 items-start">
+                              <img src="${evoPortrait(G.race.id, sig.lv)}" alt="${esc(evo.name)}" class="w-11 h-14 rounded-md object-cover border border-[var(--card-border)] shrink-0 grayscale opacity-65" />
+                              <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-xs font-bold text-[var(--foreground)] truncate">🔒 ${esc(t(sig.name))}</span>
+                                  <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${sig.cost} E</span>
+                                </div>
+                                <div class="text-[10px] font-mono text-[var(--muted-foreground)]">${isHun ? `Feloldás: Lv ${sig.lv}` : `Unlocks at Lv ${sig.lv}`} · ${esc(evo.name)} (${esc(t(evo.form))})</div>
+                                <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(t(sig.desc))}</div>
+                              </div>
+                            </article>
+                          `;
+                        }).join("")}
+                      </div>
+                    </section>`
+                  : `<div class="rounded-xl p-3 bg-[var(--secondary)] border border-[var(--primary)] text-xs font-semibold text-center text-[var(--foreground)]">
+                      ✦ ${isHun ? "Minden 6 evolúciós aláíró lap feloldva!" : "All 6 evolution signature cards unlocked!"}
+                    </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       renderChrome();
       const root = document.getElementById("game-root");
@@ -3322,12 +3742,13 @@
       else if (G.screen === "ending") root.innerHTML = renderEnding();
       renderCloudPanel();
       renderCodexDrawer();
+      renderDeckModal();
     }
 
     // Event Wiring
     document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
     document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
-    document.getElementById("btn-restart").addEventListener("click", () => { G.screen = "select"; render(); });
+    document.getElementById("btn-restart").addEventListener("click", () => { G.showDeck = false; G.screen = "select"; render(); });
     const sfxEl = document.getElementById("btn-sfx");
     if (sfxEl) {
       sfxEl.addEventListener("click", () => {
@@ -3339,12 +3760,16 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && G.showCodex) {
-        toggleCodex(false);
+      if (e.key === "Escape") {
+        if (G.showDeck) toggleDeck(false);
+        else if (G.showCodex) toggleCodex(false);
       }
     });
 
     document.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-toggle-deck") || e.target.closest("[data-open-deck]")) { toggleDeck(); return; }
+      if (e.target.closest("#btn-close-deck") || e.target.id === "deck-backdrop") { toggleDeck(false); return; }
+
       if (e.target.closest("#btn-toggle-codex")) { toggleCodex(); return; }
       if (e.target.closest("#btn-close-codex") || e.target.id === "codex-backdrop") { toggleCodex(false); return; }
       const codexTabBtn = e.target.closest("[data-codex-tab]");

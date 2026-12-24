@@ -80,9 +80,10 @@ function testConceptArtAssets() {
   }
   assert.equal(refs.size, EXPECTED_ASSETS.length, `Expected all ${EXPECTED_ASSETS.length} sheets referenced, found ${refs.size}`);
 
-  // Verify all 66 standalone character portraits (42 evolutions + 24 three-form Sense-Demons)
+  // Verify all 80 standalone character & relic portraits (42 evolutions + 24 three-form Sense-Demons + 7 Horsemen + 7 Relics)
   const raceIds = ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid'];
   const demonIds = ['v_eman', 'hi_rd', 'ari_s', 'yell_owe', 'const_aid', 'soolee_th', 'horelaa_th', 'v_ale_ekor'];
+  const horsemanIds = ['pestilence', 'war', 'famine', 'calamity', 'madness', 'liar', 'death'];
   let portraitCount = 0;
   for (const rId of raceIds) {
     for (let lv = 1; lv <= 6; lv++) {
@@ -100,8 +101,16 @@ function testConceptArtAssets() {
       portraitCount++;
     }
   }
-  assert.equal(portraitCount, 66);
-  console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character portraits verified`);
+  for (const hId of horsemanIds) {
+    for (const folder of ['horsemen', 'relics']) {
+      const p = path.join(assetsDir, 'portraits', folder, `${hId}.jpg`);
+      assert.ok(fs.existsSync(p), `Missing ${folder} portrait: ${hId}.jpg`);
+      assert.ok(fs.statSync(p).size > 3_000, `${folder} portrait too small: ${hId}.jpg`);
+      portraitCount++;
+    }
+  }
+  assert.equal(portraitCount, 80);
+  console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character & relic portraits verified`);
 }
 
 function testCodexJsonIntegrity() {
@@ -190,13 +199,19 @@ function testPlayableRpgSimulation() {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    `${gameScript}\n;globalThis.__test = { G, CODEX, ART_MAP, REALM_NODES, REALM_BIOMES, SFX, getStats, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, toggleCodex, setCodexTab, setCodexDemonForm, recordFaunaDiscovery, getCodexCounts, render };`,
+    `${gameScript}\n;globalThis.__test = { G, CODEX, ART_MAP, REALM_NODES, REALM_BIOMES, FACTION_SIG_CARDS, SFX, getStats, buildDeck, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, toggleCodex, toggleDeck, setCodexTab, setCodexDemonForm, recordFaunaDiscovery, getCodexCounts, render };`,
     ctx,
     { filename: 'play.html' }
   );
 
   const api = ctx.__test;
   const root = getEl('game-root');
+
+  // Verify 42 unique tier-unlocked faction signature cards across all 7 races
+  const sigEntries = Object.values(api.FACTION_SIG_CARDS).flat();
+  assert.equal(Object.keys(api.FACTION_SIG_CARDS).length, 7, 'Expected signature cards for all 7 races');
+  assert.equal(sigEntries.length, 42, 'Expected 42 total faction signature cards (7 races x 6 tiers)');
+  assert.equal(new Set(sigEntries.map((s) => s.key)).size, 42, 'All 42 signature card keys must be unique');
 
   // Verify all 7 realm biomes have local fauna & 2-choice events, and SFX is headless-safe
   assert.equal(Object.keys(api.REALM_BIOMES).length, 7);
@@ -211,13 +226,24 @@ function testPlayableRpgSimulation() {
   assert.ok(root.innerHTML.includes('/assets/02_Faction_Emblems.jpg'), 'Select screen missing faction emblems banner');
   assert.ok(root.innerHTML.includes('/assets/07_Evolution_Aerithar.jpg'), 'Select screen missing Aerithar evolution sheet');
 
-  // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD
+  // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD & 7-card Lv1 deck
   api.startRun('drahmari');
   assert.equal(api.G.screen, 'hub');
   assert.equal(api.G.currentRealm, 'Khelldomar');
+  assert.equal(api.buildDeck().length, 7, 'Lv 1 deck should contain 6 core cards + 1 Lv1 signature card');
   const homeStats = api.getStats();
   assert.equal(homeStats.homeBiomeBonus, true);
   assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 7-Realm World Map');
+  assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Hub missing individual Relic slot portrait');
+
+  // 2b. Live Deck Inspector modal renders unlocked Lv1 card + locked Lv2..6 previews
+  const deckEl = getEl('deck-modal');
+  api.toggleDeck(true);
+  assert.equal(api.G.showDeck, true);
+  assert.ok(deckEl.innerHTML.includes('Parázs-Szúrás') || deckEl.innerHTML.includes('Cinder Prick'), 'Deck Inspector missing unlocked Lv1 signature card');
+  assert.ok(deckEl.innerHTML.includes('Ellentétek Pokoltüze') || deckEl.innerHTML.includes('Inferno of Opposites'), 'Deck Inspector missing upcoming Lv6 locked preview');
+  api.toggleDeck(false);
+  assert.equal(deckEl.innerHTML, '', 'Closing Deck Inspector should clear modal markup');
 
   // 3. Travel to Gorventhar -> run Ancient Stone Forge event -> grants opening Shield for next battle
   api.travelToRealm('Gorventhar');
@@ -269,11 +295,13 @@ function testPlayableRpgSimulation() {
   assert.ok(root.innerHTML.includes('fx-float'), 'Combat arena should render floating FX badge');
   if (api.G.combat.status === 'fighting') api.endPlayerTurn();
 
-  // 7. Horseman encounter & relic claim
+  // 7b. Horseman encounter & relic claim (verifying individual Horseman & Relic portraits!)
   api.G.screen = 'hub';
   api.openHorsemanEncounter();
   assert.equal(api.G.screen, 'horseman');
-  assert.ok(root.innerHTML.includes('/assets/04_Horsemen_Portraits.jpg'), 'Horseman encounter missing portraits sheet');
+  const activeHmId = api.G.activeHorseman.id;
+  assert.ok(root.innerHTML.includes(`/assets/portraits/horsemen/${activeHmId}.jpg`), 'Horseman encounter missing individual Horseman portrait');
+  assert.ok(root.innerHTML.includes(`/assets/portraits/relics/${activeHmId}.jpg`), 'Horseman encounter missing individual Relic portrait');
   api.claimHorsemanRelic(false);
   assert.equal(api.G.relics.length, 1);
 
@@ -289,13 +317,14 @@ function testPlayableRpgSimulation() {
   assert.equal(api.G.currentRealm, 'Elareth');
   assert.deepEqual(Array.from(api.G.defeatedDemons), ['v_eman', 'yell_owe']);
 
-  // 9. Ascend Lv 1 -> Lv 6 & unlock Valendor Core + Divine Union Ending + NG+ Paraloid + Score
+  // 9. Ascend Lv 1 -> Lv 6 (deck scales 7 -> 12 cards!) & unlock Valendor Core + Divine Union Ending + NG+ Paraloid + Score
   api.G.currency = 100000;
   api.G.mat1 = 10000;
   api.G.mat2 = 10000;
   for (let target = 2; target <= 6; target++) {
     api.evolveChampion();
     assert.equal(api.G.level, target);
+    assert.equal(api.buildDeck().length, 6 + target, `Lv ${target} deck should have ${6 + target} cards`);
     if (target === 3) {
       api.forgeAlliance();
       assert.equal(api.G.alliance, true);
@@ -323,6 +352,7 @@ function testPlayableRpgSimulation() {
   assert.ok(codexEl.innerHTML.includes('/assets/06_Sense_Demons_Human_Guises.jpg'), 'Codex demons tab should render Sheet #6 when human form selected');
   api.setCodexTab('relics');
   assert.ok(codexEl.innerHTML.includes('/assets/03_Horsemen_Relics.jpg'), 'Codex relics tab should render Horsemen Relics art');
+  assert.ok(codexEl.innerHTML.includes(`/assets/portraits/relics/${activeHmId}.jpg`), 'Codex relics tab should render individual discovered Relic portrait');
   api.setCodexTab('domains');
   assert.ok(api.CODEX.domains.includes('drahmari') && api.CODEX.domains.includes('paraloid'), 'Lv6 Ascension & Valendor ending should unlock drahmari & paraloid Divine Domains');
   assert.ok(codexEl.innerHTML.includes('Háború') || codexEl.innerHTML.includes('War'), 'Codex domains tab should display Drahmari Divine Domain');
@@ -332,7 +362,7 @@ function testPlayableRpgSimulation() {
   api.toggleCodex(false);
   assert.equal(codexEl.innerHTML, '', 'Closing Codex drawer should clear drawer markup');
 
-  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Cloud Save/Load -> Lv6 Ascension -> Endgame -> Codex Drawer)');
+  console.log('PASS [4/8] Headless RPG simulation verified (42 Signature Cards + Deck Inspector + 80-Portrait Encounters + Cloud Save + Codex Drawer)');
 }
 
 function testTabletopKitRender() {
@@ -360,11 +390,19 @@ function testTabletopKitRender() {
   assert.ok(root.innerHTML.includes('id="playmat-map"'), 'Tabletop kit missing playmat-map');
   assert.ok(root.innerHTML.includes('id="playmat-tracker"'), 'Tabletop kit missing playmat-tracker');
   assert.ok(root.innerHTML.includes('Yell&quot;Owe'), 'Tabletop playmat missing canonical Yell"Owe');
+  assert.ok(root.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Tabletop kit missing illustrated Evolution card portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Tabletop kit missing illustrated Relic tile portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/horsemen/pestilence.jpg'), 'Tabletop kit missing illustrated Horseman tile portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/demons/yell_owe_true.jpg'), 'Tabletop kit missing illustrated 3-form Demon card portrait');
+  ctx.__tt.state.cardArt = false;
+  ctx.__tt.render();
+  assert.ok(!root.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Disabling Card Art should remove card portrait images');
+  ctx.__tt.state.cardArt = true;
   ctx.__tt.state.lang = 'eng';
   ctx.__tt.render();
   assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
   assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
-  console.log('PASS [5/7] Headless Tabletop A4 Kit verified (Cover Booklet + 2-Page World Map & Turn-Tracker Playmat, HUN + ENG)');
+  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (Illustrated Cards + Card Art Toggle + 2-Page Playmat, HUN + ENG)');
 }
 
 function testPitchDeckRender() {
@@ -437,7 +475,11 @@ function testExplorerMapAndPortraits() {
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_human.jpg'), 'Explorer demons tab missing Yell"Owe human portrait');
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_other.jpg'), 'Explorer demons tab missing Yell"Owe other-race portrait');
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_true.jpg'), 'Explorer demons tab missing Yell"Owe true form portrait');
-  console.log('PASS [7/8] Headless Lore Explorer verified (7-Realm Interactive Map + 42 Evo & 24 Demon Portraits)');
+  ctx.__exp.state.tab = 'horsemen';
+  ctx.__exp.render();
+  assert.ok(content.innerHTML.includes('/assets/portraits/horsemen/pestilence.jpg'), 'Explorer horsemen tab missing individual Horseman portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Explorer horsemen tab missing individual Relic portrait');
+  console.log('PASS [7/8] Headless Lore Explorer verified (7-Realm Interactive Map + 80 Individual Portraits)');
 }
 
 async function testExpressServerRoutes() {
@@ -471,8 +513,8 @@ async function testExpressServerRoutes() {
     const checks = [
       { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'explorer-world-map' },
-      { path: '/play', type: 'text/html', contains: 'codex-drawer' },
-      { path: '/tabletop', type: 'text/html', contains: 'playmat-tracker' },
+      { path: '/play', type: 'text/html', contains: 'deck-modal' },
+      { path: '/tabletop', type: 'text/html', contains: 'btn-card-art' },
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
@@ -483,6 +525,8 @@ async function testExpressServerRoutes() {
       { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
       { path: '/assets/portraits/evos/aerithar_lv6.jpg', type: 'image/jpeg' },
       { path: '/assets/portraits/demons/v_eman_other.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/horsemen/war.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/relics/war.jpg', type: 'image/jpeg' },
     ];
 
     for (const c of checks) {

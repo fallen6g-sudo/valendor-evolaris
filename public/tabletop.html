@@ -74,7 +74,8 @@
     <div style="display:flex;gap:0.5rem;align-items:center;">
       <a href="/explorer">Codex</a>
       <a href="/play">Play RPG</a>
-      <a href="/tabletop">Tabletop A4</a>
+      <a href="/tabletop" style="font-weight:700;color:var(--primary);">Tabletop A4</a>
+      <a href="/pitch">Pitch Deck</a>
       <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
     </div>
   </div>
@@ -97,6 +98,8 @@
             <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">HUN</button>
             <button id="btn-eng" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">ENG</button>
           </div>
+          <!-- Card Artwork Toggle -->
+          <button id="btn-card-art" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)]"></button>
           <!-- Ink Saver Toggle -->
           <button id="btn-ink" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)]"></button>
           <!-- Print / Save PDF -->
@@ -305,6 +308,8 @@
         sub: "Dobozos A4 kiadás: Borító & Lore Füzet, Világtérkép & Körkövető Tábla, 7 faji játékostábla, 42 evolúciós lap, 7 Lovas relikvia, 8 Érzék-Démon lap, szabálykártya & nyersanyag zsetonok.",
         inkOn: "Tinta-kímélő: BE",
         inkOff: "Tinta-kímélő: KI",
+        artOn: "Kártya Illusztráció: BE",
+        artOff: "Kártya Illusztráció: KI",
         printBtn: "Nyomtatás / PDF mentés",
         filterLabel: "Nyomtatandó csomagok:",
         decks: {
@@ -352,6 +357,8 @@
         sub: "Complete boxed-set A4 sheets: Cover & Lore Booklet, World Map & Turn-Tracker Playmat, 7 Faction Dashboards, 42 Evolution Stat Cards, 7 Horsemen Relic Tiles, 8 Sense-Demon Cards, Rules & Tokens.",
         inkOn: "Ink-Saver: ON",
         inkOff: "Ink-Saver: OFF",
+        artOn: "Card Art: ON",
+        artOff: "Card Art: OFF",
         printBtn: "Print / Save PDF",
         filterLabel: "Included Decks:",
         decks: {
@@ -396,9 +403,13 @@
       },
     };
 
+    const HORSEMAN_SLUGS = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"];
+    const DEMON_SLUGS = ["v_eman", "hi_rd", "ari_s", "yell_owe", "const_aid", "soolee_th", "horelaa_th", "v_ale_ekor"];
+
     const state = {
       lang: localStorage.getItem("valendor_lang") || "hun",
       inkSaver: false,
+      cardArt: true,
       visible: { cover: true, playmat: true, dashboards: true, evos: true, relics: true, demons: true, rules: true },
     };
 
@@ -445,6 +456,8 @@
       document.body.classList.toggle("ink-saver", state.inkSaver);
       document.getElementById("kit-badge").textContent = u.badge;
       document.getElementById("kit-sub").textContent = u.sub;
+      const artBtn = document.getElementById("btn-card-art");
+      if (artBtn) artBtn.textContent = state.cardArt ? u.artOn : u.artOff;
       document.getElementById("btn-ink").textContent = state.inkSaver ? u.inkOn : u.inkOff;
       document.getElementById("btn-print").textContent = u.printBtn;
       document.getElementById("filter-label").textContent = u.filterLabel;
@@ -902,7 +915,15 @@
               <article class="cut-card bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
                   <div class="flex items-center gap-2.5">
-                    <span class="accent-bar w-3 h-8 rounded-full shrink-0" style="background:${r.accent}"></span>
+                    <span class="accent-bar w-3 h-10 rounded-full shrink-0" style="background:${r.accent}"></span>
+                    ${
+                      state.cardArt
+                        ? `<div class="flex items-center gap-1 shrink-0">
+                             <img src="/assets/portraits/evos/${r.id}_lv1.jpg" alt="${esc(r.name)} Lv1" class="booklet-art w-9 h-12 rounded-md object-cover border border-[var(--card-border)] bg-[var(--background)]" />
+                             <img src="/assets/portraits/evos/${r.id}_lv6.jpg" alt="${esc(r.name)} Lv6" class="booklet-art w-9 h-12 rounded-md object-cover border border-[var(--primary)] bg-[var(--background)]" />
+                           </div>`
+                        : ""
+                    }
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
                         <h3 class="text-base font-bold">${esc(r.name)}</h3>
@@ -944,8 +965,12 @@
                   <div class="text-xs font-semibold print-muted text-[var(--muted-foreground)]">${esc(u.relicSlots)}</div>
                   <div class="grid grid-cols-7 gap-1.5 text-center text-xs">
                     ${slotNames.map((sn, i) => `
-                      <div class="print-box border border-dashed border-[var(--border)] rounded-lg py-2 px-1 bg-[var(--content)]">
-                        <div class="font-mono text-[var(--muted-foreground)] print-muted">0${i + 1}</div>
+                      <div class="print-box border border-dashed border-[var(--border)] rounded-lg py-1.5 px-1 bg-[var(--content)] space-y-1">
+                        ${
+                          state.cardArt
+                            ? `<img src="/assets/portraits/relics/${HORSEMAN_SLUGS[i]}.jpg" alt="${esc(sn)}" class="booklet-art w-9 h-9 mx-auto rounded object-cover opacity-75" />`
+                            : `<div class="font-mono text-[var(--muted-foreground)] print-muted">0${i + 1}</div>`
+                        }
                         <div class="font-medium truncate">${esc(sn)}</div>
                       </div>
                     `).join("")}
@@ -967,7 +992,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             ${allCards.map(({ race, evo, s }) => `
               <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2 text-xs">
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-1 pb-1 border-b border-[var(--card-border)]">
                     <span class="font-bold flex items-center gap-1.5">
                       <span class="accent-bar w-2 h-2 rounded-full inline-block" style="background:${race.accent}"></span>
@@ -975,6 +1000,13 @@
                     </span>
                     <span class="font-mono font-bold">${esc(u.power)} ${s.pwr}</span>
                   </div>
+                  ${
+                    state.cardArt
+                      ? `<div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-36 flex items-center justify-center">
+                           <img src="/assets/portraits/evos/${race.id}_lv${evo.lv}.jpg" alt="${esc(t(evo.name))}" loading="lazy" class="booklet-art h-full w-auto object-contain block" />
+                         </div>`
+                      : ""
+                  }
                   <div class="flex items-baseline justify-between gap-1">
                     <span class="text-sm font-bold">${esc(t(evo.name))}</span>
                     <span class="print-muted text-[var(--muted-foreground)]">${esc(t(evo.form))}</span>
@@ -1009,13 +1041,23 @@
         <section class="sheet-section space-y-3">
           <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secRelics)}</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-            ${HORSEMEN.map((h) => `
+            ${HORSEMEN.map((h) => {
+              const slug = HORSEMAN_SLUGS[h.id - 1];
+              return `
               <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2">
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-1 pb-1 border-b border-[var(--card-border)]">
                     <span class="font-bold">0${h.id} · ${esc(t(h.name))}</span>
                     <span class="print-box px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--content)]">${esc(t(h.color))}</span>
                   </div>
+                  ${
+                    state.cardArt
+                      ? `<div class="grid grid-cols-2 gap-1.5">
+                           <img src="/assets/portraits/relics/${slug}.jpg" alt="${esc(t(h.slot))}" loading="lazy" class="booklet-art w-full h-24 rounded-md object-contain bg-[var(--background)] border border-[var(--card-border)]" />
+                           <img src="/assets/portraits/horsemen/${slug}.jpg" alt="${esc(t(h.name))}" loading="lazy" class="booklet-art w-full h-24 rounded-md object-contain bg-[var(--background)] border border-[var(--card-border)]" />
+                         </div>`
+                      : ""
+                  }
                   <div class="text-sm font-bold">${esc(t(h.slot))}</div>
                   <div class="print-muted text-[var(--muted-foreground)] italic">${esc(t(h.motif))}</div>
                 </div>
@@ -1024,7 +1066,8 @@
                   <div><strong>− ${esc(u.curse)}:</strong> ${esc(t(h.curse))}</div>
                 </div>
               </article>
-            `).join("")}
+            `;
+            }).join("")}
 
             <!-- 8th Tile: Set Bonus Reference -->
             <article class="cut-card bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-3 flex flex-col justify-between gap-2">
@@ -1042,12 +1085,15 @@
 
     function renderDemons() {
       const u = UI[state.lang];
+      const isHun = state.lang === "hun";
       return `
         <section class="sheet-section space-y-3">
           <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secDemons)}</h2>
           <div class="print-box bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 text-xs">${esc(u.unmaskNote)}</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            ${DEMONS.map((d) => `
+            ${DEMONS.map((d) => {
+              const slug = DEMON_SLUGS[d.idx - 1];
+              return `
               <article class="cut-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
                 <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
                   <div>
@@ -1059,6 +1105,24 @@
                     <div class="print-muted text-[var(--muted-foreground)] mt-1">${esc(t(d.el))}</div>
                   </div>
                 </div>
+                ${
+                  state.cardArt
+                    ? `<div class="grid grid-cols-3 gap-1.5 text-center">
+                         <div class="rounded-md overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+                           <img src="/assets/portraits/demons/${slug}_human.jpg" alt="${esc(d.name)} Human" loading="lazy" class="booklet-art w-full h-24 object-contain" />
+                           <div class="text-[10px] py-0.5 print-muted text-[var(--muted-foreground)]">${isHun ? "Emberi" : "Human"}</div>
+                         </div>
+                         <div class="rounded-md overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+                           <img src="/assets/portraits/demons/${slug}_other.jpg" alt="${esc(d.name)} Other-Race" loading="lazy" class="booklet-art w-full h-24 object-contain" />
+                           <div class="text-[10px] py-0.5 print-muted text-[var(--muted-foreground)]">${isHun ? "Más faj" : "Other-Race"}</div>
+                         </div>
+                         <div class="rounded-md overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+                           <img src="/assets/portraits/demons/${slug}_true.jpg" alt="${esc(d.name)} True Form" loading="lazy" class="booklet-art w-full h-24 object-contain" />
+                           <div class="text-[10px] py-0.5 print-muted text-[var(--muted-foreground)]">${isHun ? "Igazi alak" : "True Form"}</div>
+                         </div>
+                       </div>`
+                    : ""
+                }
                 <div class="print-muted text-[var(--muted-foreground)]">${esc(t(d.sins))}</div>
                 <div class="print-box p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
                   <strong>${esc(u.bossRule)}:</strong> ${esc(t(d.bossRule))}
@@ -1069,7 +1133,8 @@
                   <div><strong>${esc(u.otherGuise)}:</strong> ${esc(t(d.other))}</div>
                 </div>
               </article>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </section>
       `;
@@ -1173,6 +1238,8 @@
 
     document.getElementById("btn-hun").addEventListener("click", () => { state.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
     document.getElementById("btn-eng").addEventListener("click", () => { state.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
+    const cardArtBtn = document.getElementById("btn-card-art");
+    if (cardArtBtn) cardArtBtn.addEventListener("click", () => { state.cardArt = !state.cardArt; render(); });
     document.getElementById("btn-ink").addEventListener("click", () => { state.inkSaver = !state.inkSaver; render(); });
     document.getElementById("btn-print").addEventListener("click", () => { window.print(); });
     document.addEventListener("click", (e) => {

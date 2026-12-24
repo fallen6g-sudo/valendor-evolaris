@@ -1325,12 +1325,16 @@
       }
 
       const accents = ["var(--chart-1)", "var(--error)", "var(--muted-foreground)", "var(--warning)", "var(--chart-4)", "var(--chart-2)", "var(--success)"];
+      const hmSlugs = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"];
 
       return `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           ${list
             .map((h) => {
               const bar = accents[(h.index - 1) % accents.length];
+              const slug = hmSlugs[h.index - 1] || "pestilence";
+              const hmImg = `/assets/portraits/horsemen/${slug}.jpg`;
+              const relImg = `/assets/portraits/relics/${slug}.jpg`;
               return `
                 <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3" style="border-left: 4px solid ${bar}">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1342,6 +1346,16 @@
                       <span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(h.color))}</span>
                       <span class="px-2.5 py-0.5 rounded-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${esc(t(h.wearable_item))}</span>
                     </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" data-zoom-src="${hmImg}" data-zoom-title="${esc(t(h.name))} — ${state.lang === "hun" ? "A 7 Lovas egyike" : "One of the 7 Horsemen"}" data-zoom-sub="${esc(t(h.symbol))}"
+                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-40 group block">
+                      <img src="${hmImg}" alt="${esc(t(h.name))}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
+                    </button>
+                    <button type="button" data-zoom-src="${relImg}" data-zoom-title="${esc(t(h.wearable_item))} (${esc(t(h.name))})" data-zoom-sub="${esc(t(h.item_motif))}"
+                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-40 group block">
+                      <img src="${relImg}" alt="${esc(t(h.wearable_item))}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
+                    </button>
                   </div>
                   <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed italic bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
                     &ldquo;${esc(t(h.description))}&rdquo;

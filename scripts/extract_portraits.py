@@ -20,6 +20,18 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "public" / "assets"
 EVO_OUT = ASSETS / "portraits" / "evos"
 DEMON_OUT = ASSETS / "portraits" / "demons"
+HORSEMEN_OUT = ASSETS / "portraits" / "horsemen"
+RELICS_OUT = ASSETS / "portraits" / "relics"
+
+HORSEMAN_IDS = [
+    "pestilence",
+    "war",
+    "famine",
+    "calamity",
+    "madness",
+    "liar",
+    "death",
+]
 
 EVO_SHEETS = [
     ("aerithar", ASSETS / "07_Evolution_Aerithar.jpg"),
@@ -204,46 +216,100 @@ def extract_demons():
     return count
 
 
-def build_verification_sheet(out_file: Path):
-    """Build a visual verification mosaic of sample evo & demon portraits."""
-    # Top 2 rows: Aerithar Lv1-6 + Drahmari Lv1-6; Bottom 2 rows: V'eman & Yell"Owe 3 forms + Gorhun Lv1/Lv6
-    samples = [
-        EVO_OUT / "aerithar_lv1.jpg",
-        EVO_OUT / "aerithar_lv3.jpg",
-        EVO_OUT / "aerithar_lv5.jpg",
-        EVO_OUT / "aerithar_lv6.jpg",
-        EVO_OUT / "drahmari_lv1.jpg",
-        EVO_OUT / "drahmari_lv6.jpg",
-        EVO_OUT / "gorhun_lv1.jpg",
-        EVO_OUT / "gorhun_lv6.jpg",
-        EVO_OUT / "xerian_lv4.jpg",
-        EVO_OUT / "stelmar_lv6.jpg",
-        EVO_OUT / "heliark_lv6.jpg",
-        EVO_OUT / "paraloid_lv6.jpg",
-        DEMON_OUT / "v_eman_human.jpg",
-        DEMON_OUT / "v_eman_other.jpg",
-        DEMON_OUT / "v_eman_true.jpg",
-        DEMON_OUT / "yell_owe_human.jpg",
-        DEMON_OUT / "yell_owe_other.jpg",
-        DEMON_OUT / "yell_owe_true.jpg",
-    ]
-    cols, rows = 6, 3
-    tw, th = 220, 270
+def detect_parchment_spans(arr: np.ndarray, y0: int, y1: int, min_width: int = 50):
+    band = arr[y0:y1, :, :]
+    r = band[:, :, 0].astype(int)
+    g = band[:, :, 1].astype(int)
+    b = band[:, :, 2].astype(int)
+    parchment = (r > 170) & (g > 155) & (b > 115) & ((r - b) > 20)
+    hits = parchment.sum(axis=0) > 10
+    spans = []
+    in_s = False
+    start = 0
+    for x in range(len(hits)):
+        if hits[x] and not in_s:
+            in_s = True
+            start = x
+        elif not hits[x] and in_s:
+            in_s = False
+            if x - start >= min_width:
+                spans.append((start, x))
+    if in_s and len(hits) - start >= min_width:
+        spans.append((start, len(hits)))
+    return spans
+
+
+def extract_horsemen_and_relics():
+    HORSEMEN_OUT.mkdir(parents=True, exist_ok=True)
+    RELICS_OUT.mkdir(parents=True, exist_ok=True)
+    total = 0
+
+    for out_dir, fname, target_sz in [
+        (HORSEMEN_OUT, "04_Horsemen_Portraits.jpg", (360, 360)),
+        (RELICS_OUT, "03_Horsemen_Relics.jpg", (340, 340)),
+    ]:
+        im = Image.open(ASSETS / fname).convert("RGB")
+        w, h = im.size
+        arr = np.array(im)
+
+        # Top row: 4 items (0..3)
+        top_spans = detect_parchment_spans(arr, 360, 412, min_width=45)
+        if len(top_spans) == 4:
+            tc = [int((a + b) / 2) for a, b in top_spans]
+        else:
+            tc = [208, 514, 825, 1134]
+        t_bounds = [46]
+        for i in range(3):
+            t_bounds.append(int((tc[i] + tc[i + 1]) / 2))
+        t_bounds.append(w - 46)
+
+        for i in range(4):
+            crop = im.crop((t_bounds[i], 102, t_bounds[i + 1], 418))
+            card = fit_portrait_card(crop, target_size=target_sz)
+            card.save(out_dir / f"{HORSEMAN_IDS[i]}.jpg", "JPEG", quality=90, optimize=True)
+            total += 1
+
+        # Bottom row: 3 items centered (4..6)
+        bot_spans = detect_parchment_spans(arr, 668, 720, min_width=45)
+        if len(bot_spans) == 3:
+            bc = [int((a + b) / 2) for a, b in bot_spans]
+        else:
+            bc = [356, 672, 988]
+        half_gap = int((bc[1] - bc[0]) / 2)
+        b_bounds = [
+            max(46, bc[0] - half_gap),
+            int((bc[0] + bc[1]) / 2),
+            int((bc[1] + bc[2]) / 2),
+            min(w - 46, bc[2] + half_gap),
+        ]
+        for j in range(3):
+            crop = im.crop((b_bounds[j], 416, b_bounds[j + 1], 726))
+            card = fit_portrait_card(crop, target_size=target_sz)
+            card.save(out_dir / f"{HORSEMAN_IDS[4 + j]}.jpg", "JPEG", quality=90, optimize=True)
+            total += 1
+
+    return total
+
+
+def build_horsemen_relics_mosaic(out_file: Path):
+    items = [HORSEMEN_OUT / f"{hid}.jpg" for hid in HORSEMAN_IDS] + [RELICS_OUT / f"{hid}.jpg" for hid in HORSEMAN_IDS]
+    cols, rows = 7, 2
+    tw, th = 200, 200
     sheet = Image.new("RGB", (cols * tw, rows * th), (18, 22, 28))
-    for i, p in enumerate(samples):
+    for i, p in enumerate(items):
         im = ImageOps.contain(Image.open(p), (tw - 8, th - 8))
         r, c = divmod(i, cols)
-        ox = c * tw + (tw - im.width) // 2
-        oy = r * th + (th - im.height) // 2
-        sheet.paste(im, (ox, oy))
+        sheet.paste(im, (c * tw + (tw - im.width) // 2, r * th + (th - im.height) // 2))
     sheet.save(out_file, "JPEG", quality=88)
 
 
 if __name__ == "__main__":
     n_evo = extract_evolutions()
     n_dem = extract_demons()
+    n_hr = extract_horsemen_and_relics()
     print(f"Extracted {n_evo} evolution portraits -> {EVO_OUT}")
     print(f"Extracted {n_dem} sense-demon form portraits -> {DEMON_OUT}")
-    print(f"Total standalone portraits: {n_evo + n_dem}")
-    build_verification_sheet(Path("/tmp/portraits_verify.jpg"))
-    print("Wrote verification mosaic -> /tmp/portraits_verify.jpg")
+    print(f"Extracted {n_hr} horsemen & relic portraits -> {HORSEMEN_OUT} & {RELICS_OUT}")
+    print(f"Total standalone portraits: {n_evo + n_dem + n_hr}")
+    build_horsemen_relics_mosaic(Path("/tmp/horsemen_relics_verify.jpg"))
+    print("Wrote verification mosaic -> /tmp/horsemen_relics_verify.jpg")

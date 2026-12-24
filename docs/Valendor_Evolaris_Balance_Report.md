@@ -12,31 +12,34 @@
    - *Fix:* Added smooth armor-growth compensation (`defComp = 1 + (mult - 1) × 0.14`) and meaningful Ambush opening pressure (`24%` Max HP ambush strike + enemy opening Shield), creating positive Unmask Deltas across all 8/8 Sense-Demons.
 3. **Class Kit Outliers — Gorhûn & Drahmari (Fixed):**
    - **Gorhûn:** Added Earth/Matter `DEF + MAG` synergy (`Tectonic Earth Surge`) to `magic1` so Earth tanks never draw a dead elemental card.
-   - **Drahmari:** Added direct flame strike (`0.75 × ATK`), vitality siphon (`16%` Max HP), and `Chaos` crit Burn ignition to `Steal`, raising Drahmari from `13%` vs Beme / `17%` vs Horsemen to `72%` / `83%` while preserving its blazing `1.7–3.1` turn glass-cannon pace.
+   - **Drahmari:** Added direct flame strike (`0.75 × ATK`), vitality siphon (`16%` Max HP), and `Chaos` crit Burn ignition to `Steal`, while preserving its blazing `1.8–2.9` turn glass-cannon pace.
+4. **Expanded 42-Card Faction Signature Pool Re-Calibration (Fixed):**
+   - Added **42 unique tier-unlocked signature cards** (`6` per race × `7` races, growing decks from `7` cards at Lv 1 to `12` cards at Lv 6).
+   - Re-calibrated `getTierEnemyBaseline(kind)` (`defComp` `0.14` → `0.165`, modest boss HP/ATK scaling) so the expanded signature kits feel powerful without flattening boss tension or Unmasking stakes.
 
-## 2. Verified Post-Tuning Telemetry (3,220 Battles)
+## 2. Verified Post-Tuning Telemetry (3,220 Battles · 42 Signature Cards Active)
 
 | Race | Wild Fauna | Demon (Unmasked) | Demon (Ambushed) | Horseman | Beme (Lv 6) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Aerithar** | 100% (2.9t) | 97% (4.3t) | 82% (4.7t) | 55% (6.2t) | 72% (4.7t) |
-| **Gorhûn** | 100% (3.3t) | 100% (5.5t) | 98% (6.0t) | 100% (7.7t) | 98% (7.5t) |
-| **Drahmari** | 100% (1.7t) | 97% (2.5t) | 87% (2.8t) | 83% (3.1t) | 72% (3.1t) |
-| **Xerián** | 100% (3.2t) | 100% (4.4t) | 98% (4.6t) | 100% (5.9t) | 98% (5.0t) |
-| **Stelmar** | 100% (3.4t) | 100% (5.2t) | 100% (5.5t) | 97% (7.6t) | 100% (6.0t) |
-| **Heliark** | 100% (2.8t) | 100% (4.2t) | 83% (4.3t) | 87% (5.8t) | 85% (4.9t) |
-| **Paraloid (NG+)** | 100% (2.4t) | 100% (3.4t) | 98% (4.0t) | 95% (5.5t) | 100% (4.2t) |
+| **Aerithar** | 100% (2.6t) | 87% (3.9t) | 75% (3.9t) | 62% (5.2t) | 75% (4.3t) |
+| **Gorhûn** | 100% (3.2t) | 100% (5.1t) | 100% (5.8t) | 100% (7.4t) | 100% (7.4t) |
+| **Drahmari** | 100% (1.8t) | 98% (2.4t) | 88% (2.6t) | 83% (2.9t) | 52% (2.8t) |
+| **Xerián** | 100% (2.8t) | 100% (4.0t) | 93% (4.2t) | 98% (5.0t) | 98% (4.4t) |
+| **Stelmar** | 100% (3.4t) | 100% (5.3t) | 92% (5.8t) | 98% (7.8t) | 100% (6.3t) |
+| **Heliark** | 100% (2.3t) | 98% (3.8t) | 92% (4.2t) | 85% (5.0t) | 85% (4.6t) |
+| **Paraloid (NG+)** | 100% (2.1t) | 100% (3.1t) | 95% (3.5t) | 100% (4.8t) | 100% (3.9t) |
 
 ## 3. Sense-Demon "Spot the Tell!" Unmask Impact (Lv 4 All-Race Average)
 
 | Sense-Demon | Latin Sin | Unmasked Win % | Ambushed Win % | Unmask Bonus |
 | :--- | :--- | :---: | :---: | :---: |
-| **V'eman** | Superbia | 94% | 86% | **+8%** |
-| **Hi'rd** | Avaritia | 89% | 84% | **+5%** |
-| **Ari's** | Luxuria | 90% | 76% | **+14%** |
-| **Yell"Owe** | Invidia | 91% | 74% | **+17%** |
-| **Const'aid** | Gula | 93% | 86% | **+7%** |
-| **Soolee'th** | Acedia | 91% | 86% | **+5%** |
-| **Horelaa'th** | Ira | 91% | 74% | **+17%** |
-| **V'Ale'Ekor** | Vanitas | 91% | 83% | **+8%** |
+| **V'eman** | Superbia | 90% | 87% | **+3%** |
+| **Hi'rd** | Avaritia | 97% | 79% | **+18%** |
+| **Ari's** | Luxuria | 93% | 83% | **+10%** |
+| **Yell"Owe** | Invidia | 97% | 83% | **+14%** |
+| **Const'aid** | Gula | 97% | 83% | **+14%** |
+| **Soolee'th** | Acedia | 94% | 86% | **+8%** |
+| **Horelaa'th** | Ira | 93% | 91% | **+2%** |
+| **V'Ale'Ekor** | Vanitas | 99% | 87% | **+12%** |
 
 Run `node scripts/simulate_balance.mjs` anytime to reproduce these results after future card or relic updates.

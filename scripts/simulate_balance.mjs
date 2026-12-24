@@ -128,13 +128,16 @@ function playBattleToCompletion(sim, maxTurns = 40) {
       }
       // Avoid 2nd consecutive attack under Soolee'th balance curse
       if (isBalanceCurse && c.consecAttacks >= 1) {
-        const aNonAtk = !['atk', 'heavy', 'mag'].includes(a.card.kind) ? 1 : 0;
-        const bNonAtk = !['atk', 'heavy', 'mag'].includes(b.card.kind) ? 1 : 0;
+        const aNonAtk = !(['atk', 'heavy', 'mag'].includes(a.card.kind) || (a.card.kind === 'sig' && a.card.power > 0)) ? 1 : 0;
+        const bNonAtk = !(['atk', 'heavy', 'mag'].includes(b.card.kind) || (b.card.kind === 'sig' && b.card.power > 0)) ? 1 : 0;
         if (aNonAtk !== bNonAtk) return bNonAtk - aNonAtk;
       }
       const priority = (x) => {
         if (x.card.kind === 'aroma') return -10;
         if (x.cost === 0) return 100;
+        if (x.card.kind === 'sig') {
+          return 74 + (x.card.sigLv || 1) * 2 + (x.card.stun || x.card.shatter ? 4 : 0);
+        }
         if (x.card.kind === 'skill') return 80;
         if (x.card.kind === 'heavy') return 70;
         if (x.card.kind === 'mag') return 68;
