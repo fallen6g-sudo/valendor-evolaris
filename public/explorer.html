@@ -682,10 +682,10 @@
 
             <!-- Selected Realm Lore Pin Dossier -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
-              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 flex items-center gap-3">
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 flex items-center gap-3.5">
                 <button type="button" data-zoom-src="${evoPortrait(selectedRace.id, 6)}" data-zoom-title="${esc(t(apex.name))} (Lv 6 · ${esc(selectedRace.name)})" data-zoom-sub="${esc(t(selectedRace.divine_domain))}"
-                  class="w-16 h-20 rounded-lg overflow-hidden border border-[var(--primary)] bg-[var(--background)] shrink-0 hover:opacity-90">
-                  <img src="${evoPortrait(selectedRace.id, 6)}" alt="${esc(t(apex.name))}" class="w-full h-full object-cover" />
+                  class="w-24 h-32 rounded-xl overflow-hidden border-2 border-[var(--primary)] bg-[var(--background)] shrink-0 hover:opacity-90 p-0.5">
+                  <img src="${evoPortrait(selectedRace.id, 6)}" alt="${esc(t(apex.name))}" class="w-full h-full object-contain" />
                 </button>
                 <div class="min-w-0 space-y-1">
                   <div class="font-bold text-sm text-[var(--foreground)]">${esc(pin.country)} · ${esc(selectedRace.name)}</div>
@@ -710,15 +710,15 @@
 
               <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
                 <div class="font-bold text-[var(--foreground)]">${isHun ? "Beépült Érzék-Démon (Más Fajú Álca)" : "Infiltrating Sense-Demon (Other-Race Guise)"}</div>
-                <div class="space-y-1.5">
+                <div class="space-y-2">
                   ${infiltratorObjs
                     .map(
                       (dm) => `
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
+                      <div class="flex items-center gap-2.5 min-w-0">
                         <button type="button" data-zoom-src="${demonPortrait(dm.id, "other")}" data-zoom-title="${esc(dm.name)} — ${isHun ? "Más Fajú Álca" : "Other-Race Guise"}" data-zoom-sub="${esc(t(dm.forms.other_race_guise))}"
-                          class="w-10 h-11 rounded-md overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0 hover:border-[var(--primary)]">
-                          <img src="${demonPortrait(dm.id, "other")}" alt="${esc(dm.name)} Other-Race Guise" class="w-full h-full object-cover" />
+                          class="w-16 h-20 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0 hover:border-[var(--primary)] p-0.5">
+                          <img src="${demonPortrait(dm.id, "other")}" alt="${esc(dm.name)} Other-Race Guise" class="w-full h-full object-contain" />
                         </button>
                         <div class="min-w-0">
                           <div class="font-bold text-[var(--foreground)] truncate">${esc(dm.name)} <span class="font-normal text-[var(--muted-foreground)]">(${esc(dm.latin)})</span></div>
@@ -861,12 +861,12 @@
               qHit ? "border-[var(--primary)]" : "border-[var(--card-border)]"
             }">
               <button type="button" data-zoom-src="${portraitSrc}" data-zoom-title="${esc(t(evo.name))} (${esc(race.name)} · Lv ${evo.level})" data-zoom-sub="${esc(t(evo.form))} · ${esc(t(evo.mount))}"
-                class="group relative w-full h-56 bg-[var(--background)] border-b border-[var(--card-border)] overflow-hidden block">
+                class="group relative w-full h-80 sm:h-96 bg-[var(--background)] border-b border-[var(--card-border)] overflow-hidden block p-2">
                 <img src="${portraitSrc}" alt="${esc(t(evo.name))} (${esc(t(evo.form))})" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
-                <span class="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--card)]/90 text-[var(--foreground)] border border-[var(--border)]">
+                <span class="absolute top-2.5 left-2.5 text-xs font-bold px-2.5 py-0.5 rounded-md bg-[var(--card)]/90 text-[var(--foreground)] border border-[var(--border)]">
                   ${esc(u.levelPrefix)} ${evo.level} · &times;${s.tier_multiplier}
                 </span>
-                <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                <span class="absolute bottom-2.5 right-2.5 text-xs px-2 py-0.5 rounded-md bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
                   🔍
                 </span>
               </button>
@@ -955,7 +955,7 @@
 
           <div class="space-y-2.5">
             <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(u.evoTrack)}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               ${evoCards}
             </div>
           </div>
@@ -1007,42 +1007,44 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             ${visibleRaces
               .map((r) => {
                 const evo = r.evolutions[lvl - 1];
                 const s = evo.stats;
                 const accent = RACE_ACCENT[r.id] || "var(--primary)";
+                const pSrc = evoPortrait(r.id, lvl);
                 return `
-                  <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5 hover:border-[var(--primary)] cursor-pointer" data-open-race="${r.id}">
-                    <div class="flex items-center justify-between gap-2.5">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${evoPortrait(r.id, lvl)}" alt="${esc(t(evo.name))}" class="w-12 h-16 rounded-lg object-cover border border-[var(--card-border)] bg-[var(--background)] shrink-0" />
-                        <div class="min-w-0">
-                          <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent}"></span>
-                            <h3 class="text-sm font-bold text-[var(--foreground)] truncate">${esc(r.name)}</h3>
-                            <span class="text-xs text-[var(--muted-foreground)] truncate">· ${esc(t(evo.name))}</span>
-                          </div>
-                          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(t(evo.form))} · ${esc(fmtYears(evo.lifespan_years))}</div>
+                  <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col hover:border-[var(--primary)]">
+                    <button type="button" data-zoom-src="${pSrc}" data-zoom-title="${esc(t(evo.name))} (${esc(r.name)} · Lv ${lvl})" data-zoom-sub="${esc(t(evo.form))} · ${esc(t(evo.mount))}"
+                      class="w-full h-64 bg-[var(--background)] border-b border-[var(--card-border)] p-2 block group relative">
+                      <img src="${pSrc}" alt="${esc(t(evo.name))}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
+                      <span class="absolute top-2 right-2 text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--card)]/90 border border-[var(--border)]">${s.power_rating}</span>
+                    </button>
+                    <div class="p-3.5 space-y-2.5 cursor-pointer flex-1" data-open-race="${r.id}">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accent}"></span>
+                          <h3 class="text-sm font-bold text-[var(--foreground)] truncate">${esc(r.name)}</h3>
+                          <span class="text-xs text-[var(--muted-foreground)] truncate">· ${esc(t(evo.name))}</span>
                         </div>
+                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(t(evo.form))} · ${esc(fmtYears(evo.lifespan_years))}</div>
                       </div>
-                      <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] shrink-0">${s.power_rating}</span>
+                      <div class="space-y-1.5">
+                        ${barRow("HP", s.hp, maxVals.hp, "var(--success)")}
+                        ${barRow("ATK", s.atk, maxVals.atk, "var(--error)")}
+                        ${barRow("MAG", s.mag_psy, maxVals.mag_psy, "var(--primary)")}
+                        ${barRow("DEF", s.def, maxVals.def, "var(--warning)")}
+                        ${barRow("SPD", s.spd, maxVals.spd, "var(--chart-1)")}
+                      </div>
+                      ${
+                        lvl > 1
+                          ? `<div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+                              <span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}
+                            </div>`
+                          : ""
+                      }
                     </div>
-                    <div class="space-y-1.5">
-                      ${barRow("HP", s.hp, maxVals.hp, "var(--success)")}
-                      ${barRow("ATK", s.atk, maxVals.atk, "var(--error)")}
-                      ${barRow("MAG", s.mag_psy, maxVals.mag_psy, "var(--primary)")}
-                      ${barRow("DEF", s.def, maxVals.def, "var(--warning)")}
-                      ${barRow("SPD", s.spd, maxVals.spd, "var(--chart-1)")}
-                    </div>
-                    ${
-                      lvl > 1
-                        ? `<div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
-                            <span class="font-medium text-[var(--foreground)]">${esc(u.evoCost)}:</span> ${esc(t(evo.evolution_cost.currency_label))} · ${esc(t(evo.evolution_cost.materials_label))}
-                          </div>`
-                        : ""
-                    }
                   </article>
                 `;
               })
@@ -1243,21 +1245,21 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-4 gap-2 items-center">
+              <div class="grid grid-cols-4 gap-2.5 items-center">
                 <button type="button" data-zoom-src="${mainImg}" data-zoom-title="${esc(d.name)} — ${esc(formLabels[activeForm])}" data-zoom-sub="${esc(formCaption)}"
-                  class="col-span-3 relative h-56 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] block group">
+                  class="col-span-3 relative h-80 sm:h-96 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] block group p-2">
                   <img src="${mainImg}" alt="${esc(d.name)} ${esc(formLabels[activeForm])}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
-                  <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">🔍</span>
+                  <span class="absolute bottom-2.5 right-2.5 text-xs px-2 py-0.5 rounded-md bg-[var(--card)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">🔍</span>
                 </button>
-                <div class="flex flex-col gap-1.5">
+                <div class="flex flex-col gap-2">
                   ${["human", "other", "true"]
                     .map(
                       (fk) => `
                     <button type="button" data-demon-form-id="${d.id}" data-demon-form="${fk}"
-                      class="rounded-lg overflow-hidden border-2 transition-colors bg-[var(--content)] ${
+                      class="rounded-lg overflow-hidden border-2 transition-colors bg-[var(--content)] p-1 ${
                         activeForm === fk ? "border-[var(--primary)]" : "border-[var(--card-border)] opacity-75 hover:opacity-100"
                       }" title="${esc(formLabels[fk])}">
-                      <img src="${demonPortrait(d.id, fk)}" alt="${esc(d.name)} ${esc(formLabels[fk])}" loading="lazy" class="w-full h-[68px] object-cover block" />
+                      <img src="${demonPortrait(d.id, fk)}" alt="${esc(d.name)} ${esc(formLabels[fk])}" loading="lazy" class="w-full h-24 object-contain block" />
                     </button>
                   `
                     )
@@ -1312,7 +1314,7 @@
         })
         .join("");
 
-      return `${filterBar}<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${cards}</div>`;
+      return `${filterBar}<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</div>`;
     }
 
     function renderHorsemen() {
@@ -1328,7 +1330,7 @@
       const hmSlugs = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"];
 
       return `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${list
             .map((h) => {
               const bar = accents[(h.index - 1) % accents.length];
@@ -1347,13 +1349,13 @@
                       <span class="px-2.5 py-0.5 rounded-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${esc(t(h.wearable_item))}</span>
                     </div>
                   </div>
-                  <div class="grid grid-cols-2 gap-2.5">
+                  <div class="grid grid-cols-2 gap-3">
                     <button type="button" data-zoom-src="${hmImg}" data-zoom-title="${esc(t(h.name))} — ${state.lang === "hun" ? "A 7 Lovas egyike" : "One of the 7 Horsemen"}" data-zoom-sub="${esc(t(h.symbol))}"
-                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-40 group block">
+                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-60 sm:h-64 p-1.5 group block">
                       <img src="${hmImg}" alt="${esc(t(h.name))}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
                     </button>
                     <button type="button" data-zoom-src="${relImg}" data-zoom-title="${esc(t(h.wearable_item))} (${esc(t(h.name))})" data-zoom-sub="${esc(t(h.item_motif))}"
-                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-40 group block">
+                      class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-60 sm:h-64 p-1.5 group block">
                       <img src="${relImg}" alt="${esc(t(h.wearable_item))}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
                     </button>
                   </div>
@@ -1432,17 +1434,17 @@
       }
       const z = state.zoomPortrait;
       host.innerHTML = `
-        <div id="portrait-backdrop" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div class="max-w-lg w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+        <div id="portrait-backdrop" class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+          <div class="max-w-3xl w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
             <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="text-sm font-bold text-[var(--foreground)] truncate">${esc(z.title)}</div>
+                <div class="text-base font-bold text-[var(--foreground)] truncate">${esc(z.title)}</div>
                 ${z.subtitle ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${esc(z.subtitle)}</div>` : ""}
               </div>
-              <button type="button" id="btn-close-zoom" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-bold">&times;</button>
+              <button type="button" id="btn-close-zoom" class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-bold">&times;</button>
             </div>
             <div class="p-4 bg-[var(--background)] flex items-center justify-center">
-              <img src="${esc(z.src)}" alt="${esc(z.title)}" class="max-h-[72vh] w-auto object-contain rounded-xl" />
+              <img src="${esc(z.src)}" alt="${esc(z.title)}" class="max-h-[82vh] w-auto object-contain rounded-xl" />
             </div>
           </div>
         </div>

@@ -74,6 +74,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <div id="cloud-header" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-ambient" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-sfx" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-restart" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5" role="group" aria-label="Language">
@@ -95,6 +96,9 @@
 
   <!-- Live Deck Inspector Modal -->
   <div id="deck-modal"></div>
+
+  <!-- Full-Screen Character Portrait Lightbox -->
+  <div id="play-lightbox"></div>
 
   <script>
     // =========================================================================
@@ -702,6 +706,107 @@
       },
     };
 
+    // 7-Realm Ambient Soundscape Synthesizer (Headless-Safe, Zero External Audio)
+    const AMBIENT = {
+      enabled: false,
+      realm: "Elareth",
+      ctx: null,
+      master: null,
+      nodes: [],
+      pulseTimer: null,
+      PROFILES: {
+        Elareth:    { root: 220.0, chord: [220.0, 329.63, 440.0, 659.25], wave: "sine",     lfo: 0.14, chime: [587.33, 659.25, 880.0] },
+        Gorventhar: { root: 110.0, chord: [110.0, 164.81, 220.0, 293.66], wave: "triangle", lfo: 0.08, chime: [220.0, 293.66, 329.63] },
+        Khelldomar: { root: 146.83, chord: [146.83, 220.0, 277.18, 329.63], wave: "sawtooth", lfo: 0.22, chime: [293.66, 369.99, 440.0] },
+        Evoxira:    { root: 196.0, chord: [196.0, 246.94, 293.66, 392.0], wave: "sine",     lfo: 0.18, chime: [392.0, 493.88, 587.33, 783.99] },
+        Drahquloth: { root: 123.47, chord: [123.47, 146.83, 185.0, 246.94], wave: "triangle", lfo: 0.09, chime: [246.94, 293.66, 369.99] },
+        Cealmyra:   { root: 261.63, chord: [261.63, 329.63, 392.0, 523.25], wave: "sine",     lfo: 0.12, chime: [523.25, 659.25, 783.99, 1046.5] },
+        Valendor:   { root: 246.94, chord: [246.94, 369.99, 493.88, 739.99], wave: "sine",     lfo: 0.16, chime: [739.99, 987.77, 1174.66] },
+      },
+      stop() {
+        try {
+          if (this.pulseTimer) { clearInterval(this.pulseTimer); this.pulseTimer = null; }
+          for (const n of this.nodes) { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (_e) {} }
+          this.nodes = [];
+          if (this.master) { try { this.master.disconnect(); } catch (_e) {} this.master = null; }
+        } catch (_e) {}
+      },
+      start(realmName) {
+        if (realmName) this.realm = realmName;
+        if (!this.enabled || typeof window === "undefined") return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          this.stop();
+          if (!this.ctx) this.ctx = new AC();
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          const ctx = this.ctx;
+          const prof = this.PROFILES[this.realm] || this.PROFILES.Elareth;
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0.032, ctx.currentTime + 1.2);
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(prof.wave === "sawtooth" ? 420 : 900, ctx.currentTime);
+          filter.connect(master);
+          master.connect(ctx.destination);
+          this.master = master;
+          this.nodes.push(filter);
+
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(prof.lfo, ctx.currentTime);
+          lfoGain.gain.setValueAtTime(0.008, ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(master.gain);
+          lfo.start();
+          this.nodes.push(lfo, lfoGain);
+
+          prof.chord.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = idx === 0 ? "sine" : prof.wave;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            osc.detune.setValueAtTime((idx - 1.5) * 4, ctx.currentTime);
+            g.gain.setValueAtTime(idx === 0 ? 0.42 : 0.22, ctx.currentTime);
+            osc.connect(g);
+            g.connect(filter);
+            osc.start();
+            this.nodes.push(osc, g);
+          });
+
+          this.pulseTimer = setInterval(() => {
+            if (!this.enabled || !this.ctx || !this.master) return;
+            try {
+              const note = prof.chime[Math.floor(Math.random() * prof.chime.length)];
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              const t0 = this.ctx.currentTime;
+              o.type = "sine";
+              o.frequency.setValueAtTime(note, t0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(0.014, t0 + 0.35);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.start(t0);
+              o.stop(t0 + 2.5);
+            } catch (_e) {}
+          }, 3600);
+        } catch (_e) {}
+      },
+      setRealm(realmName) {
+        if (!realmName || realmName === this.realm) return;
+        this.realm = realmName;
+        if (this.enabled) this.start(realmName);
+      },
+      toggle(realmName) {
+        this.enabled = !this.enabled;
+        if (this.enabled) this.start(realmName || this.realm);
+        else this.stop();
+      },
+    };
+
     // =========================================================================
     // UI DICTIONARY
     // =========================================================================
@@ -868,6 +973,7 @@
       showLeaderboard: false,
       showCodex: false,
       showDeck: false,
+      zoomPortrait: null,
       codexTab: "fauna", // fauna | demons | relics | domains
       codexDemonForm: "true", // human | other | true
       lbFilter: "all", // all | paraloid
@@ -1171,6 +1277,7 @@
           : `${G.race.evos[0].name} (${t(G.race.evos[0].form)}) departs from ${G.race.country}.`,
       ];
       recordRealmVisit(G.currentRealm);
+      AMBIENT.setRealm(G.currentRealm);
       G.screen = "hub";
       SFX.play("travel");
       render();
@@ -1182,6 +1289,7 @@
         if (G.level >= 6) {
           G.currentRealm = "Valendor";
           recordRealmVisit("Valendor");
+          AMBIENT.setRealm("Valendor");
           recordDomainUnlock(G.race.id);
           recordDomainUnlock("paraloid");
           G.screen = "endgame";
@@ -1199,6 +1307,7 @@
       }
       G.currentRealm = country;
       recordRealmVisit(country);
+      AMBIENT.setRealm(country);
       const st = getStats();
       const biome = getCurrentBiome();
       pushLog(
@@ -2402,6 +2511,12 @@
       const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
       document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "hun" ? active : idle}`;
       document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "eng" ? active : idle}`;
+      const ambBtn = document.getElementById("btn-ambient");
+      if (ambBtn) {
+        ambBtn.textContent = AMBIENT.enabled
+          ? G.lang === "hun" ? `🎵 Zene: ${AMBIENT.realm}` : `🎵 Ambience: ${AMBIENT.realm}`
+          : G.lang === "hun" ? "🎵 Zene: Ki" : "🎵 Ambience: Off";
+      }
       const sfxBtn = document.getElementById("btn-sfx");
       if (sfxBtn) {
         sfxBtn.textContent = SFX.enabled
@@ -2459,12 +2574,22 @@
               </div>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             ${available
               .map((r) => `
                 <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col justify-between hover:border-[var(--primary)]">
-                  <div class="aspect-video w-full overflow-hidden bg-[var(--card)] border-b border-[var(--card-border)]">
-                    <img src="${ART_MAP.evos[r.id]}" alt="${esc(r.name)} Evolution Lineup" loading="lazy" class="w-full h-full object-cover" />
+                  <div class="grid grid-cols-2 gap-1 bg-[var(--background)] border-b border-[var(--card-border)] p-2">
+                    <button type="button" data-zoom-src="${evoPortrait(r.id, 1)}" data-zoom-title="${esc(r.name)} · Lv 1 ${esc(r.evos[0].name)}" data-zoom-sub="${esc(t(r.evos[0].form))}"
+                      class="h-44 rounded-lg overflow-hidden bg-[var(--card)]/50 p-1 block group">
+                      <img src="${evoPortrait(r.id, 1)}" alt="${esc(r.name)} Lv1" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+                    </button>
+                    <button type="button" data-zoom-src="${evoPortrait(r.id, 6)}" data-zoom-title="${esc(r.name)} · Lv 6 ${esc(r.evos[5].name)}" data-zoom-sub="${esc(t(r.divineDomain))}"
+                      class="h-44 rounded-lg overflow-hidden bg-[var(--card)]/50 p-1 block group">
+                      <img src="${evoPortrait(r.id, 6)}" alt="${esc(r.name)} Lv6" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+                    </button>
+                  </div>
+                  <div class="aspect-video w-full overflow-hidden bg-[var(--background)] border-b border-[var(--card-border)]">
+                    <img src="${ART_MAP.evos[r.id]}" alt="${esc(r.name)} Evolution Lineup" loading="lazy" class="w-full h-full object-contain" />
                   </div>
                   <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
                     <div class="space-y-2">
@@ -2476,7 +2601,7 @@
                         <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(t(r.element))}</span>
                       </div>
                       <div class="text-xs text-[var(--muted-foreground)]">
-                        ${esc(r.country)} · Lv1 <strong>${esc(r.evos[0].name)}</strong> (${esc(t(r.evos[0].form))})
+                        ${esc(r.country)} · Lv1 <strong>${esc(r.evos[0].name)}</strong> (${esc(t(r.evos[0].form))}) → Lv6 <strong>${esc(r.evos[5].name)}</strong>
                       </div>
                       <div class="grid grid-cols-5 gap-1 text-center text-xs font-mono tabular-nums bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-1.5">
                         <div><div class="text-[var(--muted-foreground)]">HP</div><div class="font-semibold">${r.base.hp}</div></div>
@@ -2510,6 +2635,7 @@
       const evoSheet = ART_MAP.evos[G.race.id];
       const pFx = G.screen === "combat" && G.combat && G.combat.fx ? G.combat.fx : null;
       const barAnim = pFx && pFx.playerAnim ? pFx.playerAnim : G.ascendFx ? "anim-ascend" : "";
+      const champImg = evoPortrait(G.race.id, G.level);
 
       return `
         <section class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3 ${barAnim}">
@@ -2518,11 +2644,13 @@
               ? `<div class="fx-float text-sm font-black font-mono px-2.5 py-0.5 rounded-full bg-[var(--card)] border shadow-lg" style="color:${pFx.playerColor || "var(--foreground)"};border-color:${pFx.playerColor || "var(--primary)"}">${esc(pFx.playerFloat)}</div>`
               : ""
           }
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-xl overflow-hidden border-2 bg-[var(--background)] shrink-0 shadow-sm" style="border-color:${G.race.accent}">
-                <img src="${evoPortrait(G.race.id, G.level)}" alt="${esc(st.evo.name)} (Lv ${G.level})" class="w-full h-full object-cover block" />
-              </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <button type="button" data-zoom-src="${champImg}" data-zoom-title="${esc(st.evo.name)} (Lv ${G.level} · ${esc(G.race.name)})" data-zoom-sub="${esc(t(st.evo.form))} · ${esc(t(st.evo.mount))}"
+                class="w-20 h-28 sm:w-24 sm:h-32 rounded-xl overflow-hidden border-2 bg-[var(--background)] shrink-0 shadow-sm p-1 group relative block" style="border-color:${G.race.accent}">
+                <img src="${champImg}" alt="${esc(st.evo.name)} (Lv ${G.level})" class="w-full h-full object-contain group-hover:scale-105 transition-transform block" />
+                <span class="absolute bottom-1 right-1 text-[10px] px-1 rounded bg-[var(--card)]/85 border border-[var(--card-border)]">🔍</span>
+              </button>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm sm:text-base font-bold text-[var(--foreground)]">${esc(st.evo.name)}</span>
@@ -2728,7 +2856,7 @@
                 const eq = hasRelic(h.id);
                 return `
                   <div class="rounded-lg p-2 border flex items-center gap-2 ${eq ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--secondary-foreground)]" : "bg-[var(--content)] border-[var(--card-border)] text-[var(--muted-foreground)]"}">
-                    <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-9 h-9 rounded-md object-cover shrink-0 border border-[var(--card-border)] ${eq ? "" : "opacity-35 grayscale"}" />
+                    <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-11 h-11 rounded-md object-contain bg-[var(--background)] p-0.5 shrink-0 border border-[var(--card-border)] ${eq ? "" : "opacity-35 grayscale"}" />
                     <div class="min-w-0">
                       <div class="font-semibold truncate">${esc(t(h.slot))}</div>
                       <div class="truncate">${eq ? esc(t(h.name)) : "—"}</div>
@@ -2766,9 +2894,11 @@
             </span>
           </div>
 
-          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] py-2 flex justify-center">
-            <img src="${artSrc}" alt="Undercover Stranger Portrait" class="h-64 sm:h-72 w-auto object-contain rounded-lg" />
-          </div>
+          <button type="button" data-zoom-src="${artSrc}" data-zoom-title="${esc(u.spotTitle)}" data-zoom-sub="${esc(guise === "human" ? u.spotHumanTag : u.spotOtherTag)}"
+            class="w-full rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] py-3 px-2 flex justify-center relative group">
+            <img src="${artSrc}" alt="Undercover Stranger Portrait" class="h-80 sm:h-96 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+            <span class="absolute bottom-3 right-3 text-xs px-2 py-0.5 rounded-md bg-[var(--card)]/90 border border-[var(--card-border)] text-[var(--muted-foreground)]">🔍 ${G.lang === "hun" ? "Nagyítás" : "Zoom"}</span>
+          </button>
 
           <p class="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
             ${esc(t(scene))}
@@ -2804,6 +2934,8 @@
     function renderHorseman() {
       const u = TXT[G.lang];
       const h = G.activeHorseman;
+      const hmSrc = horsemanPortrait(h.id);
+      const relSrc = relicPortrait(h.id);
       return `
         ${renderChampionBar()}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
@@ -2814,15 +2946,17 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2 flex flex-col items-center gap-1.5">
-              <img src="${horsemanPortrait(h.id)}" alt="${esc(t(h.name))}" class="h-48 w-48 object-cover rounded-lg border border-[var(--card-border)]" />
-              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.name))} (${esc(t(h.color))})</span>
-            </div>
-            <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2 flex flex-col items-center gap-1.5">
-              <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="h-48 w-48 object-cover rounded-lg border border-[var(--card-border)]" />
-              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.slot))}</span>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button type="button" data-zoom-src="${hmSrc}" data-zoom-title="${esc(t(h.name))} (${esc(t(h.color))})" data-zoom-sub="${esc(u.horsemanTitle)}"
+              class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 flex flex-col items-center gap-2 group">
+              <img src="${hmSrc}" alt="${esc(t(h.name))}" class="h-64 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.name))} (${esc(t(h.color))}) · 🔍</span>
+            </button>
+            <button type="button" data-zoom-src="${relSrc}" data-zoom-title="${esc(t(h.slot))} — ${esc(t(h.name))}" data-zoom-sub="${esc(t(h.power))}"
+              class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 flex flex-col items-center gap-2 group">
+              <img src="${relSrc}" alt="${esc(t(h.slot))}" class="h-64 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.slot))} · 🔍</span>
+            </button>
           </div>
 
           <blockquote class="text-sm italic text-[var(--foreground)] leading-relaxed bg-[var(--content)] border-l-4 rounded-lg p-4" style="border-left-color:var(--primary)">
@@ -2889,10 +3023,12 @@
       const u = TXT[G.lang];
       const c = G.combat;
       const e = c.enemy;
+      const st = getStats();
       const ePct = Math.round((e.hp / e.maxHp) * 100);
       const demon = e.demon;
       const curseActive = demon && c.sensoryImmuneTurns <= 0 && c.silenceCurseTurns <= 0;
       const eFx = c.fx || null;
+      const champArt = evoPortrait(G.race.id, G.level);
 
       const bossArt =
         e.kind === "demon" && demon
@@ -2932,15 +3068,24 @@
       return `
         ${renderChampionBar()}
 
-        <!-- Enemy Arena Card -->
+        <!-- Full-Figure Battle Arena Showcase (Champion vs Enemy) -->
         <section class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 ${eFx && eFx.enemyAnim ? eFx.enemyAnim : ""}">
           ${
             eFx && eFx.enemyFloat
               ? `<div class="fx-float text-base font-black font-mono px-3 py-1 rounded-full bg-[var(--card)] border shadow-lg" style="color:${eFx.enemyColor || "var(--error)"};border-color:${eFx.enemyColor || "var(--error)"}">${esc(eFx.enemyFloat)}</div>`
               : ""
           }
-          <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-            <img src="${bossArt}" alt="${esc(e.name)}" class="w-full max-h-48 object-contain mx-auto" />
+          <div class="grid grid-cols-2 gap-3 rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2.5 items-center">
+            <button type="button" data-zoom-src="${champArt}" data-zoom-title="${esc(st.evo.name)} (Lv ${G.level} · ${esc(G.race.name)})" data-zoom-sub="${esc(t(st.evo.form))}"
+              class="flex flex-col items-center gap-1 group">
+              <img src="${champArt}" alt="${esc(st.evo.name)}" class="h-56 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+              <span class="text-[11px] font-bold" style="color:${G.race.accent}">${esc(st.evo.name)} · Lv ${G.level}</span>
+            </button>
+            <button type="button" data-zoom-src="${bossArt}" data-zoom-title="${esc(e.name)}" data-zoom-sub="${esc(t(e.subtitle))}"
+              class="flex flex-col items-center gap-1 group">
+              <img src="${bossArt}" alt="${esc(e.name)}" class="h-56 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+              <span class="text-[11px] font-bold text-[var(--foreground)]">${esc(e.name)}</span>
+            </button>
           </div>
 
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3474,8 +3619,8 @@
                   ${
                     discovered
                       ? `<div class="flex items-start gap-2.5">
-                           <img src="${horsemanPortrait(h.id)}" alt="${esc(t(h.name))}" class="w-16 h-16 rounded-lg object-cover border border-[var(--card-border)] shrink-0" />
-                           <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-16 h-16 rounded-lg object-cover border border-[var(--card-border)] shrink-0" />
+                           <img src="${horsemanPortrait(h.id)}" alt="${esc(t(h.name))}" class="w-20 h-20 rounded-lg object-contain bg-[var(--background)] p-0.5 border border-[var(--card-border)] shrink-0" />
+                           <img src="${relicPortrait(h.id)}" alt="${esc(t(h.slot))}" class="w-20 h-20 rounded-lg object-contain bg-[var(--background)] p-0.5 border border-[var(--card-border)] shrink-0" />
                            <blockquote class="italic text-[var(--muted-foreground)] flex-1 min-w-0">&ldquo;${esc(t(h.quote))}&rdquo;</blockquote>
                          </div>
                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3512,8 +3657,8 @@
                 }">
                   ${
                     unlocked
-                      ? `<div class="w-24 sm:w-28 shrink-0 overflow-hidden border-r border-[var(--card-border)] bg-[var(--background)]">
-                           <img src="${evoPortrait(r.id, 6)}" alt="${esc(apex.name)} (Lv 6)" class="w-full h-full object-cover block" />
+                      ? `<div class="w-28 sm:w-32 shrink-0 overflow-hidden border-r border-[var(--card-border)] bg-[var(--background)] p-1">
+                           <img src="${evoPortrait(r.id, 6)}" alt="${esc(apex.name)} (Lv 6)" class="w-full h-full object-contain block" />
                          </div>`
                       : ""
                   }
@@ -3637,7 +3782,7 @@
             class="w-full max-w-3xl max-h-[88vh] bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="p-4 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div class="flex items-center gap-3 min-w-0">
-                <img src="${evoPortrait(G.race.id, G.level)}" alt="${esc(st.evo.name)}" class="w-11 h-14 rounded-lg object-cover border-2 shrink-0" style="border-color:${G.race.accent}" />
+                <img src="${evoPortrait(G.race.id, G.level)}" alt="${esc(st.evo.name)}" class="w-14 h-20 rounded-lg object-contain bg-[var(--background)] p-0.5 border-2 shrink-0" style="border-color:${G.race.accent}" />
                 <div class="min-w-0">
                   <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
                     🃏 ${esc(G.race.name)} · ${isHun ? "Élő Pakli-Áttekintő" : "Live Deck Inspector"} (${deck.length} ${isHun ? "lap" : "cards"})
@@ -3660,7 +3805,7 @@
                     const evo = G.race.evos[card.sigLv - 1];
                     return `
                       <article class="rounded-xl p-3 bg-[var(--content)] border-2 flex gap-2.5 items-start" style="border-color:${G.race.accent}">
-                        <img src="${evoPortrait(G.race.id, card.sigLv)}" alt="${esc(evo.name)}" class="w-11 h-14 rounded-md object-cover border border-[var(--card-border)] shrink-0" />
+                        <img src="${evoPortrait(G.race.id, card.sigLv)}" alt="${esc(evo.name)}" class="w-14 h-20 rounded-md object-contain bg-[var(--background)] p-0.5 border border-[var(--card-border)] shrink-0" />
                         <div class="min-w-0 flex-1 space-y-1">
                           <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-[var(--foreground)] truncate">★ ${esc(t(card.name))}</span>
@@ -3705,7 +3850,7 @@
                           const evo = G.race.evos[sig.lv - 1];
                           return `
                             <article class="rounded-xl p-3 bg-[var(--content)]/60 border border-dashed border-[var(--card-border)] opacity-80 flex gap-2.5 items-start">
-                              <img src="${evoPortrait(G.race.id, sig.lv)}" alt="${esc(evo.name)}" class="w-11 h-14 rounded-md object-cover border border-[var(--card-border)] shrink-0 grayscale opacity-65" />
+                              <img src="${evoPortrait(G.race.id, sig.lv)}" alt="${esc(evo.name)}" class="w-14 h-20 rounded-md object-contain bg-[var(--background)] p-0.5 border border-[var(--card-border)] shrink-0 grayscale opacity-65" />
                               <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex items-center justify-between gap-2">
                                   <span class="text-xs font-bold text-[var(--foreground)] truncate">🔒 ${esc(t(sig.name))}</span>
@@ -3729,6 +3874,32 @@
       `;
     }
 
+    function renderPlayLightbox() {
+      const host = document.getElementById("play-lightbox");
+      if (!host) return;
+      if (!G.zoomPortrait) {
+        host.innerHTML = "";
+        return;
+      }
+      const z = G.zoomPortrait;
+      host.innerHTML = `
+        <div id="play-zoom-backdrop" class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+          <div class="max-w-3xl w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-base font-bold text-[var(--foreground)] truncate">${esc(z.title)}</div>
+                ${z.subtitle ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${esc(z.subtitle)}</div>` : ""}
+              </div>
+              <button type="button" id="btn-close-play-zoom" class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-bold">&times;</button>
+            </div>
+            <div class="p-4 bg-[var(--background)] flex items-center justify-center">
+              <img src="${esc(z.src)}" alt="${esc(z.title)}" class="max-h-[82vh] w-auto object-contain rounded-xl" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       renderChrome();
       const root = document.getElementById("game-root");
@@ -3743,12 +3914,20 @@
       renderCloudPanel();
       renderCodexDrawer();
       renderDeckModal();
+      renderPlayLightbox();
     }
 
     // Event Wiring
     document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
     document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
-    document.getElementById("btn-restart").addEventListener("click", () => { G.showDeck = false; G.screen = "select"; render(); });
+    document.getElementById("btn-restart").addEventListener("click", () => { G.showDeck = false; G.zoomPortrait = null; G.screen = "select"; render(); });
+    const ambEl = document.getElementById("btn-ambient");
+    if (ambEl) {
+      ambEl.addEventListener("click", () => {
+        AMBIENT.toggle(G.currentRealm || (G.race ? G.race.country : "Elareth"));
+        renderChrome();
+      });
+    }
     const sfxEl = document.getElementById("btn-sfx");
     if (sfxEl) {
       sfxEl.addEventListener("click", () => {
@@ -3761,12 +3940,28 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (G.showDeck) toggleDeck(false);
+        if (G.zoomPortrait) { G.zoomPortrait = null; renderPlayLightbox(); }
+        else if (G.showDeck) toggleDeck(false);
         else if (G.showCodex) toggleCodex(false);
       }
     });
 
     document.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-close-play-zoom") || e.target.id === "play-zoom-backdrop") {
+        G.zoomPortrait = null;
+        renderPlayLightbox();
+        return;
+      }
+      const zoomBtn = e.target.closest("[data-zoom-src]");
+      if (zoomBtn) {
+        G.zoomPortrait = {
+          src: zoomBtn.dataset.zoomSrc,
+          title: zoomBtn.dataset.zoomTitle || "",
+          subtitle: zoomBtn.dataset.zoomSub || "",
+        };
+        renderPlayLightbox();
+        return;
+      }
       if (e.target.closest("#btn-toggle-deck") || e.target.closest("[data-open-deck]")) { toggleDeck(); return; }
       if (e.target.closest("#btn-close-deck") || e.target.id === "deck-backdrop") { toggleDeck(false); return; }
 

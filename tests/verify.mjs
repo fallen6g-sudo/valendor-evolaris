@@ -29,7 +29,7 @@ const EXPECTED_ASSETS = [
   '14_Sense_Demons_Other_Races.jpg',
 ];
 
-const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html'];
+const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
 
 function extractInlineScripts(html) {
   const scripts = [];
@@ -389,6 +389,8 @@ function testTabletopKitRender() {
   assert.ok(root.innerHTML.includes('id="cover-booklet"'), 'Tabletop kit missing cover-booklet');
   assert.ok(root.innerHTML.includes('id="playmat-map"'), 'Tabletop kit missing playmat-map');
   assert.ok(root.innerHTML.includes('id="playmat-tracker"'), 'Tabletop kit missing playmat-tracker');
+  assert.ok(root.innerHTML.includes('id="signature-cards-sheet"'), 'Tabletop kit missing 42 Signature Cards section');
+  assert.ok(root.innerHTML.includes('Tudás Szingularitás') || root.innerHTML.includes('Knowledge Singularity'), 'Tabletop kit missing Aerithar Lv6 Signature Card');
   assert.ok(root.innerHTML.includes('Yell&quot;Owe'), 'Tabletop playmat missing canonical Yell"Owe');
   assert.ok(root.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Tabletop kit missing illustrated Evolution card portrait');
   assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Tabletop kit missing illustrated Relic tile portrait');
@@ -402,7 +404,7 @@ function testTabletopKitRender() {
   ctx.__tt.render();
   assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
   assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
-  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (Illustrated Cards + Card Art Toggle + 2-Page Playmat, HUN + ENG)');
+  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (42 Signature Cards + Illustrated Cards + Card Art Toggle + 2-Page Playmat, HUN + ENG)');
 }
 
 function testPitchDeckRender() {
@@ -513,9 +515,11 @@ async function testExpressServerRoutes() {
     const checks = [
       { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'explorer-world-map' },
-      { path: '/play', type: 'text/html', contains: 'deck-modal' },
+      { path: '/play', type: 'text/html', contains: 'btn-ambient' },
       { path: '/tabletop', type: 'text/html', contains: 'btn-card-art' },
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
+      { path: '/encyclopedia', type: 'text/html', contains: 'Offline Illustrated Encyclopedia' },
+      { path: '/api/encyclopedia/download', type: 'text/html', contains: 'data:image/jpeg;base64,' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },

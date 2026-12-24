@@ -30,6 +30,7 @@
         <a href="/explorer" id="nav-explorer" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         <a href="/tabletop" id="nav-tabletop" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         <a href="/pitch" id="nav-pitch" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
+        <a href="/encyclopedia" id="nav-enc" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
           <button id="btn-hun" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md">HUN</button>
@@ -83,6 +84,8 @@
         <p id="ref-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/encyclopedia" id="link-enc" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold"></a>
+        <a href="/api/encyclopedia/download" id="link-enc-dl" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/gdd" target="_blank" id="link-gdd" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/balance" target="_blank" id="link-balance" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/codex" target="_blank" id="link-json" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
@@ -135,6 +138,7 @@
         navExplorer: "Lore Kódex",
         navTabletop: "Asztali Készlet (A4)",
         navPitch: "Pitch Deck",
+        navEnc: "Enciklopédia",
         heroKicker: "7 Birodalom · 42 Evolúció · 8 Érzék-Démon · 7 Lovas",
         heroDesc: "Hibrid világfelfedező és kártyavezérelt RPG univerzum. Fejlődj 1. szinttől 6. isteni szintig, leplezd le az álcázott Érzék-Démonokat, viseld a 7 Lovas tárgyait, és fedezd fel Valendor titkos narrátorát.",
         ctaPlay: "Játszható Prototípus indítása →",
@@ -143,16 +147,18 @@
         themeLight: "Világos mód",
         themeDark: "Sötét mód",
         modules: [
-          { href: "/play", badge: "RPG Prototípus", title: "Játszható Vertikális Szelet", desc: "7 birodalom, 44-elemes Bestiárium Kódex, felhős mentés, 3-alakú Érzék-Démonok és 6. szintű Paraloid végjáték." },
-          { href: "/explorer", badge: "Interaktív Kódex", title: "Lore & Statisztika Kódex", desc: "Kereshető adatbázis mind a 7 fajról, 42 evolúcióról, Isteni Szférákról, hátasokról, démonokról és faunáról." },
-          { href: "/tabletop", badge: "Nyomtatható A4", title: "106-Elemes Asztali Doboz", desc: "Borító & Lore Füzet, 2 oldalas Világtérkép & Körkövető Tábla, 7 faji tábla, 42 evolúciós lap, relikviák & zsetonok." },
+          { href: "/play", badge: "RPG Prototípus", title: "Játszható Vertikális Szelet", desc: "7 birodalom, 42 aláíró lap, élő pakli-áttekintő, birodalmi zene, 44-elemes Kódex, felhős mentés és 6. szintű Paraloid végjáték." },
+          { href: "/explorer", badge: "Interaktív Kódex", title: "Lore & Statisztika Kódex", desc: "Interaktív 7-birodalmas világtérkép, 80 tiszta karakterportré, Isteni Szférák, hátasok, démonok, lovasok és fauna." },
+          { href: "/tabletop", badge: "Nyomtatható A4", title: "148-Elemes Asztali Doboz", desc: "Borító & Lore Füzet, 2 oldalas Világtérkép & Körkövető Tábla, 7 faji tábla, 42 evolúciós + 42 faji akciólap, relikviák & démonok." },
           { href: "/pitch", badge: "10 Dia · HUN/ENG", title: "Stúdió Pitch Deck", desc: "Interaktív kétnyelvű prezentáció kiadóknak & partnereknek a 14-lapos Art Bibliával és 3 220 csatás balance telemetriával." },
         ],
         artHeading: "Vizuális Art Biblia (14 Koncepciólap)",
         artSub: "Kattints bármelyik koncepciólapra a teljes képernyős nagyításhoz.",
         filters: { all: "Összes (14)", world: "Világ, Lovasok & Démonok (7)", evos: "7 Faji Evolúciós Sor (7)" },
-        refTitle: "Világadatok & Dokumentáció",
+        refTitle: "Világadatok & Offline Kiadványok",
         refSub: "Minden rendszer ugyanabból a kétnyelvű Valendor Evolaris adatbázisból építkezik.",
+        linkEnc: "📖 Enciklopédia megnyitása",
+        linkEncDl: "Offline HTML letöltése",
         linkGdd: "GDD (Markdown)",
         linkBalance: "Balance Riport (3 220 csata)",
         linkJson: "Teljes Kódex JSON",
@@ -163,6 +169,7 @@
         navExplorer: "Lore Codex",
         navTabletop: "Tabletop Kit (A4)",
         navPitch: "Pitch Deck",
+        navEnc: "Encyclopedia",
         heroKicker: "7 Realms · 42 Evolutions · 8 Sense-Demons · 7 Horsemen",
         heroDesc: "A hybrid realm-exploration and card-driven RPG universe. Ascend from Level 1 to Level 6 godhood, unmask disguised Sense-Demons, equip the 7 Horsemen's relics, and uncover the hidden narrator of Valendor.",
         ctaPlay: "Launch Playable Prototype →",
@@ -171,16 +178,18 @@
         themeLight: "Parchment Mode",
         themeDark: "Dark Mode",
         modules: [
-          { href: "/play", badge: "RPG Vertical Slice", title: "Playable Prototype", desc: "7 realms, 44-entry Bestiary Codex, Cloud Saves, 3-form Sense-Demons, Horsemen relics & Level 6 Paraloid endgame." },
-          { href: "/explorer", badge: "Interactive Codex", title: "Lore & Stats Explorer", desc: "Search all 7 races, 42 evolutions, Divine Domains, 1–3–5–7–9–10 scaling, mounts, demons, horsemen & fauna." },
-          { href: "/tabletop", badge: "Printable A4", title: "106-Piece Tabletop Box", desc: "Cover & Lore Booklet, 2-Page World Map & Turn-Tracker Playmat, 7 Dashboards, 42 Evo Cards, Relics & Tokens." },
+          { href: "/play", badge: "RPG Vertical Slice", title: "Playable Prototype", desc: "7 realms, 42 signature cards, Live Deck Inspector, ambient realm soundscapes, 44-entry Codex, Cloud Saves & Level 6 endgame." },
+          { href: "/explorer", badge: "Interactive Codex", title: "Lore & Stats Explorer", desc: "Interactive 7-Realm Map, 80 clean character portraits, Divine Domains, 1–3–5–7–9–10 scaling, mounts, demons, horsemen & fauna." },
+          { href: "/tabletop", badge: "Printable A4", title: "148-Piece Tabletop Box", desc: "Cover & Lore Booklet, 2-Page Playmat, 7 Dashboards, 42 Evo Cards, 42 Faction Signature Cards, Relics, Demons & Tokens." },
           { href: "/pitch", badge: "10 Slides · HUN/ENG", title: "Studio Pitch Deck", desc: "Interactive bilingual showcase for publishers & collaborators featuring the 14-Sheet Art Bible & 3,220-battle balance report." },
         ],
         artHeading: "Visual Art Bible (14 Concept Sheets)",
         artSub: "Click any sheet to inspect full-screen with keyboard arrow navigation.",
         filters: { all: "All (14)", world: "World, Horsemen & Demons (7)", evos: "7 Race Evolution Lineups (7)" },
-        refTitle: "World Data & Documentation",
+        refTitle: "World Data & Offline Exports",
         refSub: "Every view is powered by the unified bilingual Valendor Evolaris specification.",
+        linkEnc: "📖 Open Encyclopedia",
+        linkEncDl: "Download Offline HTML",
         linkGdd: "Full GDD (Markdown)",
         linkBalance: "Balance Report (3,220 Battles)",
         linkJson: "Inspect Codex JSON",
@@ -371,6 +380,7 @@
       document.getElementById("nav-explorer").textContent = c.navExplorer;
       document.getElementById("nav-tabletop").textContent = c.navTabletop;
       document.getElementById("nav-pitch").textContent = c.navPitch;
+      document.getElementById("nav-enc").textContent = c.navEnc;
       document.getElementById("btn-theme").textContent = state.light ? c.themeDark : c.themeLight;
 
       const active = "bg-[var(--primary)] text-[var(--primary-foreground)]";
@@ -431,6 +441,8 @@
 
       document.getElementById("ref-title").textContent = c.refTitle;
       document.getElementById("ref-sub").textContent = c.refSub;
+      document.getElementById("link-enc").textContent = c.linkEnc;
+      document.getElementById("link-enc-dl").textContent = c.linkEncDl;
       document.getElementById("link-gdd").textContent = c.linkGdd;
       document.getElementById("link-balance").textContent = c.linkBalance;
       document.getElementById("link-json").textContent = c.linkJson;

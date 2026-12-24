@@ -30,6 +30,14 @@ app.get('/pitch', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'pitch.html'));
 });
 
+app.get('/encyclopedia', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'encyclopedia.html'));
+});
+
+app.get('/api/encyclopedia/download', (_req, res) => {
+  res.download(path.join(PUBLIC_DIR, 'encyclopedia.html'), 'Valendor_Evolaris_Encyclopedia_Offline.html');
+});
+
 app.get('/api/codex', (_req, res) => {
   if (!fs.existsSync(DATA_JSON)) {
     return res.status(404).json({ error: 'Codex data not found' });
