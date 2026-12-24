@@ -57,6 +57,7 @@ def build():
     # Embed World Map + all 80 clean portraits as compact inline base64 data URIs
     world_map_uri = encode_jpeg_b64(ASSETS / "01_Valendor_World_Map.jpg", max_dim=1100, quality=80)
     emblems_uri = encode_jpeg_b64(ASSETS / "02_Faction_Emblems.jpg", max_dim=900, quality=78)
+    pantheon_uri = encode_jpeg_b64(ASSETS / "20_Six_Level6_Gods_Pantheon.jpg", max_dim=1100, quality=82)
 
     race_sections = []
     for r in data["races"]:
@@ -307,7 +308,7 @@ def build():
     <section class="hero">
       <img src="{world_map_uri}" alt="Valendor Evolaris World Map" />
       <div class="hero-copy">
-        <div class="kicker"><span class="lang-hun">Offline Illusztrált Enciklopédia · 80 Tiszta Karakterportré</span><span class="lang-eng">Offline Illustrated Encyclopedia · 80 Isolated Character Portraits</span></div>
+        <div class="kicker"><span class="lang-hun">Offline Illusztrált Enciklopédia · 109 Tiszta Portré</span><span class="lang-eng">Offline Illustrated Encyclopedia · 109 Isolated Portraits</span></div>
         <h1>Valendor Evolaris</h1>
         <p style="margin:0;color:var(--muted);max-width:780px;font-size:14px;">
           <span class="lang-hun">Teljes, önállóan is megnyitható kétnyelvű világépítő enciklopédia: 7 faj, 42 evolúciós fokozat (1–3–5–7–9–10 skála), 6. szintű Isteni Szférák, 8 háromalakú Érzék-Démon, a 7 Lovas és hordozható tárgyai, Elemi Szövetségek és 29 őshonos fauna.</span>
@@ -320,6 +321,17 @@ def build():
           <a href="#alliances"><span class="lang-hun">Szövetségek</span><span class="lang-eng">Alliances</span></a>
           <a href="#fauna">Fauna (29)</a>
         </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:24px;">
+      <div class="card-body">
+        <div class="kicker"><span class="lang-hun">A Hat 6. Szintű Isten — Panteon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span><span class="lang-eng">The Six Level-6 Ascended Gods — Pantheon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span></div>
+        <img src="{pantheon_uri}" alt="The Six Level-6 Gods of Valendor Together" style="width:100%;max-height:440px;object-fit:contain;background:#0e121a;border-radius:10px;" />
+        <p style="margin:4px 0 0;font-size:13px;">
+          <span class="lang-hun">E (Tudás — Egó / Fejlesztés) · Gorth (Erő — Túlélés / Becsület) · Dlord (Háború — Ellentétek) · Re'zh (Élet — Alkalmazkodás / Evolúció) · Still (Halál — Mozdulatlanság) · F'hadark (Fény — Jóslás) — középen Beme (Lét — Teremtés) asztrális szentélyében.</span>
+          <span class="lang-eng">E (Knowledge — Ego / Upgrade) · Gorth (Power — Survival / Honor) · Dlord (War — Opposites) · Re'zh (Life — Adaptation / Evolution) · Still (Death — Stillness) · F'hadark (Light — Divination) — gathered in the astral sanctuary of Beme (Being — Creation).</span>
+        </p>
       </div>
     </section>
 
