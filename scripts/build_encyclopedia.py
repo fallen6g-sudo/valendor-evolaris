@@ -181,20 +181,33 @@ def build():
         </article>
         """)
 
-    fauna_cards = []
+    import unicodedata, re as _re
+    def fauna_slug(name: str) -> str:
+        norm = unicodedata.normalize("NFD", str(name or ""))
+        ascii_only = "".join(ch for ch in norm if unicodedata.category(ch) != "Mn").lower()
+        return _re.sub(r"[^a-z0-9]+", "_", ascii_only).strip("_")
+
+    fauna_sections = []
     for cat in data["fauna"]:
-        items = "".join(
-            f'<span class="chip">{e(ent["name"])}{f" · {e(ent["note"])}" if ent.get("note") else ""}</span>'
-            for ent in cat["entries"]
-        )
-        fauna_cards.append(f"""
-        <article class="card">
-          <div class="card-body">
-            <h4>{bi(cat['category'])} ({len(cat['entries'])})</h4>
-            <div class="chip-wrap">{items}</div>
-          </div>
-        </article>
+        cards_html = []
+        for ent in cat["entries"]:
+            slug = fauna_slug(ent["name"])
+            f_uri = encode_jpeg_b64(ASSETS / "portraits" / "fauna" / f"{slug}.jpg", max_dim=320, quality=80)
+            note_html = f'<div class="sub">{e(ent["note"])}</div>' if ent.get("note") else ""
+            cards_html.append(f"""
+            <article class="card">
+              <div class="portrait-box" style="height:210px;"><img src="{f_uri}" alt="{e(ent['name'])}" /></div>
+              <div class="card-body">
+                <h4>{e(ent['name'])}</h4>
+                {note_html}
+              </div>
+            </article>
+            """)
+        fauna_sections.append(f"""
+        <h3 style="margin:22px 0 10px; font-size:17px; color:var(--gold);">{bi(cat['category'])} ({len(cat['entries'])})</h3>
+        <div class="grid-3">{''.join(cards_html)}</div>
         """)
+    fauna_cards = fauna_sections
 
     toc_races = "".join(f'<a href="#race-{e(r["id"])}">{e(r["name"])}</a>' for r in data["races"])
 
@@ -331,7 +344,7 @@ def build():
     <div class="grid-3">{''.join(alliance_cards)}</div>
 
     <h2 id="fauna"><span class="lang-hun">V. Valendor Őshonos Faunája (29 faj)</span><span class="lang-eng">V. Canonical Fauna of Valendor (29 Entries)</span></h2>
-    <div class="grid-2">{''.join(fauna_cards)}</div>
+    {''.join(fauna_cards)}
   </main>
 
   <script>

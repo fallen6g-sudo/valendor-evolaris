@@ -949,6 +949,14 @@
     const demonPortrait = (demonId, form) => `/assets/portraits/demons/${demonId}_${form}.jpg`;
     const horsemanPortrait = (horsemanId) => `/assets/portraits/horsemen/${horsemanId}.jpg`;
     const relicPortrait = (horsemanId) => `/assets/portraits/relics/${horsemanId}.jpg`;
+    const faunaSlug = (name) =>
+      String(name || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "");
+    const faunaPortrait = (name) => `/assets/portraits/fauna/${faunaSlug(name)}.jpg`;
 
     const REALM_NODES = [
       { country: "Cealmyra", raceId: "heliark", left: 21, top: 22, el: { hun: "Fény", eng: "Light" }, accent: "var(--chart-6)" },
@@ -3037,6 +3045,8 @@
           ? horsemanPortrait(e.horseman.id)
           : e.kind === "beme"
           ? evoPortrait("paraloid", 6)
+          : e.kind === "fauna"
+          ? faunaPortrait(e.name)
           : ART_MAP.worldMap;
 
       let intentLabel = "";
@@ -3459,26 +3469,39 @@
                     .map((f) => {
                       const seenCount = CODEX.fauna[f.name] || 0;
                       const found = seenCount > 0;
+                      const fImg = faunaPortrait(f.name);
                       return `
-                        <div class="rounded-lg p-2.5 border text-xs space-y-1 ${
+                        <div class="rounded-lg p-2.5 border text-xs flex items-center gap-3 ${
                           found
                             ? "bg-[var(--card)] border-[var(--border)]"
-                            : "bg-[var(--card)]/50 border-dashed border-[var(--card-border)] opacity-70"
+                            : "bg-[var(--card)]/50 border-dashed border-[var(--card-border)] opacity-75"
                         }">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-[var(--foreground)]">${found ? esc(f.name) : "???"}</span>
-                            <span class="font-mono text-[11px] text-[var(--muted-foreground)]">${
-                              found ? `${seenCount}×` : (isHun ? "Ismeretlen" : "Unknown")
-                            }</span>
-                          </div>
-                          <div class="text-[var(--muted-foreground)] leading-snug">
-                            ${
-                              found
-                                ? esc(t(f))
-                                : isHun
-                                ? `Fedezz fel és gyűjts ${realmName} vidékén a találkozáshoz.`
-                                : `Explore & forage in ${realmName} to encounter this creature.`
-                            }
+                          ${
+                            found
+                              ? `<button type="button" data-zoom-src="${fImg}" data-zoom-title="${esc(f.name)}" data-zoom-sub="${esc(realmName)} · ${esc(t(f))}"
+                                   class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] p-0.5 shrink-0 hover:border-[var(--primary)]">
+                                   <img src="${fImg}" alt="${esc(f.name)}" loading="lazy" class="w-full h-full object-contain" />
+                                 </button>`
+                              : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border border-dashed border-[var(--card-border)] bg-[var(--background)] p-1 shrink-0 flex items-center justify-center">
+                                   <img src="${fImg}" alt="???" loading="lazy" class="w-full h-full object-contain brightness-0 opacity-35" />
+                                 </div>`
+                          }
+                          <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-bold text-[var(--foreground)] truncate">${found ? esc(f.name) : "???"}</span>
+                              <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${
+                                found ? `${seenCount}×` : (isHun ? "Ismeretlen" : "Unknown")
+                              }</span>
+                            </div>
+                            <div class="text-[var(--muted-foreground)] leading-snug">
+                              ${
+                                found
+                                  ? esc(t(f))
+                                  : isHun
+                                  ? `Fedezz fel és gyűjts ${realmName} vidékén a találkozáshoz.`
+                                  : `Explore & forage in ${realmName} to encounter this creature.`
+                              }
+                            </div>
                           </div>
                         </div>
                       `;

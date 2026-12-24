@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Valendor Evolaris — Precision Character & Relic Portrait Isolator (80 Portraits)
+Valendor Evolaris — Precision Character, Relic & Fauna Portrait Isolator (109 Portraits)
 
-Extracts 80 standalone, high-resolution, zero-clipping portraits from the 14-Sheet Art Bible:
+Extracts 109 standalone, high-resolution, zero-clipping portraits from the 19-Sheet Art Bible:
   - 42 Evolution portraits: public/assets/portraits/evos/<race_id>_lv<1..6>.jpg (480x640)
   - 24 Sense-Demon portraits: public/assets/portraits/demons/<demon_id>_{true,human,other}.jpg (480x560)
   -  7 Horsemen portraits: public/assets/portraits/horsemen/<id>.jpg (480x480)
   -  7 Relic portraits: public/assets/portraits/relics/<id>.jpg (440x440)
+  - 29 Fauna portraits: public/assets/portraits/fauna/<slug>.jpg (480x480)
 
 Uses multi-seed weighted geodesic foreground isolation on the evolution lineup sheets so:
   1. Wide wings, weapons, halos, and limbs are NEVER cut off at column midpoints.
@@ -26,6 +27,58 @@ EVO_OUT = ASSETS / "portraits" / "evos"
 DEMON_OUT = ASSETS / "portraits" / "demons"
 HORSEMEN_OUT = ASSETS / "portraits" / "horsemen"
 RELICS_OUT = ASSETS / "portraits" / "relics"
+FAUNA_OUT = ASSETS / "portraits" / "fauna"
+
+FAUNA_SHEETS = [
+    (
+        "15_Fauna_Birds.jpg",
+        3,
+        2,
+        ["kivi", "kakapo", "almosmadar", "papucscsoru", "ibisz", None],
+    ),
+    (
+        "16_Fauna_Reptiles.jpg",
+        2,
+        2,
+        ["hydrosaurus", "gavial", "repulo_gyik", "axolotl"],
+    ),
+    (
+        "17_Fauna_Fish.jpg",
+        3,
+        2,
+        ["irukandzsi", "candiru", "repulohal", "szijhal", "kohal", "keksarkany"],
+    ),
+    (
+        "18_Fauna_Mammals_Part1.jpg",
+        4,
+        2,
+        [
+            "maned_wolf",
+            "cibetmacska",
+            "ocelot",
+            "jaguarundi",
+            "repulo_mokus",
+            "nagy_orru_repulokutya",
+            "colugo",
+            None,
+        ],
+    ),
+    (
+        "19_Fauna_Mammals_Part2.jpg",
+        4,
+        2,
+        [
+            "torpe_hangyasz",
+            "fakuszokenguru",
+            "voros_panda",
+            "okapi",
+            "ormanyos_medve",
+            "szajga",
+            "hermelin",
+            None,
+        ],
+    ),
+]
 
 HORSEMAN_IDS = [
     "pestilence",
@@ -545,14 +598,70 @@ def extract_horsemen_and_relics():
     return total
 
 
+def find_gutter_splits(profile, n_cells):
+    """Find n_cells-1 darkest gutter valleys separating evenly spaced card columns/rows."""
+    length = len(profile)
+    splits = [0]
+    for i in range(1, n_cells):
+        expected = int(round(length * i / n_cells))
+        lo = max(0, expected - max(24, length // (n_cells * 6)))
+        hi = min(length, expected + max(24, length // (n_cells * 6)))
+        best = lo + int(np.argmin(profile[lo:hi]))
+        splits.append(best)
+    splits.append(length)
+    return splits
+
+
+def extract_fauna():
+    FAUNA_OUT.mkdir(parents=True, exist_ok=True)
+    total = 0
+
+    for fname, ncols, nrows, slugs in FAUNA_SHEETS:
+        im = Image.open(ASSETS / fname).convert("RGB")
+        arr = np.array(im)
+        col_profile = arr.mean(axis=(0, 2))
+        row_profile = arr.mean(axis=(1, 2))
+        x_splits = find_gutter_splits(col_profile, ncols)
+        y_splits = find_gutter_splits(row_profile, nrows)
+
+        for r in range(nrows):
+            for c in range(ncols):
+                slug = slugs[r * ncols + c]
+                if not slug:
+                    continue
+                x0, x1 = x_splits[c], x_splits[c + 1]
+                y0, y1 = y_splits[r], y_splits[r + 1]
+                cell = arr[y0:y1, x0:x1]
+                # Trim dark outer charcoal gutter cleanly right to the outer gold border
+                cell_gray = cell.mean(axis=2)
+                row_active = np.where(cell_gray.max(axis=1) > 48)[0]
+                col_active = np.where(cell_gray.max(axis=0) > 48)[0]
+                if len(row_active) > 20 and len(col_active) > 20:
+                    cy0 = max(0, int(row_active[0]) - 6)
+                    cy1 = min(cell.shape[0], int(row_active[-1]) + 7)
+                    cx0 = max(0, int(col_active[0]) - 6)
+                    cx1 = min(cell.shape[1], int(col_active[-1]) + 7)
+                    crop = Image.fromarray(cell[cy0:cy1, cx0:cx1], mode="RGB")
+                else:
+                    crop = im.crop((x0, y0, x1, y1))
+
+                bg_rgb = np.array([15.0, 19.0, 29.0], dtype=np.float32)
+                card = fit_clean_card(crop, target_size=(480, 480), bg_color=bg_rgb, pad_px=8, anchor_bottom=False)
+                card.save(FAUNA_OUT / f"{slug}.jpg", "JPEG", quality=92, optimize=True)
+                total += 1
+    return total
+
+
 def main():
     evo_n = extract_evolutions()
     demon_n = extract_demons()
     hm_n = extract_horsemen_and_relics()
+    fauna_n = extract_fauna()
     print(f"Extracted {evo_n} evolution portraits -> {EVO_OUT}")
     print(f"Extracted {demon_n} sense-demon form portraits -> {DEMON_OUT}")
     print(f"Extracted {hm_n} horsemen & relic portraits -> {HORSEMEN_OUT} & {RELICS_OUT}")
-    print(f"Total standalone portraits: {evo_n + demon_n + hm_n}")
+    print(f"Extracted {fauna_n} fauna portraits -> {FAUNA_OUT}")
+    print(f"Total standalone portraits: {evo_n + demon_n + hm_n + fauna_n}")
 
 
 if __name__ == "__main__":

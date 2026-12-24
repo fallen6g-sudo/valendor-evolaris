@@ -522,6 +522,14 @@
 
     const evoPortrait = (raceId, lv) => `/assets/portraits/evos/${raceId}_lv${lv}.jpg`;
     const demonPortrait = (demonId, form) => `/assets/portraits/demons/${demonId}_${form}.jpg`;
+    const faunaSlug = (name) =>
+      String(name || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "");
+    const faunaPortrait = (name) => `/assets/portraits/fauna/${faunaSlug(name)}.jpg`;
 
     const state = {
       lang: localStorage.getItem("valendor_lang") || "hun",
@@ -694,12 +702,18 @@
                 </div>
               </div>
 
-              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-2">
                 <div class="font-bold text-[var(--foreground)]">${isHun ? "Helyi Fauna (Biom)" : "Canonical Local Fauna"}</div>
-                <div class="flex flex-wrap gap-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   ${pin.fauna
                     .map(
-                      (fn) => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]">${esc(fn)}</span>`
+                      (fn) => `
+                    <button type="button" data-zoom-src="${faunaPortrait(fn)}" data-zoom-title="${esc(fn)}" data-zoom-sub="${esc(pin.country)} · ${isHun ? "Helyi Fauna" : "Local Fauna"}"
+                      class="flex items-center gap-2 p-1 rounded-lg bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] text-left transition-colors">
+                      <img src="${faunaPortrait(fn)}" alt="${esc(fn)}" loading="lazy" class="w-11 h-11 rounded object-contain bg-[var(--background)] p-0.5 shrink-0" />
+                      <span class="font-semibold text-[var(--foreground)] truncate">${esc(fn)}</span>
+                    </button>
+                  `
                     )
                     .join("")}
                 </div>
@@ -1382,6 +1396,7 @@
 
     function renderFauna() {
       const u = UI[state.lang];
+      const isHun = state.lang === "hun";
       const q = state.query.trim().toLowerCase();
       const blocks = DATA.fauna
         .map((cat) => {
@@ -1395,26 +1410,53 @@
         return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
       }
 
+      const realmByFauna = {};
+      WORLD_MAP_PINS.forEach((p) => {
+        (p.fauna || []).forEach((fn) => {
+          realmByFauna[faunaSlug(fn)] = p.country;
+        });
+      });
+
       return `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="space-y-6">
           ${blocks
             .map(
               (cat) => `
-            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-                <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(t(cat.category))}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">${cat.entries.length}</span>
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+                <h3 class="text-base font-bold text-[var(--foreground)]">${esc(t(cat.category))}</h3>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${cat.entries.length}</span>
               </div>
-              <div class="flex flex-wrap gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
                 ${cat.entries
-                  .map(
-                    (e) => `
-                  <div class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                    <span class="font-medium text-[var(--foreground)]">${esc(e.name)}</span>
-                    ${e.note ? `<span class="text-[var(--muted-foreground)]"> · ${esc(e.note)}</span>` : ""}
-                  </div>
-                `
-                  )
+                  .map((e) => {
+                    const img = faunaPortrait(e.name);
+                    const homeRealm = realmByFauna[faunaSlug(e.name)] || "";
+                    const sub = [t(cat.category), homeRealm, e.note].filter(Boolean).join(" · ");
+                    return `
+                    <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col hover:border-[var(--primary)] transition-colors">
+                      <button type="button" data-zoom-src="${img}" data-zoom-title="${esc(e.name)}" data-zoom-sub="${esc(sub)}"
+                        class="relative w-full h-56 sm:h-60 bg-[var(--background)] p-1.5 flex items-center justify-center group overflow-hidden">
+                        <img src="${img}" alt="${esc(e.name)}" loading="lazy" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                      </button>
+                      <div class="p-3 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="text-sm font-bold text-[var(--foreground)] truncate">${esc(e.name)}</div>
+                          ${
+                            homeRealm
+                              ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--primary)] font-semibold shrink-0">${esc(homeRealm)}</span>`
+                              : ""
+                          }
+                        </div>
+                        ${
+                          e.note
+                            ? `<div class="text-xs text-[var(--muted-foreground)]">${esc(e.note)}</div>`
+                            : `<div class="text-[11px] text-[var(--muted-foreground)]">${isHun ? "Őshonos Valendor faj" : "Canonical Valendor fauna"}</div>`
+                        }
+                      </div>
+                    </article>
+                  `;
+                  })
                   .join("")}
               </div>
             </section>

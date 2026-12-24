@@ -27,6 +27,11 @@ const EXPECTED_ASSETS = [
   '12_Evolution_Heliark.jpg',
   '13_Evolution_Paraloid.jpg',
   '14_Sense_Demons_Other_Races.jpg',
+  '15_Fauna_Birds.jpg',
+  '16_Fauna_Reptiles.jpg',
+  '17_Fauna_Fish.jpg',
+  '18_Fauna_Mammals_Part1.jpg',
+  '19_Fauna_Mammals_Part2.jpg',
 ];
 
 const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
@@ -80,10 +85,22 @@ function testConceptArtAssets() {
   }
   assert.equal(refs.size, EXPECTED_ASSETS.length, `Expected all ${EXPECTED_ASSETS.length} sheets referenced, found ${refs.size}`);
 
-  // Verify all 80 standalone character & relic portraits (42 evolutions + 24 three-form Sense-Demons + 7 Horsemen + 7 Relics)
+  // Verify all 109 standalone portraits (42 evolutions + 24 three-form Sense-Demons + 7 Horsemen + 7 Relics + 29 Fauna)
   const raceIds = ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid'];
   const demonIds = ['v_eman', 'hi_rd', 'ari_s', 'yell_owe', 'const_aid', 'soolee_th', 'horelaa_th', 'v_ale_ekor'];
   const horsemanIds = ['pestilence', 'war', 'famine', 'calamity', 'madness', 'liar', 'death'];
+  const codex = JSON.parse(fs.readFileSync(DATA_JSON, 'utf8'));
+  const faunaSlugs = codex.fauna
+    .flatMap((c) => c.entries)
+    .map((e) =>
+      String(e.name)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '')
+    );
+  assert.equal(faunaSlugs.length, 29, 'Expected 29 canonical fauna slugs');
   let portraitCount = 0;
   for (const rId of raceIds) {
     for (let lv = 1; lv <= 6; lv++) {
@@ -109,8 +126,14 @@ function testConceptArtAssets() {
       portraitCount++;
     }
   }
-  assert.equal(portraitCount, 80);
-  console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character & relic portraits verified`);
+  for (const fSlug of faunaSlugs) {
+    const p = path.join(assetsDir, 'portraits', 'fauna', `${fSlug}.jpg`);
+    assert.ok(fs.existsSync(p), `Missing fauna portrait: ${fSlug}.jpg`);
+    assert.ok(fs.statSync(p).size > 3_000, `Fauna portrait too small: ${fSlug}.jpg`);
+    portraitCount++;
+  }
+  assert.equal(portraitCount, 109);
+  console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character, relic & fauna portraits verified`);
 }
 
 function testCodexJsonIntegrity() {
