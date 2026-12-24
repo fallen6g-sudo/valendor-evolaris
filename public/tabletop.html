@@ -302,13 +302,14 @@
     const UI = {
       hun: {
         badge: "Nyomtatható Asztali Készlet (A4)",
-        sub: "Vágásra kész kártyák, 7 faji játékostábla, 42 evolúciós lap, 7 Lovas relikvia, 8 Érzék-Démon lap, szabálykártya & nyersanyag zsetonok.",
+        sub: "Dobozos A4 kiadás: Borító & Lore Füzet, Világtérkép & Körkövető Tábla, 7 faji játékostábla, 42 evolúciós lap, 7 Lovas relikvia, 8 Érzék-Démon lap, szabálykártya & nyersanyag zsetonok.",
         inkOn: "Tinta-kímélő: BE",
         inkOff: "Tinta-kímélő: KI",
         printBtn: "Nyomtatás / PDF mentés",
         filterLabel: "Nyomtatandó csomagok:",
         decks: {
           cover: "Borító & Lore Füzet (2 A4)",
+          playmat: "Világtérkép & Körkövető Tábla (2 A4)",
           dashboards: "7 Faji Tábla",
           evos: "42 Evolúciós Kártya",
           relics: "7 Lovas Relikvia",
@@ -316,6 +317,7 @@
           rules: "Szabályok & Zsetonok",
         },
         secCover: "0. Dobozos Kiadás — A4 Borítólap & Lore / Szabályfüzet (2 oldal)",
+        secPlaymat: "0B. Nyomtatható A4 Világtérkép & Evolúciós / Körkövető Játéktábla (2 oldal)",
         secDashboards: "1. Faji Játékostáblák (7 db · Hordozható Relikvia helyekkel)",
         secEvos: "2. Evolúciós Statisztika Kártyák (42 db · 63×88mm arányú vágólapok)",
         secRelics: "3. A 7 Lovas Hordozható Relikviái (7 db + Szett Bónusz lap)",
@@ -347,13 +349,14 @@
       },
       eng: {
         badge: "Printable Tabletop Kit (A4)",
-        sub: "Complete boxed-set A4 sheets: Cover & Lore Booklet, 7 Faction Dashboards, 42 Evolution Stat Cards, 7 Horsemen Relic Tiles, 8 Sense-Demon Cards, Rules & Tokens.",
+        sub: "Complete boxed-set A4 sheets: Cover & Lore Booklet, World Map & Turn-Tracker Playmat, 7 Faction Dashboards, 42 Evolution Stat Cards, 7 Horsemen Relic Tiles, 8 Sense-Demon Cards, Rules & Tokens.",
         inkOn: "Ink-Saver: ON",
         inkOff: "Ink-Saver: OFF",
         printBtn: "Print / Save PDF",
         filterLabel: "Included Decks:",
         decks: {
           cover: "Cover & Lore Booklet (2 A4)",
+          playmat: "World Map & Turn Playmat (2 A4)",
           dashboards: "7 Faction Dashboards",
           evos: "42 Evolution Cards",
           relics: "7 Horsemen Relics",
@@ -361,6 +364,7 @@
           rules: "Rules & Tokens",
         },
         secCover: "0. Boxed Edition — A4 Cover Sheet & Rules / Lore Booklet (2 Pages)",
+        secPlaymat: "0B. Printable A4 World Map & Evolution / Turn-Tracker Playmat (2 Pages)",
         secDashboards: "1. Faction Player Dashboards (7 Sheets · Includes 7 Wearable Relic Slots)",
         secEvos: "2. Evolution Stat Cards (42 Cards · Standard Cut-and-Play Grid)",
         secRelics: "3. Seven Horsemen Wearable Relic Tiles (7 Tiles + Set Bonus Card)",
@@ -395,7 +399,7 @@
     const state = {
       lang: localStorage.getItem("valendor_lang") || "hun",
       inkSaver: false,
-      visible: { cover: true, dashboards: true, evos: true, relics: true, demons: true, rules: true },
+      visible: { cover: true, playmat: true, dashboards: true, evos: true, relics: true, demons: true, rules: true },
     };
 
     const t = (v) => (v && typeof v === "object" ? v[state.lang] ?? v.hun ?? "" : String(v ?? ""));
@@ -450,7 +454,7 @@
       document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "hun" ? active : idle}`;
       document.getElementById("btn-eng").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.lang === "eng" ? active : idle}`;
 
-      const keys = ["cover", "dashboards", "evos", "relics", "demons", "rules"];
+      const keys = ["cover", "playmat", "dashboards", "evos", "relics", "demons", "rules"];
       document.getElementById("deck-toggles").innerHTML = keys
         .map((k) => {
           const on = state.visible[k];
@@ -533,14 +537,14 @@
                 <div><strong>${isHun ? "Kiadás:" : "Edition:"}</strong> ${isHun ? "Kétnyelvű HUN / ENG · A4" : "Bilingual HUN / ENG · A4"}</div>
               </div>
               <div class="sm:col-span-2 print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1">
-                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "Doboz Tartalma (104 nyomtatható elem)" : "Boxed-Set Contents (104 Printable Pieces)"}</div>
+                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "Doboz Tartalma (106 nyomtatható elem)" : "Boxed-Set Contents (106 Printable Pieces)"}</div>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
                   <div>&bull; ${isHun ? "2 oldalas Borító & Lore Füzet" : "2-Page Cover & Lore Booklet"}</div>
+                  <div>&bull; ${isHun ? "2 oldalas Világtérkép & Körkövető Tábla" : "2-Page World Map & Turn-Tracker Playmat"}</div>
                   <div>&bull; ${isHun ? "7 Faji Játékostábla (Relikvia helyekkel)" : "7 Faction Player Dashboards"}</div>
                   <div>&bull; ${isHun ? "42 Evolúciós Statisztika Kártya" : "42 Evolution Stat Cards (Lv 1–6)"}</div>
                   <div>&bull; ${isHun ? "7 Lovas Relikvia + Szett Bónusz lap" : "7 Horsemen Relics + Set Bonus Tile"}</div>
-                  <div>&bull; ${isHun ? "8 Érzék-Démon (Igazi + 2 Álca lap)" : "8 Sense-Demon Boss & Guise Cards"}</div>
-                  <div>&bull; ${isHun ? "36 Nyersanyag & Érzék-Átok Zseton" : "36 Resource & Sensory Curse Tokens"}</div>
+                  <div>&bull; ${isHun ? "8 Érzék-Démon + 36 Zseton" : "8 Sense-Demons + 36 Cut-Out Tokens"}</div>
                 </div>
               </div>
             </div>
@@ -626,6 +630,259 @@
                       ${RACES.map((r) => `<div>&bull; <strong>${esc(t(r.evos[5].name))}</strong> (${esc(r.name)}): ${esc(t(r.divineDomain))}</div>`).join("")}
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+      `;
+    }
+
+    function renderWorldMapPlaymat() {
+      const u = UI[state.lang];
+      const isHun = state.lang === "hun";
+      const mapPins = [
+        { country: "Cealmyra", race: "Heliark", el: isHun ? "Fény" : "Light", left: 21, top: 22, accent: "var(--chart-6)" },
+        { country: "Khelldomar", race: "Drahmari", el: isHun ? "Tűz" : "Fire", left: 79, top: 22, accent: "var(--chart-5)" },
+        { country: "Gorventhar", race: "Gorhûn", el: isHun ? "Föld" : "Earth", left: 16, top: 58, accent: "var(--chart-2)" },
+        { country: "Elareth", race: "Aerithar", el: isHun ? "Levegő" : "Air", left: 84, top: 58, accent: "var(--chart-1)" },
+        { country: "Evoxira", race: "Xerián", el: isHun ? "Víz" : "Water", left: 25, top: 82, accent: "var(--chart-3)" },
+        { country: "Drahquloth", race: "Stelmar", el: isHun ? "Sötét" : "Dark", left: 75, top: 82, accent: "var(--chart-4)" },
+        { country: "Valendor", race: "Paraloid · Lv 6", el: isHun ? "Lélek · Mag" : "Soul · Core", left: 50, top: 52, accent: "var(--primary)" },
+      ];
+      const biomeCards = [
+        {
+          realm: "Elareth", race: "Aerithar", accent: "var(--chart-1)",
+          el: isHun ? "Levegő" : "Air",
+          bonus: isHun ? "+25% Valuta (Felhő-utak)" : "+25% Currency (Sky-Trade Routes)",
+          fauna: isHun ? "Repülő Mókus · Colugo · Repülő gyík" : "Flying Squirrel · Colugo · Flying Lizard",
+        },
+        {
+          realm: "Gorventhar", race: "Gorhûn", accent: "var(--chart-2)",
+          el: isHun ? "Föld" : "Earth",
+          bonus: isHun ? "+35% Fő Nyersanyag (Bányák)" : "+35% Primary Material (Deep Mines)",
+          fauna: isHun ? "Sörényes farkas · Ormányos Medve · Kakapo" : "Maned Wolf · Coati-Bear · Kakapo",
+        },
+        {
+          realm: "Khelldomar", race: "Drahmari", accent: "var(--chart-5)",
+          el: isHun ? "Tűz" : "Fire",
+          bonus: isHun ? "+35% Mellék Nyersanyag (Kürtők)" : "+35% Secondary Material (Obsidian Vents)",
+          fauna: isHun ? "Álmosmadár · Hydrosaurus · Jaguarundi" : "Nightjar-Dragon · Hydrosaurus · Jaguarundi",
+        },
+        {
+          realm: "Evoxira", race: "Xerián", accent: "var(--chart-3)",
+          el: isHun ? "Víz" : "Water",
+          bonus: isHun ? "×2 Gyűjtési Gyógyulás (Korallvíz)" : "2× Forage Healing (Living Coral Waters)",
+          fauna: isHun ? "Kéksárkány · Kőhal · Axolotl · Gaviál" : "Blue Dragon · Stonefish · Axolotl · Gharial",
+        },
+        {
+          realm: "Drahquloth", race: "Stelmar", accent: "var(--chart-4)",
+          el: isHun ? "Sötét" : "Dark",
+          bonus: isHun ? "+30% Valuta & +25% Mellék (Kripták)" : "+30% Currency & +25% Secondary (Crypts)",
+          fauna: isHun ? "Papucscsőrű · Repülőkutya · Cibetmacska" : "Shoebill · Flying Fox · Binturong",
+        },
+        {
+          realm: "Cealmyra", race: "Heliark", accent: "var(--chart-6)",
+          el: isHun ? "Fény" : "Light",
+          bonus: isHun ? "+25% Minden Nyersanyag & +15% HP" : "+25% All Materials & +15% Healing",
+          fauna: isHun ? "Ibisz · Okapi · Hermelin" : "Ibis · Okapi · Ermine",
+        },
+        {
+          realm: "Valendor", race: "Paraloid (Beme)", accent: "var(--primary)",
+          el: isHun ? "Lélek · Mag" : "Soul · Core",
+          bonus: isHun ? "Lv 6 Zár · +30% Minden Zsákmány" : "Lv 6 Gate · +30% All Loot",
+          fauna: isHun ? "Irukandzsi · Szíjhal · Vörös panda" : "Irukandji · Oarfish · Red Panda",
+        },
+      ];
+      const endgameBoxes = isHun
+        ? [
+            { title: "Rend (Fény + Tűz)", sub: "Egyesülés Bemével · Arany hierarchia" },
+            { title: "Egyensúly (Föld + Levegő)", sub: "Egyesülés Bemével · Örök fejlődés" },
+            { title: "Káosz (Víz + Sötét)", sub: "Egyesülés Bemével · Végtelen újjászületés" },
+            { title: "Magányos Szuverén", sub: "Elutasítás · Titkos harc Beme ellen!" },
+          ]
+        : [
+            { title: "Order (Light + Fire)", sub: "Unite with Beme · Golden Hierarchy" },
+            { title: "Balance (Earth + Air)", sub: "Unite with Beme · Eternal Evolution" },
+            { title: "Chaos (Water + Dark)", sub: "Unite with Beme · Endless Rebirth" },
+            { title: "Solitary Sovereign", sub: "Refuse Union · Secret Boss vs Beme!" },
+          ];
+
+      return `
+        <!-- Playmat A4 Page 1: 7-Realm Overworld Board & Biome Forage Legend -->
+        <section id="playmat-map" class="sheet-section space-y-3">
+          <h2 class="no-print text-sm font-bold text-[var(--foreground)]">${esc(u.secPlaymat)}</h2>
+          <article class="cut-card bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 sm:p-5 space-y-3.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div>
+                <h3 class="text-base sm:text-lg font-black tracking-tight">${isHun ? "VALENDOR EVOLARIS — A 7 Birodalom Játéktáblája" : "VALENDOR EVOLARIS — The 7 Realms World Map Board"}</h3>
+                <div class="print-muted text-[var(--muted-foreground)]">${isHun ? "Helyezd a karakter-jelölőt az aktuális birodalomra · Hazai Biom harci bónusz: +15% SPD" : "Place your champion token on your current realm · Home-Biome combat bonus: +15% SPD"}</div>
+              </div>
+              <span class="print-box px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">${isHun ? "Tábla 1/2 · Világtérkép" : "Playmat 1/2 · World Map"}</span>
+            </div>
+
+            <!-- Annotated 7-Realm Printable Map -->
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[var(--border)] bg-[var(--background)]">
+              <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris 7-Realm World Map Playmat" class="booklet-art w-full h-full object-cover block" />
+              ${mapPins
+                .map(
+                  (pin) => `
+                <div style="left:${pin.left}%; top:${pin.top}%; transform:translate(-50%,-50%); border-color:${pin.accent};"
+                  class="print-box absolute px-2 py-1 rounded-lg border-2 bg-[var(--card)]/90 text-center shadow-sm leading-tight">
+                  <div class="font-black text-[11px] sm:text-xs">${esc(pin.country)}</div>
+                  <div class="print-muted text-[9px] sm:text-[10px] text-[var(--muted-foreground)]">${esc(pin.race)} · ${esc(pin.el)}</div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+
+            <!-- 7-Realm Biome Forage & Local Fauna Legend -->
+            <div class="space-y-1.5">
+              <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">
+                ${isHun ? "Birodalmi Biom Bónuszok & Helyi Fauna Jelmagyarázat" : "Realm Biome Forage Bonuses & Local Fauna Legend"}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${biomeCards
+                  .map(
+                    (b) => `
+                  <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2 space-y-0.5 ${b.realm === "Valendor" ? "sm:col-span-2" : ""}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-bold flex items-center gap-1">
+                        <span class="accent-bar w-2 h-2 rounded-full inline-block" style="background:${b.accent}"></span>
+                        ${esc(b.realm)}
+                      </span>
+                      <span class="print-muted text-[10px] text-[var(--muted-foreground)]">${esc(b.race)} · ${esc(b.el)}</span>
+                    </div>
+                    <div class="font-semibold">${esc(b.bonus)}</div>
+                    <div class="print-muted text-[10px] text-[var(--muted-foreground)]">${esc(b.fauna)}</div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <!-- Circular Trade Loop Footer -->
+            <div class="print-box rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong>${isHun ? "Körkörös Nyersanyag-Hurok:" : "Circular Trade Loop:"}</strong>
+                ${isHun ? "Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér" : "Bread → Leaf → Stone → Salt → Soul → Gold → Bread"}
+              </div>
+              <div class="print-muted text-[var(--muted-foreground)]">
+                <strong>${isHun ? "Kivétel:" : "Core Exclusive:"}</strong> ${isHun ? "Üveg (Valendor / Paraloid)" : "Glass (Valendor / Paraloid)"}
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Playmat A4 Page 2: 1-3-5-7-9-10 Evolution Track, Turn Counter, 7 Horsemen Seals & 8 Sense-Demons -->
+        <section id="playmat-tracker" class="sheet-section space-y-3">
+          <article class="cut-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div>
+                <h3 class="text-base sm:text-lg font-black tracking-tight">${isHun ? "VALENDOR EVOLARIS — Evolúciós, Kör- & Pecsétkövető Tábla" : "VALENDOR EVOLARIS — Evolution, Turn & Seal Tracker Board"}</h3>
+                <div class="print-muted text-[var(--muted-foreground)]">${isHun ? "Használj bábukat, érméket vagy kivágott zsetonokat a haladás követéséhez" : "Slide tokens, coins, or cut-out chits across each track during play"}</div>
+              </div>
+              <span class="print-box px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">${isHun ? "Tábla 2/2 · Követő" : "Playmat 2/2 · Tracker"}</span>
+            </div>
+
+            <!-- 1-3-5-7-9-10 Evolution Track -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "I. Evolúciós Pálya (1–3–5–7–9–10 Szorzó)" : "I. Evolution Ascension Track (1–3–5–7–9–10 Curve)"}</span>
+                <span class="print-muted text-[var(--muted-foreground)]">${isHun ? "Lv 3: Szövetség nyílik · Lv 6: Isteni Szféra & Valendor Mag" : "Lv 3: Alliance Unlocks · Lv 6: Divine Domain & Valendor Core"}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                ${TIER_CURVE.map(
+                  (tc) => `
+                  <div class="print-box rounded-xl border-2 ${tc.level === 6 ? "border-[var(--primary)]" : "border-dashed border-[var(--border)]"} bg-[var(--content)] p-2.5 text-center space-y-1">
+                    <div class="flex items-center justify-between font-mono font-bold">
+                      <span>Lv ${tc.level}</span>
+                      <span>&times;${tc.mult}</span>
+                    </div>
+                    <div class="h-7 rounded-full border border-dashed border-[var(--border)] flex items-center justify-center text-[10px] print-muted text-[var(--muted-foreground)]">
+                      ${tc.level === 1 ? (isHun ? "START" : "START") : tc.level === 3 ? (isHun ? "SZÖVETSÉG" : "ALLIANCE") : tc.level === 6 ? (isHun ? "ISTEN ✦" : "APEX ✦") : "○"}
+                    </div>
+                    <div class="text-[10px] font-mono print-muted text-[var(--muted-foreground)]">
+                      ${tc.level === 1 ? "—" : `${tc.cost} · ${tc.m1}+${tc.m2}`}
+                    </div>
+                  </div>
+                `
+                ).join("")}
+              </div>
+            </div>
+
+            <!-- Campaign Turn Track (1-20+) -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "II. Kampány Körkövető (01–20+)" : "II. Campaign Turn Track (01–20+)"}</span>
+                <span class="print-muted text-[var(--muted-foreground)]">${isHun ? "Pontszám képlet: 1000 + Démon×150 + Relikvia×200 − Kör×5" : "Champion Score: 1000 + Demons×150 + Relics×200 − Turns×5"}</span>
+              </div>
+              <div class="grid grid-cols-5 sm:grid-cols-11 gap-1.5 text-center font-mono">
+                ${Array.from({ length: 20 }, (_, i) => i + 1)
+                  .map(
+                    (n) => `
+                  <div class="print-box rounded-lg border border-[var(--border)] bg-[var(--content)] py-2 font-bold">
+                    ${String(n).padStart(2, "0")}
+                  </div>
+                `
+                  )
+                  .join("")}
+                <div class="print-box rounded-lg border-2 border-dashed border-[var(--primary)] bg-[var(--content)] py-2 font-black">
+                  +20
+                </div>
+              </div>
+            </div>
+
+            <!-- 7 Horsemen Relic Seal Slots -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "III. A 7 Lovas Relikvia Pecséthelyei" : "III. The 7 Horsemen Relic Seal Slots"}</span>
+                <span class="print-muted text-[var(--muted-foreground)]">${isHun ? "2 db: +10% stat · 4 db: Átoktörő · 7 db: 8. Lovas" : "2 Set: +10% stats · 4 Set: Curse Ward · 7 Set: Eighth Rider"}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-center">
+                ${HORSEMEN.map(
+                  (h) => `
+                  <div class="print-box rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] p-2 space-y-1">
+                    <div class="font-mono text-[10px] print-muted text-[var(--muted-foreground)]">0${h.id} · ${esc(t(h.color))}</div>
+                    <div class="font-bold">${esc(t(h.name))}</div>
+                    <div class="print-muted text-[10px] text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-1">${esc(t(h.slot))}</div>
+                  </div>
+                `
+                ).join("")}
+              </div>
+            </div>
+
+            <!-- 8 Sense-Demons Unmask Tracker + Endgame Seal -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="md:col-span-2 print-box rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1.5">
+                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "IV. A 8 Érzék-Démon Leleplezési Napló" : "IV. The 8 Sense-Demons Unmask Log"}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${DEMONS.map(
+                    (d) => `
+                    <div class="flex items-center justify-between gap-1.5 border border-[var(--card-border)] rounded-md px-2 py-1 bg-[var(--card)]">
+                      <span class="font-mono">☐ <strong>${esc(d.name)}</strong> <span class="print-muted text-[10px] text-[var(--muted-foreground)]">(${esc(d.latin)})</span></span>
+                      <span class="print-muted text-[10px] text-[var(--muted-foreground)]">${esc(t(d.sense))}</span>
+                    </div>
+                  `
+                  ).join("")}
+                </div>
+              </div>
+
+              <div class="print-box rounded-xl border border-[var(--primary)] bg-[var(--content)] p-3 space-y-1.5">
+                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "V. Valendor Végjáték Pecsét" : "V. Valendor Endgame Seal"}</div>
+                <div class="space-y-1">
+                  ${endgameBoxes
+                    .map(
+                      (eb) => `
+                    <div class="border border-dashed border-[var(--border)] rounded-md px-2 py-1 bg-[var(--card)]">
+                      <div class="font-bold">☐ ${esc(eb.title)}</div>
+                      <div class="print-muted text-[10px] text-[var(--muted-foreground)]">${esc(eb.sub)}</div>
+                    </div>
+                  `
+                    )
+                    .join("")}
                 </div>
               </div>
             </div>
@@ -905,6 +1162,7 @@
       renderControls();
       const parts = [];
       if (state.visible.cover) parts.push(renderCoverBooklet());
+      if (state.visible.playmat) parts.push(renderWorldMapPlaymat());
       if (state.visible.dashboards) parts.push(renderDashboards());
       if (state.visible.evos) parts.push(renderEvos());
       if (state.visible.relics) parts.push(renderRelics());

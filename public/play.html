@@ -89,6 +89,9 @@
     <div id="cloud-panel" class="space-y-4 min-w-0"></div>
   </div>
 
+  <!-- Slide-Out In-Game Bestiary & Relic Codex Drawer -->
+  <div id="codex-drawer"></div>
+
   <script>
     // =========================================================================
     // CANONICAL VALENDOR EVOLARIS DATA (Synced to Valendor_Evolaris_Cleaned.xlsx)
@@ -855,6 +858,9 @@
       showEvoArt: false,
       showRelicArt: false,
       showLeaderboard: false,
+      showCodex: false,
+      codexTab: "fauna", // fauna | demons | relics | domains
+      codexDemonForm: "true", // human | other | true
       lbFilter: "all", // all | paraloid
       level: 1,
       hp: 0,
@@ -879,6 +885,134 @@
       endingSubmitted: false,
       cloudNotice: null,
     };
+
+    // =========================================================================
+    // IN-GAME BESTIARY & RELIC CODEX JOURNAL (Persisted locally + synced on Cloud Load)
+    // =========================================================================
+    const CODEX_STORAGE_KEY = "valendor_codex_v1";
+    const CODEX = {
+      fauna: {}, // { [faunaName]: encounterCount }
+      realms: [], // visited realm names
+      demons: {}, // { [demonId]: { human, other, trueForm, unmasked, defeated } }
+      relics: [], // discovered horseman ids
+      domains: [], // unlocked Lv6 race ids
+    };
+
+    function loadCodex() {
+      try {
+        const raw = localStorage.getItem(CODEX_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.fauna && typeof parsed.fauna === "object") CODEX.fauna = { ...parsed.fauna };
+          if (Array.isArray(parsed.realms)) CODEX.realms = [...new Set(parsed.realms)];
+          if (parsed.demons && typeof parsed.demons === "object") CODEX.demons = { ...parsed.demons };
+          if (Array.isArray(parsed.relics)) CODEX.relics = [...new Set(parsed.relics)];
+          if (Array.isArray(parsed.domains)) CODEX.domains = [...new Set(parsed.domains)];
+        }
+      } catch (_e) {}
+    }
+
+    function saveCodex() {
+      try {
+        localStorage.setItem(CODEX_STORAGE_KEY, JSON.stringify(CODEX));
+      } catch (_e) {}
+    }
+
+    function recordRealmVisit(realmName) {
+      if (!realmName || !REALM_BIOMES[realmName]) return;
+      if (!CODEX.realms.includes(realmName)) {
+        CODEX.realms.push(realmName);
+        saveCodex();
+      }
+    }
+
+    function recordFaunaDiscovery(faunaName) {
+      if (!faunaName) return;
+      CODEX.fauna[faunaName] = (CODEX.fauna[faunaName] || 0) + 1;
+      saveCodex();
+    }
+
+    function recordDemonDiscovery(demonId, guise, unmasked, defeated) {
+      if (!demonId || !SENSE_DEMONS.some((d) => d.id === demonId)) return;
+      const cur = CODEX.demons[demonId] || { human: false, other: false, trueForm: false, unmasked: false, defeated: false };
+      if (guise === "human") cur.human = true;
+      if (guise === "other") cur.other = true;
+      if (unmasked || defeated) cur.trueForm = true;
+      if (unmasked) cur.unmasked = true;
+      if (defeated) cur.defeated = true;
+      CODEX.demons[demonId] = cur;
+      saveCodex();
+    }
+
+    function recordRelicDiscovery(horsemanId) {
+      if (!horsemanId || !HORSEMEN.some((h) => h.id === horsemanId)) return;
+      if (!CODEX.relics.includes(horsemanId)) {
+        CODEX.relics.push(horsemanId);
+        saveCodex();
+      }
+    }
+
+    function recordDomainUnlock(raceId) {
+      if (!raceId || !RACES.some((r) => r.id === raceId)) return;
+      if (!CODEX.domains.includes(raceId)) {
+        CODEX.domains.push(raceId);
+        saveCodex();
+      }
+    }
+
+    function syncCodexFromRun() {
+      if (G.currentRealm) recordRealmVisit(G.currentRealm);
+      if (G.race && G.level >= 6) recordDomainUnlock(G.race.id);
+      if (G.paraloidUnlocked) recordDomainUnlock("paraloid");
+      for (const rId of G.relics || []) recordRelicDiscovery(rId);
+      for (const dId of G.defeatedDemons || []) recordDemonDiscovery(dId, null, false, true);
+    }
+
+    function getCodexCounts() {
+      const faunaTotal = FAUNA_ENCOUNTERS.length;
+      const faunaFound = FAUNA_ENCOUNTERS.filter((f) => (CODEX.fauna[f.name] || 0) > 0).length;
+      const demonsTotal = SENSE_DEMONS.length;
+      const demonsFound = SENSE_DEMONS.filter((d) => Boolean(CODEX.demons[d.id])).length;
+      const relicsTotal = HORSEMEN.length;
+      const relicsFound = HORSEMEN.filter((h) => CODEX.relics.includes(h.id) || G.relics.includes(h.id)).length;
+      const domainsTotal = RACES.length;
+      const domainsFound = RACES.filter((r) => CODEX.domains.includes(r.id)).length;
+      return {
+        faunaFound,
+        faunaTotal,
+        demonsFound,
+        demonsTotal,
+        relicsFound,
+        relicsTotal,
+        domainsFound,
+        domainsTotal,
+        totalFound: faunaFound + demonsFound + relicsFound + domainsFound,
+        totalAll: faunaTotal + demonsTotal + relicsTotal + domainsTotal,
+      };
+    }
+
+    function toggleCodex(forceState) {
+      G.showCodex = typeof forceState === "boolean" ? forceState : !G.showCodex;
+      if (G.showCodex) SFX.play("event");
+      render();
+    }
+
+    function setCodexTab(tab) {
+      if (["fauna", "demons", "relics", "domains"].includes(tab)) {
+        G.codexTab = tab;
+        render();
+      }
+    }
+
+    function setCodexDemonForm(form) {
+      if (["human", "other", "true"].includes(form)) {
+        G.codexDemonForm = form;
+        render();
+      }
+    }
+
+    loadCodex();
 
     function getCurrentBiome() {
       const key = G.currentRealm || (G.race ? G.race.country : "Elareth");
@@ -953,6 +1087,7 @@
           ? `Mentett krónika betöltve: ${st.evo.name} (Lv ${G.level}) — ${G.currentRealm}.`
           : `Saved chronicle restored: ${st.evo.name} (Lv ${G.level}) — ${G.currentRealm}.`,
       ];
+      syncCodexFromRun();
       G.screen = "hub";
       render();
       return true;
@@ -1019,6 +1154,7 @@
           ? `${G.race.evos[0].name} (${t(G.race.evos[0].form)}) elindul ${G.race.country} földjéről.`
           : `${G.race.evos[0].name} (${t(G.race.evos[0].form)}) departs from ${G.race.country}.`,
       ];
+      recordRealmVisit(G.currentRealm);
       G.screen = "hub";
       SFX.play("travel");
       render();
@@ -1029,6 +1165,9 @@
       if (country === "Valendor") {
         if (G.level >= 6) {
           G.currentRealm = "Valendor";
+          recordRealmVisit("Valendor");
+          recordDomainUnlock(G.race.id);
+          recordDomainUnlock("paraloid");
           G.screen = "endgame";
           SFX.play("evolve");
           render();
@@ -1043,6 +1182,7 @@
         return;
       }
       G.currentRealm = country;
+      recordRealmVisit(country);
       const st = getStats();
       const biome = getCurrentBiome();
       pushLog(
@@ -1264,6 +1404,7 @@
       const st = getStats();
       const isTrust = idx === -1;
       const pickedOk = !isTrust && tells[idx].ok;
+      recordDemonDiscovery(demon.id, guise, pickedOk, false);
       SFX.play(pickedOk ? "unmask" : "hurt");
 
       startCombat({
@@ -1295,6 +1436,7 @@
       const h = G.activeHorseman;
       if (!fightFirst) {
         G.relics.push(h.id);
+        recordRelicDiscovery(h.id);
         SFX.play("shield");
         pushLog(
           `Felszerelted ${t(h.name)} tárgyát: ${t(h.slot)}!`,
@@ -1334,6 +1476,7 @@
       G.mat1 -= c.m1;
       G.mat2 -= c.m2;
       G.level++;
+      if (G.level >= 6) recordDomainUnlock(G.race.id);
       const st = getStats();
       G.hp = st.maxHp;
       G.ascendFx = true;
@@ -1369,6 +1512,7 @@
     }
 
     function startCombat(cfg) {
+      if (cfg.kind === "fauna" && cfg.name) recordFaunaDiscovery(cfg.name);
       const st = getStats();
       const enemyMaxHp = Math.round(cfg.hp * (hasRelic("famine") ? 0.8 : 1.0));
       const enemy = {
@@ -1809,14 +1953,18 @@
       G.mat2 += m2Gain;
       c.rewards = { curGain, m1Gain, m2Gain };
 
-      if (c.enemy.kind === "demon" && !G.defeatedDemons.includes(c.enemy.demon.id)) {
-        G.defeatedDemons.push(c.enemy.demon.id);
+      if (c.enemy.kind === "demon") {
+        if (!G.defeatedDemons.includes(c.enemy.demon.id)) G.defeatedDemons.push(c.enemy.demon.id);
+        recordDemonDiscovery(c.enemy.demon.id, c.enemy.guiseUsed || null, Boolean(c.enemy.unmasked), true);
       }
-      if (c.enemy.kind === "horseman" && !G.relics.includes(c.enemy.horseman.id)) {
-        G.relics.push(c.enemy.horseman.id);
+      if (c.enemy.kind === "horseman") {
+        if (!G.relics.includes(c.enemy.horseman.id)) G.relics.push(c.enemy.horseman.id);
+        recordRelicDiscovery(c.enemy.horseman.id);
       }
       if (c.enemy.kind === "beme") {
         G.paraloidUnlocked = true;
+        if (G.race) recordDomainUnlock(G.race.id);
+        recordDomainUnlock("paraloid");
         G.endingId = "sovereign";
         G.endingSubmitted = false;
         G.endingResult = {
@@ -1831,6 +1979,8 @@
 
     function triggerUnionEnding(orderKey) {
       G.paraloidUnlocked = true;
+      if (G.race) recordDomainUnlock(G.race.id);
+      recordDomainUnlock("paraloid");
       G.endingId = orderKey;
       G.endingSubmitted = false;
       const map = {
@@ -1882,12 +2032,21 @@
       if (!host) return;
       const isHun = G.lang === "hun";
       const canSave = G.race && (G.screen === "hub" || G.screen === "endgame");
+      const counts = getCodexCounts();
+      const codexLabel = `${isHun ? "📖 Kódex" : "📖 Codex"} (${counts.totalFound}/${counts.totalAll})`;
       const lbLabel = isHun ? "Bajnokok Csarnoka" : "Hall of Champions";
       const saveLabel = isHun ? "Mentés" : "Save Run";
       const signInLabel = isHun ? "Bejelentkezés Google-lal" : "Sign in with Google";
       const signOutLabel = isHun ? "Kilépés" : "Sign Out";
 
       const parts = [];
+      parts.push(
+        `<button id="btn-toggle-codex" type="button" class="text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+          G.showCodex
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+            : "border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        }">${esc(codexLabel)}</button>`
+      );
       parts.push(
         `<button id="btn-toggle-lb" type="button" class="text-xs px-2.5 py-1 rounded-lg border transition-colors ${
           G.showLeaderboard
@@ -2787,6 +2946,315 @@
       `;
     }
 
+    function renderCodexDrawer() {
+      const host = document.getElementById("codex-drawer");
+      if (!host) return;
+      if (!G.showCodex) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const isHun = G.lang === "hun";
+      const counts = getCodexCounts();
+      const pct = Math.round((counts.totalFound / Math.max(1, counts.totalAll)) * 100);
+      const tabDefs = [
+        { id: "fauna", label: `${isHun ? "Fauna" : "Fauna"} (${counts.faunaFound}/${counts.faunaTotal})` },
+        { id: "demons", label: `${isHun ? "Érzék-Démonok" : "Sense-Demons"} (${counts.demonsFound}/${counts.demonsTotal})` },
+        { id: "relics", label: `${isHun ? "Lovas Relikviák" : "Horsemen Relics"} (${counts.relicsFound}/${counts.relicsTotal})` },
+        { id: "domains", label: `${isHun ? "Isteni Szférák" : "Divine Domains"} (${counts.domainsFound}/${counts.domainsTotal})` },
+      ];
+
+      let bodyHtml = "";
+      if (G.codexTab === "fauna") {
+        bodyHtml = Object.entries(REALM_BIOMES)
+          .map(([realmName, biome]) => {
+            const visited = CODEX.realms.includes(realmName) || G.currentRealm === realmName;
+            const node = REALM_NODES.find((n) => n.country === realmName);
+            const realmFound = biome.fauna.filter((f) => (CODEX.fauna[f.name] || 0) > 0).length;
+            return `
+              <section class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${node ? node.accent : "var(--primary)"}"></span>
+                    <h3 class="text-sm font-bold text-[var(--foreground)]">${esc(realmName)}</h3>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full border ${
+                      visited ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)] font-semibold" : "border-[var(--card-border)] text-[var(--muted-foreground)]"
+                    }">${visited ? (isHun ? "★ Meglátogatva" : "★ Visited") : (isHun ? "Felfedezetlen" : "Unvisited")}</span>
+                  </div>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">${realmFound}/${biome.fauna.length}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  <strong class="text-[var(--foreground)]">${isHun ? "Biom bónusz:" : "Biome Bonus:"}</strong> ${esc(t(biome.bonusLabel))}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${biome.fauna
+                    .map((f) => {
+                      const seenCount = CODEX.fauna[f.name] || 0;
+                      const found = seenCount > 0;
+                      return `
+                        <div class="rounded-lg p-2.5 border text-xs space-y-1 ${
+                          found
+                            ? "bg-[var(--card)] border-[var(--border)]"
+                            : "bg-[var(--card)]/50 border-dashed border-[var(--card-border)] opacity-70"
+                        }">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-[var(--foreground)]">${found ? esc(f.name) : "???"}</span>
+                            <span class="font-mono text-[11px] text-[var(--muted-foreground)]">${
+                              found ? `${seenCount}×` : (isHun ? "Ismeretlen" : "Unknown")
+                            }</span>
+                          </div>
+                          <div class="text-[var(--muted-foreground)] leading-snug">
+                            ${
+                              found
+                                ? esc(t(f))
+                                : isHun
+                                ? `Fedezz fel és gyűjts ${realmName} vidékén a találkozáshoz.`
+                                : `Explore & forage in ${realmName} to encounter this creature.`
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              </section>
+            `;
+          })
+          .join("");
+      } else if (G.codexTab === "demons") {
+        const demonArtSrc =
+          G.codexDemonForm === "human"
+            ? ART_MAP.demonsHuman
+            : G.codexDemonForm === "other"
+            ? ART_MAP.demonsOther
+            : ART_MAP.demonsTrue;
+        const demonFormBtns = [
+          { id: "human", label: isHun ? "Emberi Álca (6. lap)" : "Human Guises (Sheet #6)" },
+          { id: "other", label: isHun ? "Más Fajú Álca (14. lap)" : "Other-Race Guises (Sheet #14)" },
+          { id: "true", label: isHun ? "Igazi Démon Alak (5. lap)" : "True Demon Forms (Sheet #5)" },
+        ];
+        bodyHtml = `
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[var(--foreground)]">${isHun ? "Háromalakú Érzék-Démon Referencia" : "Three-Form Sense-Demon Reference"}</span>
+              <div class="flex flex-wrap gap-1">
+                ${demonFormBtns
+                  .map(
+                    (fb) => `
+                  <button type="button" data-codex-demon-form="${fb.id}" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition-colors ${
+                    G.codexDemonForm === fb.id
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                      : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }">${esc(fb.label)}</button>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+              <img src="${demonArtSrc}" alt="Sense-Demons Form Reference" class="w-full max-h-52 object-contain mx-auto" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            ${SENSE_DEMONS.map((d) => {
+              const entry = CODEX.demons[d.id];
+              const defeated = Boolean((entry && entry.defeated) || G.defeatedDemons.includes(d.id));
+              const seen = Boolean(entry || defeated);
+              const tellObj = d.tells.find((x) => x.ok);
+              const hostRace = RACES.find((r) => r.id === d.infiltrates);
+              return `
+                <article class="rounded-xl p-3.5 border text-xs space-y-2 ${
+                  seen ? "bg-[var(--content)] border-[var(--border)]" : "bg-[var(--content)]/50 border-dashed border-[var(--card-border)] opacity-75"
+                }">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                    <div>
+                      <div class="font-bold text-sm text-[var(--foreground)]">${seen ? esc(d.name) : "???"} <span class="font-normal text-xs text-[var(--muted-foreground)]">(${esc(d.latin)} · ${esc(t(d.sense))})</span></div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]">${isHun ? "Beépülés célpontja:" : "Infiltrates:"} ${esc(hostRace ? hostRace.name : d.infiltrates)}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 text-[10px] font-semibold">
+                      <span class="px-1.5 py-0.5 rounded border ${entry && entry.human ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)]" : "border-[var(--card-border)] text-[var(--muted-foreground)]"}">${isHun ? "Emberi" : "Human"}</span>
+                      <span class="px-1.5 py-0.5 rounded border ${entry && entry.other ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)]" : "border-[var(--card-border)] text-[var(--muted-foreground)]"}">${isHun ? "Más faj" : "Other-Race"}</span>
+                      <span class="px-1.5 py-0.5 rounded border ${defeated ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : entry && entry.trueForm ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)]" : "border-[var(--card-border)] text-[var(--muted-foreground)]"}">${defeated ? (isHun ? "Legyőzve" : "Defeated") : (isHun ? "Igazi alak" : "True Form")}</span>
+                    </div>
+                  </div>
+                  ${
+                    seen
+                      ? `<div class="space-y-1 text-[var(--muted-foreground)]">
+                           <div><strong class="text-[var(--foreground)]">${isHun ? "Rejtett jel:" : "Hidden Tell:"}</strong> ${esc(t(tellObj))}</div>
+                           <div><strong class="text-[var(--foreground)]">${isHun ? "Érzék-Átok:" : "Sensory Curse:"}</strong> ${esc(t(d.curseDesc))}</div>
+                         </div>`
+                      : `<div class="text-[var(--muted-foreground)] italic">${
+                          isHun
+                            ? "Még nem találkoztál ezzel az Érzék-Démonnal. Indíts Álca Találkozást a leleplezéséhez!"
+                            : "Not yet encountered. Trigger an Undercover Encounter to unmask this Sense-Demon."
+                        }</div>`
+                  }
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (G.codexTab === "relics") {
+        const u = TXT[G.lang];
+        bodyHtml = `
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-[var(--foreground)]">${isHun ? "Apokalipszis Regália — 7 Lovas Relikvia" : "Apocalypse Regalia — 7 Horsemen Relics"}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] border border-[var(--primary)] font-semibold">${esc(u.relicSet(G.relics.length))}</span>
+            </div>
+            <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+              <img src="${ART_MAP.relics}" alt="Horsemen Wearable Relics" class="w-full max-h-48 object-contain mx-auto" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${HORSEMEN.map((h) => {
+              const equippedNow = hasRelic(h.id);
+              const discovered = equippedNow || CODEX.relics.includes(h.id);
+              return `
+                <article class="rounded-xl p-3.5 border text-xs space-y-2 ${
+                  equippedNow
+                    ? "bg-[var(--secondary)] border-[var(--primary)]"
+                    : discovered
+                    ? "bg-[var(--content)] border-[var(--border)]"
+                    : "bg-[var(--content)]/50 border-dashed border-[var(--card-border)] opacity-75"
+                }">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--card-border)]">
+                    <div class="font-bold text-sm text-[var(--foreground)]">
+                      ${discovered ? `${esc(t(h.name))} · ${esc(t(h.slot))}` : `??? · ${esc(t(h.slot))}`}
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px]">
+                      <span class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)]">${esc(t(h.color))}</span>
+                      ${
+                        equippedNow
+                          ? `<span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">${isHun ? "Felszerelve" : "Equipped"}</span>`
+                          : discovered
+                          ? `<span class="px-2 py-0.5 rounded border border-[var(--primary)] text-[var(--foreground)] font-semibold">${isHun ? "Felfedezve" : "Logged"}</span>`
+                          : `<span class="text-[var(--muted-foreground)]">${isHun ? "Zárolt" : "Locked"}</span>`
+                      }
+                    </div>
+                  </div>
+                  ${
+                    discovered
+                      ? `<blockquote class="italic text-[var(--muted-foreground)]">&ldquo;${esc(t(h.quote))}&rdquo;</blockquote>
+                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                           <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]"><strong style="color:var(--success)">+ ${isHun ? "Áldás:" : "Blessing:"}</strong> ${esc(t(h.power))}</div>
+                           <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]"><strong style="color:var(--error)">− ${isHun ? "Átok:" : "Curse:"}</strong> ${esc(t(h.curse))}</div>
+                         </div>`
+                      : `<div class="text-[var(--muted-foreground)] italic">${
+                          isHun
+                            ? "Keress egy vándorló Lovast a térképen e tárgy feloldásához."
+                            : "Seek a Wandering Horseman on the overworld to claim this relic."
+                        }</div>`
+                  }
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 text-xs text-[var(--muted-foreground)]">
+            ${
+              isHun
+                ? "A 6. evolúciós szint (×10) elérésekor minden faj felébreszti saját Isteni Szféráját. A Valendor Magjában Bemével való találkozás a Lét — Teremtés szférát is feloldja."
+                : "Ascending to Evolution Level 6 (×10) awakens a race's Divine Domain. Reaching Valendor's Core and facing Beme also unlocks the Being — Creation domain."
+            }
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${RACES.map((r) => {
+              const unlocked = CODEX.domains.includes(r.id);
+              const apex = r.evos[5];
+              return `
+                <article class="rounded-xl overflow-hidden border text-xs ${
+                  unlocked ? "bg-[var(--content)] border-[var(--primary)]" : "bg-[var(--content)]/50 border-dashed border-[var(--card-border)] opacity-75"
+                }">
+                  ${
+                    unlocked
+                      ? `<div class="h-28 w-full overflow-hidden border-b border-[var(--card-border)] bg-[var(--background)]">
+                           <img src="${ART_MAP.evos[r.id]}" alt="${esc(r.name)} Level 6 Lineup" class="w-full h-full object-cover" />
+                         </div>`
+                      : ""
+                  }
+                  <div class="p-3.5 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>
+                        <span class="text-sm font-bold text-[var(--foreground)]">${esc(r.name)} · ${unlocked ? esc(apex.name) : "???"}</span>
+                        <span class="text-[11px] text-[var(--muted-foreground)]">(${esc(r.country)})</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        unlocked ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "border-[var(--card-border)] text-[var(--muted-foreground)]"
+                      }">${unlocked ? (isHun ? "✦ Feloldva" : "✦ Unlocked") : (isHun ? "🔒 Lv 6 szükséges" : "🔒 Reach Lv 6")}</span>
+                    </div>
+                    <div class="font-semibold text-[var(--foreground)]">
+                      ✦ ${unlocked ? esc(t(r.divineDomain)) : (isHun ? "Rejtett Isteni Szféra" : "Hidden Divine Domain")}
+                    </div>
+                    <div class="text-[var(--muted-foreground)]">
+                      ${esc(t(r.element))} · ${esc(t(r.philosophy))} · ${unlocked ? `${esc(t(apex.form))} (${esc(t(apex.mount))})` : (isHun ? `Érj el 6. szintet a(z) ${r.name} fajjal.` : `Ascend to Level 6 with ${r.name}.`)}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      host.innerHTML = `
+        <div id="codex-backdrop" class="fixed inset-0 z-50 flex justify-end bg-black/60">
+          <aside role="dialog" aria-modal="true" aria-label="Bestiary & Relic Codex"
+            class="w-full max-w-2xl h-full bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-[var(--card-border)] space-y-3 shrink-0">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${
+                    isHun ? "📖 Bestiárium & Relikvia Kódex" : "📖 Bestiary & Relic Codex"
+                  }</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">${
+                    isHun
+                      ? "Felfedezett fauna, 3-alakú Érzék-Démonok, 7 Lovas Relikvia és 6. szintű Isteni Szférák."
+                      : "Discovered fauna, 3-form Sense-Demons, 7 Horsemen Relics, and Level 6 Divine Domains."
+                  }</p>
+                </div>
+                <button type="button" id="btn-close-codex" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">&times; ${
+                  isHun ? "Bezárás" : "Close"
+                }</button>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-[var(--muted-foreground)]">${isHun ? "Teljes felfedezés" : "Codex Completion"}</span>
+                  <span class="font-bold text-[var(--foreground)]">${counts.totalFound} / ${counts.totalAll} (${pct}%)</span>
+                </div>
+                <div class="h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${pct}%; background:var(--primary)"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${tabDefs
+                  .map(
+                    (tb) => `
+                  <button type="button" data-codex-tab="${tb.id}" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                    G.codexTab === tb.id
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                      : "bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }">${esc(tb.label)}</button>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+              ${bodyHtml}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
     function render() {
       renderChrome();
       const root = document.getElementById("game-root");
@@ -2799,6 +3267,7 @@
       else if (G.screen === "endgame") root.innerHTML = renderEndgame();
       else if (G.screen === "ending") root.innerHTML = renderEnding();
       renderCloudPanel();
+      renderCodexDrawer();
     }
 
     // Event Wiring
@@ -2815,7 +3284,20 @@
       });
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && G.showCodex) {
+        toggleCodex(false);
+      }
+    });
+
     document.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-toggle-codex")) { toggleCodex(); return; }
+      if (e.target.closest("#btn-close-codex") || e.target.id === "codex-backdrop") { toggleCodex(false); return; }
+      const codexTabBtn = e.target.closest("[data-codex-tab]");
+      if (codexTabBtn) { setCodexTab(codexTabBtn.dataset.codexTab); return; }
+      const codexFormBtn = e.target.closest("[data-codex-demon-form]");
+      if (codexFormBtn) { setCodexDemonForm(codexFormBtn.dataset.codexDemonForm); return; }
+
       if (e.target.closest("#btn-toggle-lb")) { G.showLeaderboard = !G.showLeaderboard; render(); return; }
       if (e.target.closest("#btn-dismiss-notice")) { G.cloudNotice = null; render(); return; }
 

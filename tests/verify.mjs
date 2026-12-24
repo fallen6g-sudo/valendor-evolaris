@@ -168,7 +168,7 @@ function testPlayableRpgSimulation() {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    `${gameScript}\n;globalThis.__test = { G, ART_MAP, REALM_NODES, REALM_BIOMES, SFX, getStats, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, render };`,
+    `${gameScript}\n;globalThis.__test = { G, CODEX, ART_MAP, REALM_NODES, REALM_BIOMES, SFX, getStats, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, toggleCodex, setCodexTab, setCodexDemonForm, recordFaunaDiscovery, getCodexCounts, render };`,
     ctx,
     { filename: 'play.html' }
   );
@@ -285,7 +285,61 @@ function testPlayableRpgSimulation() {
   assert.equal(api.G.paraloidUnlocked, true);
   assert.ok(api.computeLocalScore() >= 1000, 'Expected Champion Score >= 1000 for Lv 6 run with demons & relic');
 
-  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Cloud Save/Load -> Lv6 Ascension -> Endgame -> NG+ Paraloid)');
+  // 10. In-Game Bestiary & Relic Codex Drawer (Fauna, 3-Form Demons, Relics, Lv6 Divine Domains)
+  const codexEl = getEl('codex-drawer');
+  api.recordFaunaDiscovery('Repülő Mókus');
+  api.toggleCodex(true);
+  assert.equal(api.G.showCodex, true);
+  assert.ok(codexEl.innerHTML.includes('Repülő Mókus'), 'Codex fauna tab should display discovered fauna');
+  api.setCodexTab('demons');
+  api.setCodexDemonForm('other');
+  assert.ok(codexEl.innerHTML.includes('/assets/14_Sense_Demons_Other_Races.jpg'), 'Codex demons tab should render Sheet #14 when other-race form selected');
+  api.setCodexDemonForm('human');
+  assert.ok(codexEl.innerHTML.includes('/assets/06_Sense_Demons_Human_Guises.jpg'), 'Codex demons tab should render Sheet #6 when human form selected');
+  api.setCodexTab('relics');
+  assert.ok(codexEl.innerHTML.includes('/assets/03_Horsemen_Relics.jpg'), 'Codex relics tab should render Horsemen Relics art');
+  api.setCodexTab('domains');
+  assert.ok(api.CODEX.domains.includes('drahmari') && api.CODEX.domains.includes('paraloid'), 'Lv6 Ascension & Valendor ending should unlock drahmari & paraloid Divine Domains');
+  assert.ok(codexEl.innerHTML.includes('Háború') || codexEl.innerHTML.includes('War'), 'Codex domains tab should display Drahmari Divine Domain');
+  const counts = api.getCodexCounts();
+  assert.equal(counts.totalAll, 44, 'Expected 44 total Codex entries (22 fauna + 8 demons + 7 relics + 7 domains)');
+  assert.ok(counts.totalFound >= 5, `Expected >= 5 discovered Codex entries, got ${counts.totalFound}`);
+  api.toggleCodex(false);
+  assert.equal(codexEl.innerHTML, '', 'Closing Codex drawer should clear drawer markup');
+
+  console.log('PASS [4/5] Headless RPG simulation verified (Select -> Map Travel -> Spot/Unmask -> Combat -> Horseman -> Cloud Save/Load -> Lv6 Ascension -> Endgame -> Codex Drawer)');
+}
+
+function testTabletopKitRender() {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'tabletop.html'), 'utf8');
+  const scripts = extractInlineScripts(html);
+  const mainScript = scripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const els = new Map();
+  const getEl = (id) => {
+    if (!els.has(id)) els.set(id, { innerHTML: '', textContent: '', className: '', addEventListener() {} });
+    return els.get(id);
+  };
+  const ctx = vm.createContext({
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: { lang: 'hu' },
+      body: { classList: { toggle() {} } },
+      getElementById: getEl,
+      addEventListener() {},
+    },
+    window: { print() {} },
+  });
+  vm.runInContext(`${mainScript}\n;globalThis.__tt = { state, render };`, ctx, { filename: 'tabletop.html' });
+  const root = getEl('kit-root');
+  assert.ok(root.innerHTML.includes('id="cover-booklet"'), 'Tabletop kit missing cover-booklet');
+  assert.ok(root.innerHTML.includes('id="playmat-map"'), 'Tabletop kit missing playmat-map');
+  assert.ok(root.innerHTML.includes('id="playmat-tracker"'), 'Tabletop kit missing playmat-tracker');
+  assert.ok(root.innerHTML.includes('Yell&quot;Owe'), 'Tabletop playmat missing canonical Yell"Owe');
+  ctx.__tt.state.lang = 'eng';
+  ctx.__tt.render();
+  assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
+  assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
+  console.log('PASS [5/6] Headless Tabletop A4 Kit verified (Cover Booklet + 2-Page World Map & Turn-Tracker Playmat, HUN + ENG)');
 }
 
 async function testExpressServerRoutes() {
@@ -319,8 +373,8 @@ async function testExpressServerRoutes() {
     const checks = [
       { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'Valendor' },
-      { path: '/play', type: 'text/html', contains: 'cloud-sync.js' },
-      { path: '/tabletop', type: 'text/html', contains: 'cover-booklet' },
+      { path: '/play', type: 'text/html', contains: 'codex-drawer' },
+      { path: '/tabletop', type: 'text/html', contains: 'playmat-tracker' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
@@ -342,7 +396,7 @@ async function testExpressServerRoutes() {
         assert.ok(buf.byteLength > 10_000, `Asset ${c.path} returned unexpectedly small payload`);
       }
     }
-    console.log(`PASS [5/5] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
+    console.log(`PASS [6/6] Express server verified 200 OK across all ${checks.length} routes & API endpoints`);
   } finally {
     child.kill('SIGTERM');
     await new Promise((resolve) => {
@@ -360,6 +414,7 @@ async function main() {
   testConceptArtAssets();
   testCodexJsonIntegrity();
   testPlayableRpgSimulation();
+  testTabletopKitRender();
   await testExpressServerRoutes();
   console.log('\nALL NODE VERIFICATION CHECKS PASSED.');
 }
