@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildDetailedHeroMesh, buildDetailedEnemyMesh } from '/characters3d.js';
 
 /* ============================================================================
    VALENDOR EVOLARIS 3D — THIRD-PERSON ACTION-RPG ENGINE
@@ -344,6 +345,11 @@ let lang = localStorage.getItem('valendor_lang') || 'hun';
 const t = (obj) => (obj ? (obj[lang] ?? obj.hun ?? obj.eng ?? '') : '');
 
 let selectedRaceId = 'aerithar';
+let previewLevel = 1;
+let showcaseGroup = null;
+let showcaseHero = null;
+let showcaseYaw = 0.4;
+let closeCam = false;
 let gameStarted = false;
 let creationLoopDone = false;
 let cinematicTimer = 0;
@@ -369,8 +375,8 @@ let activeBoss = null;
 // Input & Camera
 const keys = {};
 let camYaw = 0;
-let camPitch = 0.30;
-let camDist = 14.2;
+let camPitch = 0.26;
+let camDist = 11.2;
 let isDragging = false;
 let lastMouseX = 0;
 let lastMouseY = 0;
@@ -737,336 +743,76 @@ function buildRealmLandmarks(group, r) {
 }
 
 /* ============================================================================
-   ARTICULATED 3D HERO BUILDER (TRANSFORMS LV 1 -> LV 6!)
+   HIGH-DETAIL 3D HERO & ENEMY WRAPPERS + 3D HERO TURNTABLE SHOWCASE
    ============================================================================ */
 function buildHeroMesh(raceId, level) {
-  const cfg = RACE_CONFIG[raceId] || RACE_CONFIG.aerithar;
-  const root = new THREE.Group();
-  const scale = 0.84 + (level - 1) * 0.145; // Lv 1: 0.84 -> Lv 6: 1.565!
-
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: cfg.metal,
-    metalness: raceId === 'vektroid' ? 0.85 : 0.45,
-    roughness: raceId === 'vektroid' ? 0.22 : 0.45,
-  });
-  const glowMat = new THREE.MeshStandardMaterial({
-    color: cfg.color,
-    emissive: cfg.color,
-    emissiveIntensity: 0.7 + level * 0.16,
-    roughness: 0.2,
-    metalness: 0.3,
-  });
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: cfg.accent,
-    emissive: cfg.color,
-    emissiveIntensity: 0.35,
-    metalness: 0.6,
-    roughness: 0.3,
-  });
-
-  // Legs
-  const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.55, 6, 8), bodyMat);
-  leftLeg.position.set(-0.22, 0.52, 0);
-  leftLeg.castShadow = true;
-  root.add(leftLeg);
-
-  const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.55, 6, 8), bodyMat);
-  rightLeg.position.set(0.22, 0.52, 0);
-  rightLeg.castShadow = true;
-  root.add(rightLeg);
-
-  // Torso (Special Canon Touch: Vektroid Lv 2 Al'exa is a HOLLOW ARMOR with glowing floating core!)
-  const torsoGroup = new THREE.Group();
-  torsoGroup.position.set(0, 1.32, 0);
-  if (raceId === 'vektroid' && level === 2) {
-    // Hollow chest frame + floating cyan data core inside
-    const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.42), bodyMat);
-    frameL.position.x = -0.34;
-    const frameR = frameL.clone();
-    frameR.position.x = 0.34;
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.16, 0.44), bodyMat);
-    topBar.position.y = 0.38;
-    const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.4), bodyMat);
-    botBar.position.y = -0.36;
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), glowMat);
-    core.userData.spin = 2.4;
-    torsoGroup.add(frameL, frameR, topBar, botBar, core);
-  } else {
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.92, 8), bodyMat);
-    chest.castShadow = true;
-    const emblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), glowMat);
-    emblem.position.set(0, 0.1, 0.34);
-    torsoGroup.add(chest, emblem);
-  }
-  root.add(torsoGroup);
-
-  // Head / Helm
-  const head = new THREE.Mesh(
-    level >= 5 ? new THREE.OctahedronGeometry(0.32, 1) : new THREE.SphereGeometry(0.28, 12, 10),
-    level >= 6 ? glowMat : accentMat
-  );
-  head.position.set(0, 2.08, 0);
-  head.castShadow = true;
-  root.add(head);
-
-  // Glowing Visor / Eyes
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.16), glowMat);
-  visor.position.set(0, 2.1, 0.22);
-  root.add(visor);
-
-  // Arms + Weapon Pivot
-  const leftArm = new THREE.Group();
-  leftArm.position.set(-0.56, 1.65, 0);
-  const lMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.55, 6, 8), bodyMat);
-  lMesh.position.y = -0.25;
-  leftArm.add(lMesh);
-  // Energy Shield on left arm for Vektroid Lv 2+ or Gorhun
-  if (raceId === 'vektroid' || raceId === 'gorhun') {
-    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.55), glowMat);
-    sh.position.set(-0.14, -0.32, 0.22);
-    leftArm.add(sh);
-  }
-  root.add(leftArm);
-
-  const rightArm = new THREE.Group();
-  rightArm.position.set(0.56, 1.65, 0);
-  const rMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.55, 6, 8), bodyMat);
-  rMesh.position.y = -0.25;
-  rightArm.add(rMesh);
-
-  // Race-Specific 3D Weapon
-  const weapon = buildWeaponMesh(cfg.weapon, glowMat, bodyMat, level);
-  weapon.position.set(0.08, -0.45, 0.38);
-  rightArm.add(weapon);
-  root.add(rightArm);
-
-  // Lv 3+ Shoulder Pauldrons
-  if (level >= 3) {
-    for (const sx of [-0.62, 0.62]) {
-      const pauldron = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), accentMat);
-      pauldron.position.set(sx, 1.76, 0);
-      root.add(pauldron);
-    }
-  }
-
-  // Lv 4+ Companion Drones (Vektroid Gem'ini = Blue-White Comms Assistant + Grey-Orange Warbot!) or Elemental Orbs
-  const drones = new THREE.Group();
-  if (level >= 4) {
-    if (raceId === 'vektroid') {
-      // Sleek Blue-White Comms Assistant Drone
-      const comms = new THREE.Group();
-      const cBody = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x38bdf8, emissiveIntensity: 0.7 }));
-      const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 6, 16), glowMat);
-      comms.add(cBody, cRing);
-      comms.position.set(-1.15, 2.25, -0.15);
-      // Heavy Grey-Orange Warbot Drone
-      const warbot = new THREE.Group();
-      const wBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.42), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8 }));
-      const wCore = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.46), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.9 }));
-      warbot.add(wBody, wCore);
-      warbot.position.set(1.2, 2.15, -0.15);
-      drones.add(comms, warbot);
-    } else {
-      for (let i = 0; i < 2; i++) {
-        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), glowMat);
-        orb.position.set(i === 0 ? -1.05 : 1.05, 2.1, -0.1);
-        drones.add(orb);
-      }
-    }
-  }
-  root.add(drones);
-
-  // Lv 5+ Radiant 3D Energy Wings
-  const wings = new THREE.Group();
-  if (level >= 5) {
-    const wingCount = level >= 6 ? 3 : 2;
-    for (const side of [-1, 1]) {
-      for (let w = 0; w < wingCount; w++) {
-        const feather = new THREE.Mesh(new THREE.BoxGeometry(1.15 + w * 0.25, 0.14, 0.08), glowMat);
-        feather.position.set(side * (0.95 + w * 0.12), 1.85 - w * 0.28, -0.35);
-        feather.rotation.z = side * (0.38 - w * 0.22);
-        feather.rotation.y = -side * 0.25;
-        wings.add(feather);
-      }
-    }
-  }
-  root.add(wings);
-
-  // Lv 6 Ascended God Celestial Halo + Ground Aura
-  const halo = new THREE.Group();
-  if (level >= 6) {
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.055, 8, 32), glowMat);
-    ring1.position.set(0, 2.35, -0.22);
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.04, 8, 32), accentMat);
-    ring2.position.set(0, 2.35, -0.25);
-    ring2.rotation.z = Math.PI / 4;
-    halo.add(ring1, ring2);
-  }
-  root.add(halo);
-
-  // Shield Dome (Hidden until Skill 2 activated)
-  const shieldDome = new THREE.Mesh(
-    new THREE.SphereGeometry(1.65, 20, 14),
-    new THREE.MeshStandardMaterial({
-      color: cfg.color,
-      emissive: cfg.color,
-      emissiveIntensity: 0.7,
-      transparent: true,
-      opacity: 0.28,
-      wireframe: false,
-      side: THREE.DoubleSide,
-    })
-  );
-  shieldDome.position.y = 1.25;
-  shieldDome.visible = false;
-  root.add(shieldDome);
-
-  root.scale.setScalar(scale);
-  root.userData = { leftLeg, rightLeg, leftArm, rightArm, wings, drones, halo, shieldDome };
-  return root;
+  return buildDetailedHeroMesh(raceId, level, RACE_CONFIG);
 }
 
-function buildWeaponMesh(type, glowMat, bodyMat, level) {
-  const g = new THREE.Group();
-  const len = 1.15 + level * 0.14;
-  if (type === 'hammer') {
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len, 6), bodyMat);
-    shaft.rotation.x = Math.PI / 2;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.34), glowMat);
-    head.position.z = len * 0.45;
-    g.add(shaft, head);
-  } else if (type === 'blaster') {
-    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.85), bodyMat);
-    barrel.position.z = 0.25;
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.35), glowMat);
-    tip.position.z = 0.55;
-    g.add(barrel, tip);
-  } else if (type === 'scythe') {
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len + 0.4, 6), bodyMat);
-    shaft.rotation.x = Math.PI / 2;
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.22), glowMat);
-    blade.position.set(-0.32, 0, len * 0.5);
-    g.add(shaft, blade);
-  } else if (type === 'twinblade') {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, len + 0.3), glowMat);
-    blade.position.z = 0.45;
-    g.add(blade);
-  } else {
-    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len + 0.3, 6), bodyMat);
-    staff.rotation.x = Math.PI / 2;
-    const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), glowMat);
-    tip.position.z = len * 0.55;
-    g.add(staff, tip);
-  }
-  return g;
+function buildEnemyMesh(kind, colorHex, scale = 1.0, extraId = '') {
+  return buildDetailedEnemyMesh(kind, colorHex, scale, extraId);
 }
 
-/* ============================================================================
-   3D ENEMY BUILDERS (FAUNA, DISGUISED/TRUE SENSE-DEMONS, MOUNTED HORSEMEN, BEME & DEUS EX)
-   ============================================================================ */
-function buildEnemyMesh(kind, colorHex, scale = 1.0) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x242230, metalness: 0.45, roughness: 0.45 });
-  const glow = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    emissive: colorHex,
-    emissiveIntensity: 0.9,
-    roughness: 0.25,
-  });
+function buildShowcaseStage() {
+  if (showcaseGroup) scene.remove(showcaseGroup);
+  showcaseGroup = new THREE.Group();
+  // Position elevated above Valendor's astral skyline so the 8-realm archipelago glows behind the hero!
+  showcaseGroup.position.set(0, 62, 0);
 
-  if (kind === 'horseman') {
-    // 3D Spectral Warhorse + Armored Mounted Rider!
-    const horseBody = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.95, 2.2), mat);
-    horseBody.position.set(0, 1.35, 0);
-    horseBody.castShadow = true;
-    const horseNeck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.65), mat);
-    horseNeck.position.set(0, 2.0, 0.95);
-    horseNeck.rotation.x = 0.4;
-    const horseEyes = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.2), glow);
-    horseEyes.position.set(0, 2.28, 1.2);
-    g.add(horseBody, horseNeck, horseEyes);
+  const pedMat = new THREE.MeshStandardMaterial({ color: 0x1b2136, metalness: 0.72, roughness: 0.28 });
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.3, 0.55, 28), pedMat);
+  ped.position.y = -0.28;
+  ped.receiveShadow = true;
 
-    for (const [lx, lz] of [[-0.38, 0.78], [0.38, 0.78], [-0.38, -0.78], [0.38, -0.78]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 1.2, 6), mat);
-      leg.position.set(lx, 0.6, lz);
-      g.add(leg);
-    }
-
-    // Rider
-    const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.36, 1.25, 8), mat);
-    rider.position.set(0, 2.45, -0.05);
-    const helm = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), glow);
-    helm.position.set(0, 3.3, -0.05);
-    const lance = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6), glow);
-    lance.rotation.x = Math.PI / 2 - 0.25;
-    lance.position.set(0.62, 2.6, 0.8);
-    g.add(rider, helm, lance);
-  } else if (kind === 'demon_disguise') {
-    // Shrouded mortal traveler with suspicious telltale glow orb
-    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0x3f3a4e, roughness: 0.7 }));
-    cloak.position.y = 1.0;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd6c7b2 }));
-    head.position.y = 2.15;
-    const tellRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24), glow);
-    tellRing.position.y = 2.65;
-    tellRing.rotation.x = Math.PI / 2;
-    g.add(cloak, head, tellRing);
-  } else if (kind === 'demon_true') {
-    // Towering multi-winged True Sense-Demon!
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 1), glow);
-    core.position.y = 2.1;
-    const armor = new THREE.Mesh(new THREE.TorusKnotGeometry(0.75, 0.16, 48, 8), mat);
-    armor.position.y = 2.1;
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), glow);
-      eye.position.set(Math.cos(a) * 1.45, 2.4, Math.sin(a) * 1.45);
-      g.add(eye);
-    }
-    g.add(core, armor);
-  } else if (kind === 'god_boss') {
-    // Monumental Floating Divine Boss (Beme or Deus Ex)
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.45, 2.6, 8), mat);
-    body.position.y = 3.2;
-    const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), glow);
-    head.position.y = 4.95;
-    const halo1 = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.12, 10, 36), glow);
-    halo1.position.y = 3.8;
-    const halo2 = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.08, 10, 36), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: colorHex, emissiveIntensity: 0.9 }));
-    halo2.position.y = 3.8;
-    halo2.rotation.y = Math.PI / 2;
-    for (const side of [-1, 1]) {
-      for (let w = 0; w < 3; w++) {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.25, 0.12), glow);
-        wing.position.set(side * 1.9, 4.1 - w * 0.55, -0.5);
-        wing.rotation.z = side * (0.45 - w * 0.28);
-        g.add(wing);
-      }
-    }
-    g.add(body, head, halo1, halo2);
-  } else {
-    // Fauna Beast
-    const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), mat);
-    body.scale.set(0.95, 0.85, 1.35);
-    body.position.y = 0.85;
-    body.castShadow = true;
-    const crest = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 6), glow);
-    crest.position.set(0, 1.35, 0.55);
-    crest.rotation.x = 0.6;
-    g.add(body, crest);
-  }
-
-  // World-space floating HP ring under enemy
-  const hpRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.95, 1.15, 24),
-    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(2.9, 0.08, 10, 48),
+    new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 1.1 })
   );
-  hpRing.rotation.x = -Math.PI / 2;
-  hpRing.position.y = 0.08;
-  g.add(hpRing);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.02;
 
-  g.scale.setScalar(scale);
-  return g;
+  const outerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.6, 0.045, 8, 48),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.9 })
+  );
+  outerRing.rotation.x = Math.PI / 2;
+  outerRing.position.y = -0.05;
+  outerRing.userData.spin = 0.5;
+
+  // Dedicated 3-point studio lighting for the close-up 3D Hero Showcase!
+  const keyL = new THREE.PointLight(0xfff4d4, 4.2, 22);
+  keyL.position.set(4.5, 6.2, 5.5);
+  const rimL = new THREE.PointLight(0x38bdf8, 3.6, 22);
+  rimL.position.set(-5.0, 4.8, -4.2);
+  const underL = new THREE.PointLight(0xc084fc, 2.0, 14);
+  underL.position.set(0, 1.2, 3.5);
+
+  showcaseGroup.add(ped, rim, outerRing, keyL, rimL, underL);
+  scene.add(showcaseGroup);
+  refreshShowcaseHero();
+}
+
+function refreshShowcaseHero() {
+  if (!showcaseGroup) return;
+  if (showcaseHero) showcaseGroup.remove(showcaseHero);
+  showcaseHero = buildHeroMesh(selectedRaceId, previewLevel);
+  showcaseHero.position.set(0, 0.02, 0);
+  showcaseHero.rotation.y = showcaseYaw;
+  showcaseGroup.add(showcaseHero);
+
+  const cfg = RACE_CONFIG[selectedRaceId] || RACE_CONFIG.aerithar;
+  const evoName = cfg.evos[previewLevel - 1] || '';
+  const cap = $('showcase-caption');
+  if (cap) {
+    const special = selectedRaceId === 'vektroid' && previewLevel === 2
+      ? (lang === 'hun' ? ' · Üres Páncél + Adatmag' : ' · Hollow Armor + Core')
+      : selectedRaceId === 'vektroid' && previewLevel === 4
+      ? (lang === 'hun' ? " · Gem'ini Iker-Drónok" : " · Gem'ini Twin Drones")
+      : previewLevel === 6
+      ? (lang === 'hun' ? ' · 6. Szintű Isteni Alak' : ' · Level 6 God Form')
+      : '';
+    cap.textContent = `Lv ${previewLevel} · ${evoName}${special} — ${lang === 'hun' ? 'Húzd az egeret a 3D forgatáshoz!' : 'Drag mouse to spin in 3D!'}`;
+  }
 }
 
 /* ============================================================================
@@ -1171,7 +917,7 @@ function populateWorld() {
     const hx = r.x + Math.cos(-0.8) * 14.5;
     const hz = r.z + Math.sin(-0.8) * 14.5;
     const hgy = getGroundInfo(hx, hz).y;
-    const hMesh = buildEnemyMesh('horseman', hColor, 1.18);
+    const hMesh = buildEnemyMesh('horseman', hColor, 1.18, r.horsemanId);
     hMesh.position.set(hx, hgy, hz);
     scene.add(hMesh);
     enemies.push({
@@ -1198,7 +944,7 @@ function populateWorld() {
 
   // 5. Apex Boss #1: BEME in Valendor Core (Far North Altar — never ambushes Lv 1 spawns!)
   const bemeY = getGroundInfo(0, -14).y;
-  const bemeMesh = buildEnemyMesh('god_boss', 0xc084fc, 1.3);
+  const bemeMesh = buildEnemyMesh('god_boss', 0xc084fc, 1.3, 'boss_beme');
   bemeMesh.position.set(0, bemeY, -14);
   scene.add(bemeMesh);
   enemies.push({
@@ -1220,7 +966,7 @@ function populateWorld() {
 
   // 6. Apex Boss #2: DEUS EX in Nexalor Southern Citadel Apex
   const deusY = getGroundInfo(0, 97).y;
-  const deusMesh = buildEnemyMesh('god_boss', 0x00e5ff, 1.25);
+  const deusMesh = buildEnemyMesh('god_boss', 0x00e5ff, 1.25, 'boss_deus_ex');
   deusMesh.position.set(0, deusY, 97);
   scene.add(deusMesh);
   enemies.push({
@@ -1874,10 +1620,29 @@ function animate() {
   });
 
   if (!gameStarted || !player) {
-    // Cinematic orbital overview of the 8-Realm 3D Archipelago on Title Screen!
-    const a = elapsed * 0.16;
-    camera.position.set(Math.sin(a) * 95, 42 + Math.sin(elapsed * 0.4) * 5, Math.cos(a) * 95);
-    camera.lookAt(0, 4, 0);
+    // Live Close-Up Rotating 3D Hero Pedestal framed cleanly in the open left stage!
+    if (showcaseGroup) {
+      showcaseGroup.visible = true;
+      if (showcaseHero) {
+        if (!isDragging) showcaseYaw += dt * 0.55;
+        showcaseHero.rotation.y = showcaseYaw;
+        const hHover = previewLevel >= 6 ? 0.45 + Math.sin(elapsed * 2.8) * 0.16 : 0.04;
+        showcaseHero.position.y = hHover;
+        const sud = showcaseHero.userData;
+        if (sud) {
+          if (sud.wings) sud.wings.rotation.y = Math.sin(elapsed * 3.6) * 0.14;
+          if (sud.drones) sud.drones.position.y = Math.sin(elapsed * 3.0) * 0.16;
+          if (sud.halo) sud.halo.rotation.z = elapsed * 0.85;
+          if (sud.cape) sud.cape.rotation.x = 0.08 + Math.sin(elapsed * 2.4) * 0.08;
+        }
+      }
+      const dist = 5.6 + (previewLevel - 1) * 0.42;
+      const focusY = 63.65 + (previewLevel - 1) * 0.25;
+      // Offset lookAt slightly right (+1.45) on desktop so hero sits centered in the open left 60% showcase area!
+      const xShift = window.innerWidth >= 1024 ? 1.45 : 0;
+      camera.position.set(xShift, focusY + 0.75, dist);
+      camera.lookAt(xShift, focusY, 0);
+    }
     renderer.render(scene, camera);
     return;
   }
@@ -1982,15 +1747,22 @@ function updatePlayer(dt, elapsed) {
   if (ud) {
     if (moving && player.level < 6) {
       player.walkPhase += dt * 11;
-      ud.leftLeg.rotation.x = Math.sin(player.walkPhase) * 0.65;
-      ud.rightLeg.rotation.x = -Math.sin(player.walkPhase) * 0.65;
-      ud.leftArm.rotation.x = -Math.sin(player.walkPhase) * 0.45;
-      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.4 : Math.sin(player.walkPhase) * 0.45;
+      const swing = Math.sin(player.walkPhase);
+      ud.leftLeg.rotation.x = swing * 0.65;
+      ud.rightLeg.rotation.x = -swing * 0.65;
+      if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x = Math.max(0, -swing * 0.55);
+      if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x = Math.max(0, swing * 0.55);
+      ud.leftArm.rotation.x = -swing * 0.45;
+      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : swing * 0.45;
+      if (ud.cape) ud.cape.rotation.x = 0.34 + Math.abs(swing) * 0.18;
     } else {
       ud.leftLeg.rotation.x *= 0.85;
       ud.rightLeg.rotation.x *= 0.85;
+      if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x *= 0.85;
+      if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x *= 0.85;
       ud.leftArm.rotation.x *= 0.85;
-      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.4 : ud.rightArm.rotation.x * 0.85;
+      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : ud.rightArm.rotation.x * 0.85;
+      if (ud.cape) ud.cape.rotation.x = 0.08 + Math.sin(elapsed * 2.2) * 0.06;
     }
     if (ud.wings) ud.wings.rotation.y = Math.sin(elapsed * 4.5) * 0.16;
     if (ud.drones) ud.drones.position.y = Math.sin(elapsed * 3.5) * 0.18;
@@ -2482,31 +2254,72 @@ function renderStartScreen() {
     updateHeroHud();
     announceRealm(realmMap.get(player.currentRealmId) || REALMS[0]);
   }
+  // Sync Lv 1-6 preview tier button highlight & 3D showcase model
+  const tierWrap = $('preview-tier-btns');
+  if (tierWrap) {
+    tierWrap.querySelectorAll('[data-preview-lvl]').forEach((b) => {
+      const lv = Number(b.dataset.previewLvl);
+      const on = lv === previewLevel;
+      b.className = on
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-black shadow'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20';
+    });
+  }
+  refreshShowcaseHero();
 }
 
-function startGameNow(raceId) {
+function toggleCloseCam() {
+  closeCam = !closeCam;
+  camDist = closeCam ? 5.6 : 11.2;
+  camPitch = closeCam ? 0.18 : 0.26;
+  const btn = $('btn-cam-zoom');
+  if (btn) {
+    btn.textContent = closeCam
+      ? (lang === 'hun' ? '🔭 Akció Kamera (C)' : '🔭 Action Cam (C)')
+      : (lang === 'hun' ? '🔍 Közelkép (C)' : '🔍 Close-Up (C)');
+  }
+}
+
+function startGameNow(raceId, startLevel = 1) {
   selectedRaceId = RACE_CONFIG[raceId] ? raceId : selectedRaceId;
   sfx.init();
   gameStarted = true;
   creationLoopDone = false;
+  if (showcaseGroup) showcaseGroup.visible = false;
   $('start-overlay').classList.add('hidden');
   $('hud-top').classList.remove('hidden');
   $('hud-bottom').classList.remove('hidden');
   populateWorld();
   spawnPlayer(selectedRaceId);
+  if (startLevel > 1 && startLevel <= 6) {
+    for (let lv = 2; lv <= startLevel; lv++) {
+      player.essence = Math.max(player.essence, EVO_THRESHOLDS[lv - 1]);
+      evolvePlayer();
+    }
+  }
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     $('touch-joy').classList.remove('hidden');
   }
 }
 
 function bindEvents() {
-  // Start screen race selection & language
+  // Start screen race selection & Lv 1-6 3D preview
   $('race-grid').addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-pick-race]');
     if (!btn) return;
     selectedRaceId = btn.dataset.pickRace;
     renderStartScreen();
   });
+
+  const tierWrap = $('preview-tier-btns');
+  if (tierWrap) {
+    tierWrap.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-preview-lvl]');
+      if (!btn) return;
+      previewLevel = Math.max(1, Math.min(6, Number(btn.dataset.previewLvl) || 1));
+      renderStartScreen();
+    });
+  }
 
   const switchLang = (l) => {
     lang = l;
@@ -2521,6 +2334,7 @@ function bindEvents() {
 
   // Top bar & Modals
   $('btn-map').addEventListener('click', () => $('map-modal').classList.toggle('hidden'));
+  if ($('btn-cam-zoom')) $('btn-cam-zoom').addEventListener('click', toggleCloseCam);
   $('minimap').addEventListener('click', () => $('map-modal').classList.remove('hidden'));
   $('btn-close-map').addEventListener('click', () => $('map-modal').classList.add('hidden'));
   $('portal-grid').addEventListener('click', (ev) => {
@@ -2565,6 +2379,7 @@ function bindEvents() {
     if (e.code === 'Digit2') performSkill2();
     if (e.code === 'Digit3' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') performDash();
     if (e.code === 'KeyF') performInteract();
+    if (e.code === 'KeyC') toggleCloseCam();
     if (e.code === 'KeyM') $('map-modal').classList.toggle('hidden');
     if (e.code === 'Escape') {
       $('map-modal').classList.add('hidden');
@@ -2573,12 +2388,11 @@ function bindEvents() {
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-  // Mouse Orbit & Click Attack on Canvas
+  // Mouse Orbit (Works both on Start Showcase Turntable AND In-Game!) & Click Attack
   const canvas = renderer.domElement;
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
-    if (!gameStarted) return;
-    sfx.init();
+    if (gameStarted) sfx.init();
     isDragging = true;
     dragDistAccum = 0;
     lastMouseX = e.clientX;
@@ -2589,8 +2403,12 @@ function bindEvents() {
     const dx = e.clientX - lastMouseX;
     const dy = e.clientY - lastMouseY;
     dragDistAccum += Math.hypot(dx, dy);
-    camYaw -= dx * 0.007;
-    camPitch = Math.max(0.18, Math.min(1.15, camPitch + dy * 0.006));
+    if (!gameStarted) {
+      showcaseYaw += dx * 0.012;
+    } else {
+      camYaw -= dx * 0.007;
+      camPitch = Math.max(0.14, Math.min(1.15, camPitch + dy * 0.006));
+    }
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
   });
@@ -2602,7 +2420,8 @@ function bindEvents() {
     }
   });
   canvas.addEventListener('wheel', (e) => {
-    camDist = Math.max(8, Math.min(30, camDist + e.deltaY * 0.012));
+    if (!gameStarted) return;
+    camDist = Math.max(4.6, Math.min(28, camDist + e.deltaY * 0.012));
   }, { passive: true });
 
   // Touch Virtual Joystick
@@ -2646,12 +2465,17 @@ async function boot() {
     codex = null;
   }
   initThree();
+  buildShowcaseStage();
+  const params = new URLSearchParams(window.location.search);
+  const pRace = (params.get('preview') || '').toLowerCase();
+  const pLvl = Number(params.get('lvl') || 0);
+  if (pRace && RACE_CONFIG[pRace]) selectedRaceId = pRace;
+  if (pLvl >= 1 && pLvl <= 6) previewLevel = pLvl;
   renderStartScreen();
   bindEvents();
-  const params = new URLSearchParams(window.location.search);
   const autoRace = (params.get('race') || '').toLowerCase();
   if (autoRace && RACE_CONFIG[autoRace]) {
-    startGameNow(autoRace);
+    startGameNow(autoRace, pLvl >= 1 && pLvl <= 6 ? pLvl : 1);
   }
   animate();
 }

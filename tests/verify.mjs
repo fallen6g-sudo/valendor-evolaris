@@ -594,6 +594,7 @@ async function testExpressServerRoutes() {
       { path: '/play', type: 'text/html', contains: 'btn-ambient' },
       { path: '/3d', type: 'text/html', contains: 'canvas-host' },
       { path: '/game3d.js', type: 'javascript', contains: 'buildHeroMesh' },
+      { path: '/characters3d.js', type: 'javascript', contains: 'buildDetailedHeroMesh' },
       { path: '/vendor/three/three.module.js', type: 'javascript', contains: 'WebGLRenderer' },
       { path: '/vendor/three/three.core.js', type: 'javascript' },
       { path: '/tabletop', type: 'text/html', contains: 'btn-card-art' },
