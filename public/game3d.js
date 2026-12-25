@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildDetailedHeroMesh, buildDetailedEnemyMesh } from '/characters3d.js';
+import { createUltraGraphics, createRealmSurfaceMaterial, createSkyscraperWindowMaterial, loadCustomGlbHero } from '/graphics3d.js';
 
 /* ============================================================================
    VALENDOR EVOLARIS 3D — THIRD-PERSON ACTION-RPG ENGINE
@@ -358,6 +359,9 @@ let cinematicTimer = 0;
 let scene, camera, renderer, clock;
 let dirLight, hemiLight, heroLight;
 let waterMesh, starPoints;
+let ultraGfx = null;
+let customGlbTemplate = null;
+let customGlbName = '';
 let realmMap = new Map();
 let bridgeSegments = [];
 
@@ -458,33 +462,31 @@ function getNearestRealm(x, z) {
 function initThree() {
   const host = $('canvas-host');
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x11182c);
-  scene.fog = new THREE.FogExp2(0x11182c, 0.0036);
 
-  camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 420);
+  camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 1600);
   camera.position.set(0, 26, 48);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.38;
+  renderer.toneMappingExposure = 1.08;
   host.appendChild(renderer.domElement);
 
   clock = new THREE.Clock();
 
-  hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x312e4a, 1.55);
+  hemiLight = new THREE.HemisphereLight(0xffcfa3, 0x2a1d3d, 1.25);
   scene.add(hemiLight);
 
-  dirLight = new THREE.DirectionalLight(0xfff3d6, 2.0);
+  dirLight = new THREE.DirectionalLight(0xffb36b, 2.6);
   dirLight.position.set(45, 85, 35);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.set(2048, 2048);
   dirLight.shadow.camera.near = 10;
-  dirLight.shadow.camera.far = 250;
-  const d = 115;
+  dirLight.shadow.camera.far = 320;
+  const d = 120;
   dirLight.shadow.camera.left = -d;
   dirLight.shadow.camera.right = d;
   dirLight.shadow.camera.top = d;
@@ -494,6 +496,7 @@ function initThree() {
   heroLight = new THREE.PointLight(0xfbbf24, 3.0, 28);
   scene.add(heroLight);
 
+  ultraGfx = createUltraGraphics(renderer, scene, camera, dirLight, hemiLight);
   buildSkyAndOcean();
   buildEightRealms();
 
@@ -501,11 +504,12 @@ function initThree() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (ultraGfx) ultraGfx.resize(window.innerWidth, window.innerHeight);
   });
 }
 
 function buildSkyAndOcean() {
-  // Starfield dome
+  // Night Starfield Dome (visible in Neon Night mode!)
   const starGeo = new THREE.BufferGeometry();
   const count = 1400;
   const pos = new Float32Array(count * 3);
@@ -513,70 +517,55 @@ function buildSkyAndOcean() {
   for (let i = 0; i < count; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
-    const rad = 180 + Math.random() * 140;
+    const rad = 260 + Math.random() * 180;
     pos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
-    pos[i * 3 + 1] = Math.abs(rad * Math.cos(phi)) + 12;
+    pos[i * 3 + 1] = Math.abs(rad * Math.cos(phi)) + 18;
     pos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
-    const c = new THREE.Color().setHSL(0.55 + Math.random() * 0.25, 0.55, 0.78);
+    const c = new THREE.Color().setHSL(0.55 + Math.random() * 0.25, 0.55, 0.82);
     cols[i * 3] = c.r;
     cols[i * 3 + 1] = c.g;
     cols[i * 3 + 2] = c.b;
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-  const starMat = new THREE.PointsMaterial({ size: 1.4, vertexColors: true, transparent: true, opacity: 0.9 });
+  const starMat = new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.9 });
   starPoints = new THREE.Points(starGeo, starMat);
+  starPoints.visible = false; // Shown automatically in Neon Night preset!
   scene.add(starPoints);
-
-  // Astral cosmic sea below the floating archipelago
-  const seaGeo = new THREE.PlaneGeometry(520, 520, 32, 32);
-  const seaMat = new THREE.MeshStandardMaterial({
-    color: 0x091628,
-    emissive: 0x061022,
-    metalness: 0.72,
-    roughness: 0.28,
-  });
-  waterMesh = new THREE.Mesh(seaGeo, seaMat);
-  waterMesh.rotation.x = -Math.PI / 2;
-  waterMesh.position.y = -5.5;
-  scene.add(waterMesh);
 }
 
 function buildEightRealms() {
   realmMap.clear();
   REALMS.forEach((r) => realmMap.set(r.id, r));
 
-  // Build islands
+  // Build islands with high-res PBR terrain / wet neon asphalt / volcanic magma fissures!
   for (const r of REALMS) {
     const group = new THREE.Group();
     group.position.set(r.x, 0, r.z);
 
     // Sculpted floating island top + rocky underside
-    const topGeo = new THREE.CylinderGeometry(r.radius, r.radius * 0.88, 3.2, 28);
-    const topMat = new THREE.MeshStandardMaterial({
-      color: r.groundColor,
-      roughness: 0.82,
-      metalness: r.id === 'nexalor' ? 0.55 : 0.18,
-    });
+    const topGeo = new THREE.CylinderGeometry(r.radius, r.radius * 0.88, 3.2, 36);
+    const topMat = createRealmSurfaceMaterial(r);
     const topMesh = new THREE.Mesh(topGeo, topMat);
     topMesh.position.y = r.height - 1.6;
     topMesh.receiveShadow = true;
     group.add(topMesh);
 
-    const underGeo = new THREE.ConeGeometry(r.radius * 0.84, 14, 14);
-    const underMat = new THREE.MeshStandardMaterial({ color: 0x151824, roughness: 0.95 });
+    const underGeo = new THREE.ConeGeometry(r.radius * 0.84, 14, 16);
+    const underMat = new THREE.MeshStandardMaterial({ color: 0x151824, roughness: 0.92, metalness: 0.2 });
     const underMesh = new THREE.Mesh(underGeo, underMat);
     underMesh.rotation.x = Math.PI;
     underMesh.position.y = r.height - 9.8;
     group.add(underMesh);
 
-    // Glowing realm rim ring
-    const rimGeo = new THREE.TorusGeometry(r.radius - 0.35, 0.32, 10, 48);
+    // Glowing realm rim ring (feeds HDR Unreal Bloom!)
+    const rimGeo = new THREE.TorusGeometry(r.radius - 0.35, 0.32, 12, 64);
     const rimMat = new THREE.MeshStandardMaterial({
       color: r.accentColor,
       emissive: r.accentColor,
-      emissiveIntensity: 0.7,
-      roughness: 0.3,
+      emissiveIntensity: 1.25,
+      roughness: 0.2,
+      metalness: 0.5,
     });
     const rimMesh = new THREE.Mesh(rimGeo, rimMat);
     rimMesh.rotation.x = Math.PI / 2;
@@ -584,7 +573,7 @@ function buildEightRealms() {
     group.add(rimMesh);
 
     // Realm beacon light
-    const rLight = new THREE.PointLight(r.accentColor, 2.5, 42);
+    const rLight = new THREE.PointLight(r.accentColor, 3.2, 46);
     rLight.position.set(0, r.height + 10, 0);
     group.add(rLight);
 
@@ -599,7 +588,6 @@ function buildEightRealms() {
     const a = realmMap.get(idA);
     const b = realmMap.get(idB);
     const dir = new THREE.Vector2(b.x - a.x, b.z - a.z);
-    const totalLen = dir.length();
     dir.normalize();
     const ax = a.x + dir.x * (a.radius - 2.2);
     const az = a.z + dir.y * (a.radius - 2.2);
@@ -615,17 +603,18 @@ function buildEightRealms() {
     const steps = Math.max(8, Math.floor(span / 3.4));
     const angle = Math.atan2(bx - ax, bz - az);
     const mixColor = new THREE.Color(a.accentColor).lerp(new THREE.Color(b.accentColor), 0.5);
-    const deckMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2436,
+    const deckMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1a2033,
       emissive: mixColor,
-      emissiveIntensity: 0.28,
-      metalness: 0.5,
-      roughness: 0.35,
+      emissiveIntensity: 0.35,
+      metalness: 0.65,
+      roughness: 0.25,
+      clearcoat: 0.75,
     });
     const railMat = new THREE.MeshStandardMaterial({
       color: mixColor,
       emissive: mixColor,
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 1.35,
     });
 
     for (let s = 0; s <= steps; s++) {
@@ -655,12 +644,13 @@ function buildEightRealms() {
 }
 
 function buildRealmLandmarks(group, r) {
-  const accentMat = new THREE.MeshStandardMaterial({
+  const accentMat = new THREE.MeshPhysicalMaterial({
     color: r.accentColor,
     emissive: r.accentColor,
-    emissiveIntensity: 0.9,
-    metalness: 0.4,
-    roughness: 0.2,
+    emissiveIntensity: 1.35,
+    metalness: 0.55,
+    roughness: 0.15,
+    clearcoat: 0.9,
   });
 
   if (r.id === 'valendor') {
@@ -673,11 +663,11 @@ function buildRealmLandmarks(group, r) {
 
     for (let i = 0; i < 2; i++) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(6.5 + i * 2.4, 0.22, 10, 48),
+        new THREE.TorusGeometry(6.5 + i * 2.4, 0.22, 12, 56),
         new THREE.MeshStandardMaterial({
           color: i === 0 ? 0xfbbf24 : 0xc084fc,
           emissive: i === 0 ? 0xfbbf24 : 0xc084fc,
-          emissiveIntensity: 0.9,
+          emissiveIntensity: 1.4,
         })
       );
       ring.position.set(0, r.height + 11.5, 0);
@@ -686,55 +676,59 @@ function buildRealmLandmarks(group, r) {
       group.add(ring);
     }
 
-    // Six outer rune monoliths honoring the 6 Earth-Merged Gods
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       const pillar = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 5.5, 1.4),
-        new THREE.MeshStandardMaterial({ color: 0x2e264a, metalness: 0.4, roughness: 0.5 })
+        new THREE.MeshPhysicalMaterial({ color: 0x2e264a, metalness: 0.6, roughness: 0.3, clearcoat: 0.6 })
       );
       pillar.position.set(Math.cos(a) * 16, r.height + 2.7, Math.sin(a) * 16);
       pillar.castShadow = true;
       group.add(pillar);
     }
   } else if (r.id === 'nexalor') {
-    // Cyberpunk Obsidian Skyscrapers + Neon Cyan Data Conduits + Hologram Ring
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 });
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      const dist = 14 + (i % 2) * 4;
-      const h = 8 + (i % 3) * 5;
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, 2.6), steelMat);
+    // Next-Gen Cyberpunk Glass Skyscrapers with Lit City Windows + Neon Pylons + Hologram Ring!
+    const winMat = createSkyscraperWindowMaterial();
+    const magentaNeon = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xf472b6, emissiveIntensity: 1.6 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const dist = 14.5 + (i % 2) * 4.5;
+      const h = 11 + (i % 3) * 6;
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(3.2, h, 3.2), winMat);
       tower.position.set(Math.cos(a) * dist, r.height + h / 2, Math.sin(a) * dist);
       tower.castShadow = true;
       group.add(tower);
 
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.28, 2.75), accentMat);
-      stripe.position.set(Math.cos(a) * dist, r.height + h - 0.8, Math.sin(a) * dist);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 3.4), i % 2 === 0 ? accentMat : magentaNeon);
+      stripe.position.set(Math.cos(a) * dist, r.height + h - 0.7, Math.sin(a) * dist);
       group.add(stripe);
+
+      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.5, 6), accentMat);
+      antenna.position.set(Math.cos(a) * dist, r.height + h + 1.75, Math.sin(a) * dist);
+      group.add(antenna);
     }
-    const holo = new THREE.Mesh(new THREE.TorusGeometry(8.5, 0.16, 8, 48), accentMat);
-    holo.position.set(0, r.height + 12, 0);
+    const holo = new THREE.Mesh(new THREE.TorusGeometry(9.2, 0.18, 10, 56), accentMat);
+    holo.position.set(0, r.height + 14, 0);
     holo.rotation.x = Math.PI / 2;
     holo.userData.orbitRing = 1;
     group.add(holo);
   } else {
-    // Thematic spires / crystals / trees around island perimeter
-    const stoneMat = new THREE.MeshStandardMaterial({
+    const stoneMat = new THREE.MeshPhysicalMaterial({
       color: r.id === 'khelldomar' ? 0x1c1917 : r.id === 'cealmyra' ? 0xfef9c3 : 0x334155,
-      roughness: 0.65,
-      metalness: 0.25,
+      roughness: 0.48,
+      metalness: 0.35,
+      clearcoat: 0.35,
     });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + 0.3;
       const dist = 14.5 + (i % 2) * 3;
-      const h = 4.5 + (i % 3) * 2.5;
+      const h = 5.0 + (i % 3) * 2.8;
       const spire = new THREE.Mesh(new THREE.ConeGeometry(1.6, h, 6), stoneMat);
       spire.position.set(Math.cos(a) * dist, r.height + h / 2, Math.sin(a) * dist);
       spire.castShadow = true;
       group.add(spire);
 
-      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), accentMat);
+      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), accentMat);
       cap.position.set(Math.cos(a) * dist, r.height + h + 0.9, Math.sin(a) * dist);
       cap.userData.spin = 1.1;
       group.add(cap);
@@ -746,6 +740,16 @@ function buildRealmLandmarks(group, r) {
    HIGH-DETAIL 3D HERO & ENEMY WRAPPERS + 3D HERO TURNTABLE SHOWCASE
    ============================================================================ */
 function buildHeroMesh(raceId, level) {
+  if (customGlbTemplate) {
+    const clone = customGlbTemplate.clone(true);
+    clone.scale.setScalar(0.9 + (level - 1) * 0.12);
+    clone.userData = {
+      isCustomGlb: true,
+      mixer: customGlbTemplate.userData.mixer,
+      shieldDome: clone.children.find((c) => c.geometry && c.geometry.type === 'IcosahedronGeometry'),
+    };
+    return clone;
+  }
   return buildDetailedHeroMesh(raceId, level, RACE_CONFIG);
 }
 
@@ -1064,6 +1068,14 @@ function spawnPlayer(raceId) {
   };
 
   camYaw = 0;
+  camPitch = 0.24;
+  camDist = 11.2;
+  camera.position.set(
+    sx + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+    sy + 2.4 + Math.sin(camPitch) * camDist,
+    sz + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+  );
+  camera.lookAt(sx, sy + 1.8, sz);
   updateHeroHud();
   announceRealm(startRealm);
 }
@@ -1608,9 +1620,9 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
   const elapsed = clock.elapsedTime;
 
-  // Ambient world animation
+  // Ambient world & Ultra HDR water/motes animation
+  if (ultraGfx) ultraGfx.update(dt);
   if (starPoints) starPoints.rotation.y += dt * 0.008;
-  if (waterMesh) waterMesh.position.y = -5.5 + Math.sin(elapsed * 0.9) * 0.35;
   scene.traverse((obj) => {
     if (obj.userData.spin) obj.rotation.y += dt * obj.userData.spin;
     if (obj.userData.orbitRing) {
@@ -1630,6 +1642,7 @@ function animate() {
         showcaseHero.position.y = hHover;
         const sud = showcaseHero.userData;
         if (sud) {
+          if (sud.mixer) sud.mixer.update(dt);
           if (sud.wings) sud.wings.rotation.y = Math.sin(elapsed * 3.6) * 0.14;
           if (sud.drones) sud.drones.position.y = Math.sin(elapsed * 3.0) * 0.16;
           if (sud.halo) sud.halo.rotation.z = elapsed * 0.85;
@@ -1638,12 +1651,11 @@ function animate() {
       }
       const dist = 5.6 + (previewLevel - 1) * 0.42;
       const focusY = 63.65 + (previewLevel - 1) * 0.25;
-      // Offset lookAt slightly right (+1.45) on desktop so hero sits centered in the open left 60% showcase area!
       const xShift = window.innerWidth >= 1024 ? 1.45 : 0;
       camera.position.set(xShift, focusY + 0.75, dist);
       camera.lookAt(xShift, focusY, 0);
     }
-    renderer.render(scene, camera);
+    if (ultraGfx) ultraGfx.render(); else renderer.render(scene, camera);
     return;
   }
 
@@ -1655,7 +1667,7 @@ function animate() {
   drawMinimap();
   updateLiveHud();
 
-  renderer.render(scene, camera);
+  if (ultraGfx) ultraGfx.render(); else renderer.render(scene, camera);
 }
 
 function updatePlayer(dt, elapsed) {
@@ -1745,24 +1757,27 @@ function updatePlayer(dt, elapsed) {
 
   const ud = player.mesh.userData;
   if (ud) {
-    if (moving && player.level < 6) {
-      player.walkPhase += dt * 11;
-      const swing = Math.sin(player.walkPhase);
-      ud.leftLeg.rotation.x = swing * 0.65;
-      ud.rightLeg.rotation.x = -swing * 0.65;
-      if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x = Math.max(0, -swing * 0.55);
-      if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x = Math.max(0, swing * 0.55);
-      ud.leftArm.rotation.x = -swing * 0.45;
-      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : swing * 0.45;
-      if (ud.cape) ud.cape.rotation.x = 0.34 + Math.abs(swing) * 0.18;
-    } else {
-      ud.leftLeg.rotation.x *= 0.85;
-      ud.rightLeg.rotation.x *= 0.85;
-      if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x *= 0.85;
-      if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x *= 0.85;
-      ud.leftArm.rotation.x *= 0.85;
-      ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : ud.rightArm.rotation.x * 0.85;
-      if (ud.cape) ud.cape.rotation.x = 0.08 + Math.sin(elapsed * 2.2) * 0.06;
+    if (ud.mixer) ud.mixer.update(dt);
+    if (!ud.isCustomGlb && ud.leftLeg && ud.rightLeg && ud.leftArm && ud.rightArm) {
+      if (moving && player.level < 6) {
+        player.walkPhase += dt * 11;
+        const swing = Math.sin(player.walkPhase);
+        ud.leftLeg.rotation.x = swing * 0.65;
+        ud.rightLeg.rotation.x = -swing * 0.65;
+        if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x = Math.max(0, -swing * 0.55);
+        if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x = Math.max(0, swing * 0.55);
+        ud.leftArm.rotation.x = -swing * 0.45;
+        ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : swing * 0.45;
+        if (ud.cape) ud.cape.rotation.x = 0.34 + Math.abs(swing) * 0.18;
+      } else {
+        ud.leftLeg.rotation.x *= 0.85;
+        ud.rightLeg.rotation.x *= 0.85;
+        if (ud.leftLeg.userData.lower) ud.leftLeg.userData.lower.rotation.x *= 0.85;
+        if (ud.rightLeg.userData.lower) ud.rightLeg.userData.lower.rotation.x *= 0.85;
+        ud.leftArm.rotation.x *= 0.85;
+        ud.rightArm.rotation.x = player.atkCd > 0.12 ? -1.45 : ud.rightArm.rotation.x * 0.85;
+        if (ud.cape) ud.cape.rotation.x = 0.08 + Math.sin(elapsed * 2.2) * 0.06;
+      }
     }
     if (ud.wings) ud.wings.rotation.y = Math.sin(elapsed * 4.5) * 0.16;
     if (ud.drones) ud.drones.position.y = Math.sin(elapsed * 3.5) * 0.18;
@@ -2033,8 +2048,6 @@ function announceRealm(r) {
   $('realm-name').textContent = t(r.name);
   $('realm-elem').textContent = t(r.element);
   $('realm-whisper').textContent = t(r.whisper);
-  scene.background = new THREE.Color(r.skyTint);
-  scene.fog.color.setHex(r.skyTint);
 }
 
 function updateHeroHud() {
@@ -2332,7 +2345,65 @@ function bindEvents() {
 
   $('btn-start-3d').addEventListener('click', () => startGameNow(selectedRaceId));
 
-  // Top bar & Modals
+  // Top bar, Ultra Graphics & Modals
+  const syncSkyButtons = (preset) => {
+    if (!preset) return;
+    const lbl = lang === 'hun' ? preset.labelHun : preset.labelEng;
+    if ($('btn-sky')) $('btn-sky').textContent = lbl;
+    if ($('btn-sky-start')) $('btn-sky-start').textContent = lbl;
+    if (starPoints) starPoints.visible = preset.id === 'neon';
+  };
+  const onCycleSky = () => {
+    if (!ultraGfx) return;
+    syncSkyButtons(ultraGfx.cyclePreset());
+  };
+  if ($('btn-sky')) $('btn-sky').addEventListener('click', onCycleSky);
+  if ($('btn-sky-start')) $('btn-sky-start').addEventListener('click', onCycleSky);
+
+  if ($('btn-quality')) {
+    $('btn-quality').addEventListener('click', () => {
+      if (!ultraGfx) return;
+      const on = ultraGfx.setUltra(!ultraGfx.isUltra());
+      $('btn-quality').textContent = on
+        ? (lang === 'hun' ? '⚡ Ultra HDR' : '⚡ Ultra HDR')
+        : (lang === 'hun' ? '⚙️ Közepes' : '⚙️ Medium');
+    });
+  }
+
+  // Custom .GLB / .GLTF High-Poly 3D Character Importer
+  if ($('btn-glb-upload') && $('glb-file-input')) {
+    $('btn-glb-upload').addEventListener('click', () => $('glb-file-input').click());
+    $('glb-file-input').addEventListener('change', async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        customGlbTemplate = await loadCustomGlbHero(file);
+        customGlbName = file.name;
+        if ($('btn-glb-reset')) $('btn-glb-reset').classList.remove('hidden');
+        refreshShowcaseHero();
+        if (player) {
+          const oldY = player.y;
+          scene.remove(player.mesh);
+          player.mesh = buildHeroMesh(player.raceId, player.level);
+          player.mesh.position.set(player.x, oldY, player.z);
+          scene.add(player.mesh);
+        }
+        showToast(lang === 'hun' ? `📦 Saját 3D modell betöltve: ${file.name}` : `📦 Custom 3D model loaded: ${file.name}`, 'cyan', 3600);
+      } catch (err) {
+        showToast(lang === 'hun' ? `Nem sikerült betölteni a .GLB fájlt: ${err.message}` : `Failed to load .GLB: ${err.message}`, 'gold', 4000);
+      }
+      ev.target.value = '';
+    });
+  }
+  if ($('btn-glb-reset')) {
+    $('btn-glb-reset').addEventListener('click', () => {
+      customGlbTemplate = null;
+      customGlbName = '';
+      $('btn-glb-reset').classList.add('hidden');
+      refreshShowcaseHero();
+    });
+  }
+
   $('btn-map').addEventListener('click', () => $('map-modal').classList.toggle('hidden'));
   if ($('btn-cam-zoom')) $('btn-cam-zoom').addEventListener('click', toggleCloseCam);
   $('minimap').addEventListener('click', () => $('map-modal').classList.remove('hidden'));
@@ -2452,6 +2523,8 @@ function bindEvents() {
   };
   joyBase.addEventListener('pointerup', resetJoy);
   joyBase.addEventListener('pointercancel', resetJoy);
+
+  return { syncSkyButtons };
 }
 
 /* ============================================================================
@@ -2469,10 +2542,14 @@ async function boot() {
   const params = new URLSearchParams(window.location.search);
   const pRace = (params.get('preview') || '').toLowerCase();
   const pLvl = Number(params.get('lvl') || 0);
+  const pSky = (params.get('sky') || '').toLowerCase();
   if (pRace && RACE_CONFIG[pRace]) selectedRaceId = pRace;
   if (pLvl >= 1 && pLvl <= 6) previewLevel = pLvl;
   renderStartScreen();
-  bindEvents();
+  const ui = bindEvents();
+  if (pSky && ultraGfx) {
+    ui.syncSkyButtons(ultraGfx.setPreset(pSky));
+  }
   const autoRace = (params.get('race') || '').toLowerCase();
   if (autoRace && RACE_CONFIG[autoRace]) {
     startGameNow(autoRace, pLvl >= 1 && pLvl <= 6 ? pLvl : 1);

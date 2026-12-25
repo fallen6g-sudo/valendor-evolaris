@@ -118,13 +118,16 @@ function getArmorTextures(style, baseHex, accentHex) {
 
 function matArmor(color, accent, style = 'plate', opts = {}) {
   const { map, bumpMap } = getArmorTextures(style, color, accent);
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map,
     bumpMap,
-    bumpScale: opts.bumpScale ?? 0.045,
-    metalness: opts.metalness ?? 0.62,
-    roughness: opts.roughness ?? 0.32,
+    bumpScale: opts.bumpScale ?? 0.055,
+    metalness: opts.metalness ?? 0.78,
+    roughness: opts.roughness ?? 0.24,
+    clearcoat: opts.clearcoat ?? 0.85,
+    clearcoatRoughness: opts.clearcoatRoughness ?? 0.14,
+    envMapIntensity: 1.9,
     emissive: opts.emissive ?? 0x000000,
     emissiveIntensity: opts.emissiveIntensity ?? 0,
     side: opts.side ?? THREE.FrontSide,
@@ -132,10 +135,14 @@ function matArmor(color, accent, style = 'plate', opts = {}) {
 }
 
 function matStd(color, opts = {}) {
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color,
-    metalness: opts.metalness ?? 0.45,
-    roughness: opts.roughness ?? 0.36,
+    metalness: opts.metalness ?? 0.52,
+    roughness: opts.roughness ?? 0.30,
+    clearcoat: opts.emissiveIntensity ? 0.6 : 0.42,
+    clearcoatRoughness: 0.18,
+    iridescence: opts.transparent ? 0.55 : 0.0,
+    envMapIntensity: 1.65,
     emissive: opts.emissive ?? 0x000000,
     emissiveIntensity: opts.emissiveIntensity ?? 0,
     transparent: opts.transparent ?? false,

@@ -14,6 +14,7 @@ const FIREBASE_CFG = path.join(__dirname, 'firebase-applet-config.json');
 
 app.use(express.static(PUBLIC_DIR, { maxAge: '1h' }));
 app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three', 'build'), { maxAge: '7d' }));
+app.use('/vendor/three-addons', express.static(path.join(__dirname, 'node_modules', 'three', 'examples', 'jsm'), { maxAge: '7d' }));
 
 app.get('/explorer', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'explorer.html'));

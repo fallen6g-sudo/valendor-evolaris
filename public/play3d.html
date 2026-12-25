@@ -9,7 +9,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "/vendor/three/three.module.js"
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three-addons/"
       }
     }
   </script>
@@ -35,11 +36,11 @@
       touch-action: none;
     }
     .hud-glass {
-      background: rgba(12, 16, 26, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(212, 175, 95, 0.34);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      background: rgba(12, 16, 26, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 95, 0.36);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48);
     }
     .hud-cyan {
       background: rgba(8, 28, 42, 0.86);
@@ -93,6 +94,9 @@
   <!-- Live 3D WebGL Canvas -->
   <div id="canvas-host"></div>
 
+  <!-- Hidden Custom .GLB/.GLTF 3D Character File Input -->
+  <input id="glb-file-input" type="file" accept=".glb,.gltf" class="hidden" />
+
   <!-- Floating Damage / XP Popups Layer -->
   <div id="float-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
@@ -105,6 +109,8 @@
         <a href="/play" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400 no-underline">2D RPG</a>
         <button id="btn-map" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:border-amber-400">🗺️ Birodalmak (M)</button>
         <button id="btn-cam-zoom" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:border-sky-400">🔍 Közelkép (C)</button>
+        <button id="btn-sky" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-orange-300 hover:border-orange-400">🌅 Aranyóra</button>
+        <button id="btn-quality" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:border-emerald-400">⚡ Ultra HDR</button>
         <button id="btn-audio" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400">🔊 Hang: BE</button>
         <button id="btn-help" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400">⌨️ Irányítás</button>
         <button id="btn-lang-hud" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:border-amber-400">HUN</button>
@@ -137,7 +143,7 @@
     <div class="flex flex-col items-end gap-2 pointer-events-auto">
       <div class="hud-glass rounded-xl p-1.5 flex flex-col items-center">
         <canvas id="minimap" width="144" height="144" class="rounded-lg block cursor-pointer" title="Kattints a birodalom-térképhez"></canvas>
-        <div id="coords-txt" class="text-[10px] font-mono text-slate-400 mt-1">8 Birodalom · 3D</div>
+        <div id="coords-txt" class="text-[10px] font-mono text-slate-400 mt-1">8 Birodalom · Ultra 3D</div>
       </div>
       <div class="hud-glass rounded-xl px-3 py-2 text-[11px] max-w-[205px] space-y-1">
         <div id="obj-title" class="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Küldetés</div>
@@ -251,10 +257,15 @@
   <div id="start-overlay" class="fixed inset-0 z-40 pointer-events-none flex flex-col lg:flex-row items-stretch justify-between p-3 sm:p-5 gap-3 overflow-y-auto">
     <!-- Left Open Stage over Live 3D Hero Turntable -->
     <div class="flex-1 flex flex-col justify-between min-h-[260px] pointer-events-none">
-      <div class="hud-glass rounded-xl px-4 py-2.5 max-w-md pointer-events-auto self-start">
-        <div id="start-kicker" class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Valendor Evolaris 3D · Részletes 3D Hős Bemutató</div>
-        <h1 id="start-title" class="serif-title text-xl sm:text-2xl font-black text-amber-100 mt-0.5">A 8 Birodalom 3D Világa</h1>
-        <div id="showcase-caption" class="text-xs text-sky-300 mt-0.5 font-semibold">Forgatható 3D modell · Húzd az egeret a forgatáshoz!</div>
+      <div class="hud-glass rounded-xl px-4 py-2.5 max-w-md pointer-events-auto self-start space-y-1">
+        <div id="start-kicker" class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Valendor Evolaris 3D · Ultra HDR &amp; Fizikai Égbolt</div>
+        <h1 id="start-title" class="serif-title text-xl sm:text-2xl font-black text-amber-100">A 8 Birodalom 3D Világa</h1>
+        <div id="showcase-caption" class="text-xs text-sky-300 font-semibold">Forgatható 3D modell · Húzd az egeret a forgatáshoz!</div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <button id="btn-sky-start" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-500/25 border border-orange-400/60 text-orange-200 hover:bg-orange-500/40">🌅 Aranyóra</button>
+          <button id="btn-glb-upload" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 border border-sky-400/60 text-sky-200 hover:bg-sky-500/35">📦 Saját .GLB 3D Modell</button>
+          <button id="btn-glb-reset" type="button" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/25 border border-rose-400/60 text-rose-200">&times; Alap 3D</button>
+        </div>
       </div>
 
       <!-- Bottom-Left Live Evolution Tier Preview Buttons (Lv 1 -> Lv 6!) -->
@@ -347,7 +358,7 @@
     </div>
   </div>
 
-  <script src="/cloud-sync.js"></script>
+  <script type="module" src="/cloud-sync.js"></script>
   <script type="module" src="/game3d.js"></script>
 </body>
 </html>
