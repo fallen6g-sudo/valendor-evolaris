@@ -554,7 +554,7 @@
         voiceType: "dual",
         voiceBadge: { hun: "Két Teremtő: Beme (Rejtett) & Deus Ex [NULL-LINK]", eng: "Two Creators: Beme (Unmarked) & Deus Ex [NULL-LINK]" },
         title: { hun: "A 8 Lovas és a 8 Érzék-Démon Eredete", eng: "Origin of the 8 Horsemen & 8 Sense-Demons" },
-        art: "/assets/21_Seven_Gods_Complete_Pantheon.jpg",
+        art: "/assets/23_Eight_Gods_Complete_Pantheon.jpg",
         insetArt: "/assets/portraits/evos/vektroid_lv6.jpg",
         body: {
           hun: "A függöny mögött két ellentétes teremtő formálja a korszakot. Beme — a névtelen narrátor és a Paraloid csúcsa — megalkotta a 8 érző Lovast és átkozott tárgyait az emberi katasztrófák próbájaként. Nexalor acél- és kódhálójában azonban az érzelemmentes gépisten, Deus Ex (Vektroid Lv 6) megalkotta a 8 érző Érzék-Démont: élő, éhes árnyakat, amelyek pontosan azt érzik, amire hideg teremtőjük soha nem lesz képes.",
@@ -2929,18 +2929,20 @@
               </button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             ${available
               .map((r) => `
                 <article class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden flex flex-col justify-between hover:border-[var(--primary)]">
-                  <div class="grid grid-cols-2 gap-1 bg-[var(--background)] border-b border-[var(--card-border)] p-2">
+                  <div class="grid grid-cols-2 gap-2 bg-[var(--background)] border-b border-[var(--card-border)] p-2.5">
                     <button type="button" data-zoom-src="${evoPortrait(r.id, 1)}" data-zoom-title="${esc(r.name)} · Lv 1 ${esc(r.evos[0].name)}" data-zoom-sub="${esc(t(r.evos[0].form))}"
-                      class="h-44 rounded-lg overflow-hidden bg-[var(--card)]/50 p-1 block group">
+                      class="h-56 sm:h-72 rounded-xl overflow-hidden bg-[var(--card)]/50 p-1 block group relative border border-[var(--card-border)]">
                       <img src="${evoPortrait(r.id, 1)}" alt="${esc(r.name)} Lv1" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+                      <span class="absolute bottom-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--card)]/90 border border-[var(--card-border)] text-[var(--foreground)]">Lv 1 · ${esc(r.evos[0].name)}</span>
                     </button>
                     <button type="button" data-zoom-src="${evoPortrait(r.id, 6)}" data-zoom-title="${esc(r.name)} · Lv 6 ${esc(r.evos[5].name)}" data-zoom-sub="${esc(t(r.divineDomain))}"
-                      class="h-44 rounded-lg overflow-hidden bg-[var(--card)]/50 p-1 block group">
+                      class="h-56 sm:h-72 rounded-xl overflow-hidden bg-[var(--card)]/50 p-1 block group relative border-2" style="border-color:${r.accent}">
                       <img src="${evoPortrait(r.id, 6)}" alt="${esc(r.name)} Lv6" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+                      <span class="absolute bottom-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--card)]/90 border text-[var(--foreground)]" style="border-color:${r.accent}">✦ Lv 6 · ${esc(r.evos[5].name)}</span>
                     </button>
                   </div>
                   <div class="aspect-video w-full overflow-hidden bg-[var(--background)] border-b border-[var(--card-border)]">
@@ -2970,7 +2972,7 @@
                         <div><strong class="text-[var(--foreground)]">${esc(t(r.passive))}:</strong> ${esc(t(r.passive.desc))}</div>
                       </div>
                     </div>
-                    <button type="button" data-pick-race="${r.id}" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                    <button type="button" data-pick-race="${r.id}" class="w-full py-2.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
                       ${esc(u.startBtn)} · ${esc(r.name)}
                     </button>
                   </div>
@@ -3000,9 +3002,9 @@
               : ""
           }
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
+            <div class="flex items-center gap-4 min-w-0">
               <button type="button" data-zoom-src="${champImg}" data-zoom-title="${esc(st.evo.name)} (Lv ${G.level} · ${esc(G.race.name)})" data-zoom-sub="${esc(t(st.evo.form))} · ${esc(t(st.evo.mount))}"
-                class="w-20 h-28 sm:w-24 sm:h-32 rounded-xl overflow-hidden border-2 bg-[var(--background)] shrink-0 shadow-sm p-1 group relative block" style="border-color:${G.race.accent}">
+                class="w-28 h-36 sm:w-36 sm:h-44 rounded-xl overflow-hidden border-2 bg-[var(--background)] shrink-0 shadow-lg p-1 group relative block" style="border-color:${G.race.accent};box-shadow:0 0 18px -4px ${G.race.accent}">
                 <img src="${champImg}" alt="${esc(st.evo.name)} (Lv ${G.level})" class="w-full h-full object-contain group-hover:scale-105 transition-transform block" />
                 <span class="absolute bottom-1 right-1 text-[10px] px-1 rounded bg-[var(--card)]/85 border border-[var(--card-border)]">🔍</span>
               </button>
@@ -3300,8 +3302,8 @@
           </div>
 
           <button type="button" data-zoom-src="${artSrc}" data-zoom-title="${esc(u.spotTitle)}" data-zoom-sub="${esc(guise === "human" ? u.spotHumanTag : u.spotOtherTag)}"
-            class="w-full rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] py-3 px-2 flex justify-center relative group">
-            <img src="${artSrc}" alt="Undercover Stranger Portrait" class="h-80 sm:h-96 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
+            class="w-full rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] py-4 px-2 flex justify-center relative group">
+            <img src="${artSrc}" alt="Undercover Stranger Portrait" class="h-96 sm:h-[30rem] w-auto object-contain rounded-xl group-hover:scale-105 transition-transform shadow-2xl" />
             <span class="absolute bottom-3 right-3 text-xs px-2 py-0.5 rounded-md bg-[var(--card)]/90 border border-[var(--card-border)] text-[var(--muted-foreground)]">🔍 ${G.lang === "hun" ? "Nagyítás" : "Zoom"}</span>
           </button>
 
@@ -3351,16 +3353,16 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button type="button" data-zoom-src="${hmSrc}" data-zoom-title="${esc(t(h.name))} (${esc(t(h.color))})" data-zoom-sub="${esc(u.horsemanTitle)}"
               class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 flex flex-col items-center gap-2 group">
-              <img src="${hmSrc}" alt="${esc(t(h.name))}" class="h-64 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
-              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.name))} (${esc(t(h.color))}) · 🔍</span>
+              <img src="${hmSrc}" alt="${esc(t(h.name))}" class="h-80 sm:h-[26rem] w-auto object-contain rounded-xl group-hover:scale-105 transition-transform shadow-2xl" />
+              <span class="text-xs font-bold text-[var(--foreground)]">${esc(t(h.name))} (${esc(t(h.color))}) · 🔍</span>
             </button>
             <button type="button" data-zoom-src="${relSrc}" data-zoom-title="${esc(t(h.slot))} — ${esc(t(h.name))}" data-zoom-sub="${esc(t(h.power))}"
               class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 flex flex-col items-center gap-2 group">
-              <img src="${relSrc}" alt="${esc(t(h.slot))}" class="h-64 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
-              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(t(h.slot))} · 🔍</span>
+              <img src="${relSrc}" alt="${esc(t(h.slot))}" class="h-80 sm:h-[26rem] w-auto object-contain rounded-xl group-hover:scale-105 transition-transform shadow-2xl" />
+              <span class="text-xs font-bold text-[var(--foreground)]">${esc(t(h.slot))} · 🔍</span>
             </button>
           </div>
 
@@ -3479,23 +3481,32 @@
       return `
         ${renderChampionBar()}
 
-        <!-- Full-Figure Battle Arena Showcase (Champion vs Enemy) -->
+        <!-- Full-Figure Monumental Battle Arena Showcase (Champion vs Enemy) -->
         <section class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 ${eFx && eFx.enemyAnim ? eFx.enemyAnim : ""}">
           ${
             eFx && eFx.enemyFloat
               ? `<div class="fx-float text-base font-black font-mono px-3 py-1 rounded-full bg-[var(--card)] border shadow-lg" style="color:${eFx.enemyColor || "var(--error)"};border-color:${eFx.enemyColor || "var(--error)"}">${esc(eFx.enemyFloat)}</div>`
               : ""
           }
-          <div class="grid grid-cols-2 gap-3 rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-2.5 items-center">
+          <div class="relative grid grid-cols-2 gap-3 sm:gap-5 rounded-2xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 sm:p-4 items-end">
             <button type="button" data-zoom-src="${champArt}" data-zoom-title="${esc(st.evo.name)} (Lv ${G.level} · ${esc(G.race.name)})" data-zoom-sub="${esc(t(st.evo.form))}"
-              class="flex flex-col items-center gap-1 group">
-              <img src="${champArt}" alt="${esc(st.evo.name)}" class="h-56 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
-              <span class="text-[11px] font-bold" style="color:${G.race.accent}">${esc(st.evo.name)} · Lv ${G.level}</span>
+              class="flex flex-col items-center gap-2 group relative rounded-xl p-2 border border-transparent hover:border-[var(--primary)] transition-colors"
+              style="background:radial-gradient(circle at 50% 45%, color-mix(in srgb, ${G.race.accent} 22%, transparent), transparent 72%);">
+              <img src="${champArt}" alt="${esc(st.evo.name)}" class="h-72 sm:h-[24rem] lg:h-[28rem] w-auto object-contain rounded-xl group-hover:scale-[1.03] transition-transform shadow-2xl" />
+              <div class="text-center">
+                <div class="text-xs sm:text-sm font-black tracking-wide" style="color:${G.race.accent}">${esc(st.evo.name)} · Lv ${G.level}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${esc(G.race.name)} · ${esc(t(st.evo.form))}</div>
+              </div>
             </button>
+            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[var(--card)]/95 border-2 border-[var(--primary)] shadow-2xl flex items-center justify-center text-xs sm:text-sm font-black tracking-widest text-[var(--foreground)]">VS</div>
             <button type="button" data-zoom-src="${bossArt}" data-zoom-title="${esc(e.name)}" data-zoom-sub="${esc(t(e.subtitle))}"
-              class="flex flex-col items-center gap-1 group">
-              <img src="${bossArt}" alt="${esc(e.name)}" class="h-56 sm:h-72 w-auto object-contain rounded-lg group-hover:scale-105 transition-transform" />
-              <span class="text-[11px] font-bold text-[var(--foreground)]">${esc(e.name)}</span>
+              class="flex flex-col items-center gap-2 group relative rounded-xl p-2 border border-transparent hover:border-[var(--error)] transition-colors"
+              style="background:radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.22), transparent 72%);">
+              <img src="${bossArt}" alt="${esc(e.name)}" class="h-72 sm:h-[24rem] lg:h-[28rem] w-auto object-contain rounded-xl group-hover:scale-[1.03] transition-transform shadow-2xl" />
+              <div class="text-center">
+                <div class="text-xs sm:text-sm font-black tracking-wide text-[var(--foreground)]">${esc(e.name)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${esc(t(e.subtitle))}</div>
+              </div>
             </button>
           </div>
 
@@ -3595,11 +3606,27 @@
       const isHun = G.lang === "hun";
       const myDomain = G.race && G.race.divineDomain ? t(G.race.divineDomain) : "";
       const bemeDomain = isHun ? "Lét — Teremtés / Irányítás" : "Being — Creation / Control";
+      const myGodImg = evoPortrait(G.race.id, 6);
+      const bemeImg = evoPortrait("paraloid", 6);
       return `
         ${renderChampionBar()}
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="grid grid-cols-2 gap-4 rounded-2xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-3 sm:p-4 items-center">
+            <button type="button" data-zoom-src="${myGodImg}" data-zoom-title="${esc(G.race.evos[5].name)} (Lv 6)" data-zoom-sub="${esc(myDomain)}"
+              class="flex flex-col items-center gap-2 group rounded-xl p-2"
+              style="background:radial-gradient(circle at 50% 45%, color-mix(in srgb, ${G.race.accent} 24%, transparent), transparent 72%);">
+              <img src="${myGodImg}" alt="${esc(G.race.evos[5].name)}" class="h-72 sm:h-96 w-auto object-contain rounded-xl group-hover:scale-105 transition-transform shadow-2xl" />
+              <span class="text-xs sm:text-sm font-black" style="color:${G.race.accent}">✦ ${esc(G.race.evos[5].name)} (Lv 6)</span>
+            </button>
+            <button type="button" data-zoom-src="${bemeImg}" data-zoom-title="Beme (Lv 6 · Paraloid)" data-zoom-sub="${esc(bemeDomain)}"
+              class="flex flex-col items-center gap-2 group rounded-xl p-2"
+              style="background:radial-gradient(circle at 50% 45%, rgba(192,132,252,0.24), transparent 72%);">
+              <img src="${bemeImg}" alt="Beme — Lv 6 Paraloid" class="h-72 sm:h-96 w-auto object-contain rounded-xl group-hover:scale-105 transition-transform shadow-2xl" />
+              <span class="text-xs sm:text-sm font-black text-[var(--foreground)]">✦ Beme (Lv 6 · Paraloid)</span>
+            </button>
+          </div>
           <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-            <img src="${ART_MAP.evos.paraloid}" alt="Paraloid — Beme" class="w-full max-h-60 object-contain mx-auto" />
+            <img src="${ART_MAP.evos.paraloid}" alt="Paraloid — Beme" class="w-full max-h-56 object-contain mx-auto" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold text-[var(--foreground)]">${esc(u.endgameTitle)}</h2>
@@ -4335,10 +4362,10 @@
 
             <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
               <div class="relative rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-                <img src="${act.art}" alt="${esc(t(act.title))}" class="w-full max-h-64 sm:max-h-72 object-cover object-center block" />
+                <img src="${act.art}" alt="${esc(t(act.title))}" class="w-full max-h-80 sm:max-h-[26rem] object-contain mx-auto block" />
                 ${
                   act.insetArt
-                    ? `<img src="${act.insetArt}" alt="Key Character" class="absolute bottom-2.5 right-2.5 w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border-2 shadow-xl bg-[var(--card)]" style="border-color:${badgeColor}" />`
+                    ? `<img src="${act.insetArt}" alt="Key Character" class="absolute bottom-2.5 right-2.5 w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border-2 shadow-xl bg-[var(--card)]" style="border-color:${badgeColor}" />`
                     : ""
                 }
               </div>

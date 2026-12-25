@@ -35,6 +35,7 @@ const EXPECTED_ASSETS = [
   '20_Six_Level6_Gods_Pantheon.jpg',
   '21_Seven_Gods_Complete_Pantheon.jpg',
   '22_Evolution_Vektroid.jpg',
+  '23_Eight_Gods_Complete_Pantheon.jpg',
 ];
 
 const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
