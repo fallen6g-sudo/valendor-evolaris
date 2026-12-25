@@ -449,6 +449,7 @@ function testTabletopKitRender() {
   vm.runInContext(`${mainScript}\n;globalThis.__tt = { state, render };`, ctx, { filename: 'tabletop.html' });
   const root = getEl('kit-root');
   assert.ok(root.innerHTML.includes('id="cover-booklet"'), 'Tabletop kit missing cover-booklet');
+  assert.ok(root.innerHTML.includes('id="official-rulebook"'), 'Tabletop kit missing 4-page Official Rulebook');
   assert.ok(root.innerHTML.includes('id="playmat-map"'), 'Tabletop kit missing playmat-map');
   assert.ok(root.innerHTML.includes('id="playmat-tracker"'), 'Tabletop kit missing playmat-tracker');
   assert.ok(root.innerHTML.includes('id="signature-cards-sheet"'), 'Tabletop kit missing 48 Signature Cards section');
@@ -467,7 +468,8 @@ function testTabletopKitRender() {
   ctx.__tt.render();
   assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
   assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
-  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (191 Pieces: 8 Dashboards + 48 Evos + 48 Sigs + 8 Relics + 29 Fauna, HUN + ENG)');
+  assert.ok(root.innerHTML.includes('Official Boxed Tabletop Rulebook'), 'ENG tabletop missing Official Rulebook');
+  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (199 Pieces + 4-Page Official Rulebook + 8-Realm Playmat, HUN + ENG)');
 }
 
 function testPitchDeckRender() {
@@ -592,6 +594,8 @@ async function testExpressServerRoutes() {
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
       { path: '/encyclopedia', type: 'text/html', contains: 'Offline Illustrated Encyclopedia' },
       { path: '/api/encyclopedia/download', type: 'text/html', contains: 'data:image/jpeg;base64,' },
+      { path: '/api/tabletop/rulebook-pdf?lang=hun', type: 'application/pdf' },
+      { path: '/api/tabletop/rulebook-pdf?lang=eng', type: 'application/pdf' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
       { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 48' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },

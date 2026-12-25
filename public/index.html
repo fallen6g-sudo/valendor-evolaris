@@ -90,6 +90,7 @@
         <a href="/api/balance" target="_blank" id="link-balance" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/codex" target="_blank" id="link-json" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/tabletop" id="link-tabletop" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[var(--secondary-foreground)] hover:border-[var(--primary)] font-medium"></a>
+        <a href="/api/tabletop/rulebook-pdf?lang=hun" id="link-rulebook-pdf" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--primary)] text-[var(--secondary-foreground)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] font-semibold transition-colors"></a>
       </div>
     </section>
   </main>
@@ -173,6 +174,7 @@
         linkBalance: "Balance Riport (3 220 csata)",
         linkJson: "Teljes Kódex JSON",
         linkTabletop: "A4 Kártyák nyomtatása",
+        linkRulebookPdf: "📥 Szabálykönyv + Tábla PDF",
       },
       eng: {
         navPlay: "Play Prototype",
@@ -190,7 +192,7 @@
         modules: [
           { href: "/play", badge: "RPG Vertical Slice", title: "Playable Prototype", desc: "8 playable races (including Vektroid), 48 signature cards, 8 Horsemen relics (Fanatic's Blue Spectacles), ambient soundscapes, illustrated fauna & Level 6 Creation Loop endgame." },
           { href: "/explorer", badge: "Interactive Codex", title: "Lore & Stats Explorer", desc: "Master Backstory, 8-Realm Map, 117 clean portraits (48 evolutions + 24 demon forms + 16 horsemen/relics + 29 fauna), Divine Domains & mounts." },
-          { href: "/tabletop", badge: "Printable A4", title: "191-Piece Tabletop Box", desc: "Cover & Master Backstory Booklet, 2-Page Playmat, 8 Dashboards, 48 Evo Cards, 48 Signature Cards, 29 Fauna Cards, 8 Relics, 8 Demons & Tokens." },
+          { href: "/tabletop", badge: "Printable A4", title: "199-Piece Tabletop Box", desc: "Cover, 4-Page Official Rulebook PDF, 8-Realm Playmat, 8 Dashboards, 48 Evo + 48 Signature Cards, 29 Fauna, 8 Relics, 8 Demons & 40 Tokens." },
           { href: "/pitch", badge: "10 Slides · HUN/ENG", title: "Studio Pitch Deck", desc: "Interactive bilingual showcase featuring the 8×8×8 cosmology, 24-Sheet Art Bible & 3,220-battle balance report." },
         ],
         artHeading: "Visual Art Bible (24 Concept Sheets)",
@@ -204,6 +206,7 @@
         linkBalance: "Balance Report (3,220 Battles)",
         linkJson: "Inspect Codex JSON",
         linkTabletop: "Print A4 Tabletop Kit",
+        linkRulebookPdf: "📥 Rulebook + Board PDF",
       },
     };
 
@@ -457,6 +460,11 @@
       document.getElementById("link-balance").textContent = c.linkBalance;
       document.getElementById("link-json").textContent = c.linkJson;
       document.getElementById("link-tabletop").textContent = c.linkTabletop;
+      const rbPdf = document.getElementById("link-rulebook-pdf");
+      if (rbPdf) {
+        rbPdf.textContent = c.linkRulebookPdf;
+        rbPdf.href = `/api/tabletop/rulebook-pdf?lang=${state.lang}`;
+      }
 
       if (state.lightboxIndex >= 0) renderLightbox();
     }

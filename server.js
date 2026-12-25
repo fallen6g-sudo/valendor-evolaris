@@ -38,6 +38,16 @@ app.get('/api/encyclopedia/download', (_req, res) => {
   res.download(path.join(PUBLIC_DIR, 'encyclopedia.html'), 'Valendor_Evolaris_Encyclopedia_Offline.html');
 });
 
+app.get('/api/tabletop/rulebook-pdf', (req, res) => {
+  const isEng = String(req.query.lang || '').toLowerCase() === 'eng';
+  const fname = isEng ? 'Valendor_Evolaris_Rulebook_ENG.pdf' : 'Valendor_Evolaris_Rulebook_HUN.pdf';
+  const fullPath = path.join(PUBLIC_DIR, 'downloads', fname);
+  if (!fs.existsSync(fullPath)) {
+    return res.status(404).send('Rulebook PDF not found');
+  }
+  return res.download(fullPath, fname);
+});
+
 app.get('/api/codex', (_req, res) => {
   if (!fs.existsSync(DATA_JSON)) {
     return res.status(404).json({ error: 'Codex data not found' });
