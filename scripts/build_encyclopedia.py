@@ -27,7 +27,7 @@ DATA_JSON = ROOT / "data" / "valendor_evolaris.json"
 ASSETS = ROOT / "public" / "assets"
 OUT_HTML = ROOT / "public" / "encyclopedia.html"
 
-HORSEMAN_SLUGS = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"]
+HORSEMAN_SLUGS = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death", "fanatic"]
 
 
 def encode_jpeg_b64(path: Path, max_dim: int = 380, quality: int = 78) -> str:
@@ -210,6 +210,17 @@ def build():
         """)
     fauna_cards = fauna_sections
 
+    backstory_cards = []
+    for act in data.get("master_backstory", []):
+        backstory_cards.append(f"""
+        <article class="card">
+          <div class="card-body">
+            <div class="kicker">{bi(act['title'])}</div>
+            <p style="margin:4px 0 0;font-size:12.5px;">{bi(act['body'])}</p>
+          </div>
+        </article>
+        """)
+
     toc_races = "".join(f'<a href="#race-{e(r["id"])}">{e(r["name"])}</a>' for r in data["races"])
 
     doc = f"""<!DOCTYPE html>
@@ -291,9 +302,10 @@ def build():
     <div class="links">
       <strong style="color:var(--gold)">Valendor Evolaris</strong>
       <a href="/">&larr; Hub</a>
-      <a href="#races"><span class="lang-hun">7 Faj &amp; 42 Evolúció</span><span class="lang-eng">7 Races &amp; 42 Evos</span></a>
+      <a href="#backstory"><span class="lang-hun">Mester Háttértörténet</span><span class="lang-eng">Master Backstory</span></a>
+      <a href="#races"><span class="lang-hun">8 Faj &amp; 48 Evolúció</span><span class="lang-eng">8 Races &amp; 48 Evos</span></a>
       <a href="#demons"><span class="lang-hun">8 Érzék-Démon</span><span class="lang-eng">8 Sense-Demons</span></a>
-      <a href="#horsemen"><span class="lang-hun">7 Lovas &amp; Relikviák</span><span class="lang-eng">7 Horsemen &amp; Relics</span></a>
+      <a href="#horsemen"><span class="lang-hun">8 Lovas &amp; Relikviák</span><span class="lang-eng">8 Horsemen &amp; Relics</span></a>
       <a href="#alliances"><span class="lang-hun">Szövetségek &amp; Fauna</span><span class="lang-eng">Alliances &amp; Fauna</span></a>
     </div>
     <div class="links">
@@ -308,20 +320,26 @@ def build():
     <section class="hero">
       <img src="{world_map_uri}" alt="Valendor Evolaris World Map" />
       <div class="hero-copy">
-        <div class="kicker"><span class="lang-hun">Offline Illusztrált Enciklopédia · 109 Tiszta Portré</span><span class="lang-eng">Offline Illustrated Encyclopedia · 109 Isolated Portraits</span></div>
+        <div class="kicker"><span class="lang-hun">Offline Illusztrált Enciklopédia · 8 × 8 × 8 Kánon · 117 Tiszta Portré</span><span class="lang-eng">Offline Illustrated Encyclopedia · 8 × 8 × 8 Canon · 117 Isolated Portraits</span></div>
         <h1>Valendor Evolaris</h1>
         <p style="margin:0;color:var(--muted);max-width:780px;font-size:14px;">
-          <span class="lang-hun">Teljes, önállóan is megnyitható kétnyelvű világépítő enciklopédia: 7 faj, 42 evolúciós fokozat (1–3–5–7–9–10 skála), 6. szintű Isteni Szférák, 8 háromalakú Érzék-Démon, a 7 Lovas és hordozható tárgyai, Elemi Szövetségek és 29 őshonos fauna.</span>
-          <span class="lang-eng">Complete self-contained bilingual worldbuilding encyclopedia: 7 races, 42 evolution tiers (1–3–5–7–9–10 curve), Level 6 Divine Domains, 8 three-form Sense-Demons, the 7 Horsemen &amp; wearable relics, Elemental Alliances, and 29 canonical fauna.</span>
+          <span class="lang-hun">Teljes, önállóan is megnyitható kétnyelvű világépítő enciklopédia: 8 faj (köztük a Vektroid Nexalorból), 48 evolúciós fokozat (1–3–5–7–9–10 skála), 6+2 Isteni Szféra, 8 háromalakú Érzék-Démon (Deus Ex teremtményei), a 8 Lovas és hordozható tárgyai (Beme teremtményei), 4 Elemi Szövetség és 29 őshonos fauna.</span>
+          <span class="lang-eng">Complete self-contained bilingual worldbuilding encyclopedia: 8 races (including Vektroid from Nexalor), 48 evolution tiers (1–3–5–7–9–10 curve), 6+2 Divine Domains, 8 three-form Sense-Demons (creations of emotionless Deus Ex), the 8 Horsemen &amp; wearable relics (creations of Beme), 4 Elemental Alliances, and 29 canonical fauna.</span>
         </p>
         <div class="toc">
+          <a href="#backstory"><span class="lang-hun">Mester Lore (4 Felvonás)</span><span class="lang-eng">Master Backstory (4 Acts)</span></a>
           {toc_races}
           <a href="#demons"><span class="lang-hun">8 Érzék-Démon</span><span class="lang-eng">8 Sense-Demons</span></a>
-          <a href="#horsemen"><span class="lang-hun">7 Lovas</span><span class="lang-eng">7 Horsemen</span></a>
-          <a href="#alliances"><span class="lang-hun">Szövetségek</span><span class="lang-eng">Alliances</span></a>
+          <a href="#horsemen"><span class="lang-hun">8 Lovas</span><span class="lang-eng">8 Horsemen</span></a>
+          <a href="#alliances"><span class="lang-hun">4 Szövetség</span><span class="lang-eng">4 Alliances</span></a>
           <a href="#fauna">Fauna (29)</a>
         </div>
       </div>
+    </section>
+
+    <section id="backstory" style="margin-bottom:24px;">
+      <h2 style="margin-top:0;"><span class="lang-hun">Kanonikus Mester Háttértörténet (4 Felvonás)</span><span class="lang-eng">Canonical Master Backstory (4 Acts)</span></h2>
+      <div class="grid-2">{''.join(backstory_cards)}</div>
     </section>
 
     <section class="card" style="margin-bottom:24px;">
@@ -329,31 +347,31 @@ def build():
         <div class="kicker"><span class="lang-hun">A Hat 6. Szintű Isten — Panteon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span><span class="lang-eng">The Six Level-6 Ascended Gods — Pantheon (E · Gorth · Dlord · Re'zh · Still · F'hadark)</span></div>
         <img src="{pantheon_uri}" alt="The Six Level-6 Gods of Valendor Together" style="width:100%;max-height:440px;object-fit:contain;background:#0e121a;border-radius:10px;" />
         <p style="margin:4px 0 0;font-size:13px;">
-          <span class="lang-hun">E (Tudás — Egó / Fejlesztés) · Gorth (Erő — Túlélés / Becsület) · Dlord (Háború — Ellentétek / Feszültség) · Re'zh (Élet — Alkalmazkodás / Evolúció) · Still (Halál — Mozdulatlanság / Kitartás) · F'hadark (Fény — Jóslás / Rend) — középen Beme (Lét — Teremtés / Irányítás) asztrális szentélyében.</span>
-          <span class="lang-eng">E (Knowledge — Ego / Upgrade) · Gorth (Power — Survival / Honor) · Dlord (War — Opposites / Tension) · Re'zh (Life — Adaptation / Evolution) · Still (Death — Stillness / Persistence) · F'hadark (Light — Divination / Order) — gathered in the astral sanctuary of Beme (Being — Creation / Control).</span>
+          <span class="lang-hun">E (Tudás — Egó / Fejlesztés) · Gorth (Erő — Túlélés / Becsület) · Dlord (Háború — Ellentétek / Feszültség) · Re'zh (Élet — Alkalmazkodás / Evolúció) · Still (Halál — Mozdulatlanság / Kitartás) · F'hadark (Fény — Jóslás / Rend) — középen Beme (Lét — Teremtés / Irányítás), vele szemben Nexalorban Deus Ex (Gép — Kód / Autonómia).</span>
+          <span class="lang-eng">E (Knowledge — Ego / Upgrade) · Gorth (Power — Survival / Honor) · Dlord (War — Opposites / Tension) · Re'zh (Life — Adaptation / Evolution) · Still (Death — Stillness / Persistence) · F'hadark (Light — Divination / Order) — centered around Beme (Being — Creation / Control), opposite Nexalor's Deus Ex (Machine — Code / Autonomy).</span>
         </p>
       </div>
     </section>
 
     <section class="card" style="margin-bottom:24px;">
       <div class="card-body">
-        <div class="kicker"><span class="lang-hun">A 7 Birodalom Címere &amp; Titkos Narrátor</span><span class="lang-eng">The 7 Realm Emblems &amp; Secret Narrator</span></div>
+        <div class="kicker"><span class="lang-hun">Birodalmi Címerek &amp; A Két Teremtő</span><span class="lang-eng">Realm Emblems &amp; The Two Creators</span></div>
         <img src="{emblems_uri}" alt="Valendor Faction Emblems" style="width:100%;max-height:300px;object-fit:contain;background:#1e2226;border-radius:10px;" />
         <p style="margin:4px 0 0;font-size:13px;">{bi(data['paraloid_lore'])}</p>
       </div>
     </section>
 
-    <h2 id="races"><span class="lang-hun">I. A 7 Faj &amp; 42 Evolúciós Fokozat</span><span class="lang-eng">I. The 7 Races &amp; 42 Evolution Tiers</span></h2>
+    <h2 id="races"><span class="lang-hun">I. A 8 Faj &amp; 48 Evolúciós Fokozat</span><span class="lang-eng">I. The 8 Races &amp; 48 Evolution Tiers</span></h2>
     {''.join(race_sections)}
 
-    <h2 id="demons"><span class="lang-hun">II. A 8 Háromalakú Érzék-Démon</span><span class="lang-eng">II. The 8 Three-Form Sense-Demons</span></h2>
+    <h2 id="demons"><span class="lang-hun">II. A 8 Háromalakú Érzék-Démon (Deus Ex Teremtményei)</span><span class="lang-eng">II. The 8 Three-Form Sense-Demons (Creations of Deus Ex)</span></h2>
     <div class="grid-2">{''.join(demon_cards)}</div>
 
-    <h2 id="horsemen"><span class="lang-hun">III. A 7 Lovas &amp; Hordozható Relikviáik</span><span class="lang-eng">III. The 7 Horsemen &amp; Wearable Relics</span></h2>
+    <h2 id="horsemen"><span class="lang-hun">III. A 8 Lovas &amp; Hordozható Relikviáik (Beme Teremtményei)</span><span class="lang-eng">III. The 8 Horsemen &amp; Wearable Relics (Creations of Beme)</span></h2>
     <div class="grid-2">{''.join(horsemen_cards)}</div>
 
-    <h2 id="alliances"><span class="lang-hun">IV. Elemi Szövetségek</span><span class="lang-eng">IV. Elemental Alliances</span></h2>
-    <div class="grid-3">{''.join(alliance_cards)}</div>
+    <h2 id="alliances"><span class="lang-hun">IV. A 4 Elemi Szövetség</span><span class="lang-eng">IV. The 4 Elemental Alliances</span></h2>
+    <div class="grid-2">{''.join(alliance_cards)}</div>
 
     <h2 id="fauna"><span class="lang-hun">V. Valendor Őshonos Faunája (29 faj)</span><span class="lang-eng">V. Canonical Fauna of Valendor (29 Entries)</span></h2>
     {''.join(fauna_cards)}

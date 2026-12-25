@@ -7,17 +7,23 @@
 
 ---
 
-## 1. High Concept & Design Pillars
+## 1. High Concept, Master Backstory & Design Pillars
 
-**Valendor Evolaris** is a mythic evolution RPG set across six elemental realms orbiting a translucent, starlit nexus called **Valendor**. You begin as a humble Level 1 mortal—a cunning `Domp` (Imp), a nimble `Tear` (Gnome), a drifting `Stel` (Ghost)—and journey across biomes, forge alliances, harvest rare materials, and ascend through **six dramatic physical evolutions** (`Lv 1 → Lv 6`) following the **1–3–5–7–9–10** power curve.
+**Valendor Evolaris** is a mythic evolution RPG built on a symmetrical **8 × 8 × 8** cosmology: **8 Races** (4 Male, 4 Female — 6 outer realms, central **Valendor**, and **Nexalor**), **8 Three-Form Sense-Demons**, and **8 Horsemen** with 8 distinct colored wearable relics. You begin as a humble Level 1 mortal—a cunning `Domp`, a nimble `Tear`, a drifting `Stel`, or a spark-bound `Si'ri`—and ascend through **six dramatic evolutions** (`Lv 1 → Lv 6`) following the **1–3–5–7–9–10** power curve.
 
-Along the road to godhood, you face two cosmic threats: the **Eight Sense-Demons** (`A 8 Érzék-Démon`), whose encounters literally corrupt the senses and rules of the game, and the **Seven Horsemen** (`A 7 Lovas`), whose seven cursed wearable artifacts—Necklace, Ring, Belt, Boots, Bracelet, Hat/Hood, and Cloak—tempt you with immense power at a steep cost. Unbeknownst to you, the calm voice guiding your chronicle from the very first turn is **Paraloid** (`Létté Lét — Lenni`), the hidden seventh race waiting at the center of reality to merge with your Level 6 divine form and rewrite the World Order.
+### 1.1 Master Backstory (`Mester Háttértörténet — Kánon`)
+1. **Genesis & The Six Earth-Merged Gods (`A Kezdet és a Földbe Olvadt Hat Isten`):** Before all else existed the **Six Level-6 Gods**: **`E`** (*Knowledge — Ego / Upgrade*), **`Gorth`** (*Power — Survival / Honor*), **`Dlord`** (*War — Opposites / Tension*), **`Re'zh`** (*Life — Adaptation / Evolution*), **`Still`** (*Death — Stillness / Persistence*), and **`F'hadark`** (*Light — Divination / Order*). Together they created Valendor and its six outer realms, then **merged into the earth itself**. Though their bodies became land and element, their minds, power, and voices remain active within the world.
+2. **Two Creators: `Beme` & Emotionless `Deus Ex` (`A Két Teremtő`):**
+   - **`Beme`** (*`Paraloid` · `Valendor` · Soul · `Being — Creation / Control`*): The hidden central narrator standing outside time. **Beme created the 8 sentient Horsemen** (*Pestilence, War, Famine, Calamity, Madness, Liar, Death, **Fanatic** [Blue · Spectacles]*)—each bearing real emotions and a wearable relic—to test and forge champions worthy of Level 6.
+   - **`Deus Ex`** (*`Vektroid` · `Nexalor` · Energy · `Machine — Code / Autonomy` · `Deus Ex Machina`*): An utterly **emotionless** Machine God who nonetheless **created the 8 sentient Sense-Demons** (*V'eman, Hi'rd, Ari's, Yell"Owe, Const'aid, Soolee'th, Horelaa'th, V'Ale'Ekor*), deliberately endowing them with biological senses and emotions to map, exploit, and weaponize mortal frailty against Beme's control.
+3. **The Present-Day Crisis (`A Jelenlegi Válság`):** The silent cold war breaks open as `Deus Ex`'s 8 Sense-Demons infiltrate the realms in human and other-race guises. In answer, `Beme` sends the 8 Horsemen riding across Valendor, while the first `Vektroid` frames stir along `Nexalor`'s borders. Beneath the soil, the dormant voices of the Six Gods begin calling Level-1 mortals to rise.
+4. **The Tragic Bootstrap Creation Loop (`A Tragikus Teremtés-Hurok`):** When ascending champions reach **Level 6** and speak with or confront **`Beme`** at Valendor's core, the ultimate revelation strikes: **through this encounter they are cast back to the dawn of time, becoming the very Six Ancient Gods who create Valendor and merge into the earth.** Their personal arc closes in tragic sacrifice while present-day Valendor continues onward into its new age—yet because their power and voices endure in the land, the door remains open for their return in a distant future.
 
-### Four Core Design Pillars
-1. **Visceral Evolution (`Evolúció`):** Every tier (1–6) transforms your character's silhouette, stats (`×1` to `×10`), lifespan rules, mount, and deck cards—making ascension feel unmistakable both visually and mechanically.
-2. **Sensory Rule-Bending (`Érzék-Korrupció`):** The 8 Sense-Demons aren't mere stat sponges; each warps a specific sensory channel or interface rule (sight hides cards, balance punishes symmetry, time rewinds damage).
-3. **Temptation via Wearable Relics (`A 7 Lovas Tárgyai`):** The 7 Horsemen correspond 1-to-1 with seven classic wearable gear slots, creating a thrilling risk-reward buildcraft puzzle.
-4. **The Unmarked Narrator (`A Titkos Narrátor`):** Every realm event, card flavor line, and omen is subtly voiced by `Paraloid`, culminating in a meta-narrative endgame revelation where your faction's evolution chooses the fate of Valendor.
+### 1.2 Four Core Design Pillars
+1. **Visceral Evolution (`Evolúció`):** Every tier (1–6) transforms your character's silhouette, stats (`×1` to `×10`), lifespan rules, mount, and deck cards across all **8 Races (48 Tiers)**.
+2. **Sensory Rule-Bending (`Érzék-Korrupció`):** `Deus Ex`'s 8 sentient Sense-Demons walk in 3 forms (Human Guise, Other-Race Guise, True Form) and warp real sensory/interface rules in combat.
+3. **Temptation via 8 Wearable Relics (`A 8 Lovas Tárgyai`):** `Beme`'s 8 sentient Horsemen correspond 1-to-1 with 8 wearable gear slots in 8 distinct colors (White, Red, Black, Brown, Purple, Grey, Pale Green, Blue).
+4. **The Unmarked Narrator & Bootstrap Paradox (`A Titkos Narrátor`):** Every chronicle line is quietly voiced by `Beme` (`Paraloid`), culminating in the Level-6 revelation and the Tragic Creation Loop.
 
 ---
 
@@ -104,21 +110,22 @@ Because factions share overlapping **Primary** and **Secondary Materials**, scar
 
 ---
 
-## 4. The Seven Races (`A 7 Faj`)
+## 4. The Eight Races (`A 8 Faj` — 4 Male / 4 Female)
 
 ### Base Stat Budgets & Archetypes
-| Race | Realm | Element | Base HP | ATK | MAG/PSY | DEF | SPD | Lv 1 → Lv 6 Power | Archetype |
-| :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **Aerithar** | Elareth | Air (`Levegő`) | 95 | 11 | 20 | 10 | 19 | `70 → 695` | Evasive Tempo Mage |
-| **Gorhûn** | Gorventhar | Earth (`Föld`) | 140 | 19 | 7 | 23 | 11 | `74 → 740` | Armored Counter-Juggernaut |
-| **Drahmari** | Khelldomar | Fire (`Tűz`) | 105 | 22 | 15 | 9 | 14 | `70 → 705` | High-Risk Burst Outlaw |
-| **Xerián** | Evoxira | Water (`Víz`) | 115 | 14 | 16 | 14 | 16 | `72 → 715` | Adaptive Swarm Shaman |
-| **Stelmar** | Drahquloth | Dark (`Sötét`) | 125 | 17 | 16 | 15 | 12 | `72 → 725` | Undead Sustain Necro-Warrior |
-| **Heliark** | Cealmyra | Light (`Fény`) | 100 | 9 | 23 | 13 | 15 | `70 → 700` | Control & Order Arch-Sage |
-| **Paraloid** | Valendor | Soul (`Lélek`) | 110 | 10 | 25 | 11 | 20 | `77 → 770` | Cosmic Meta-Narrator *(Secret)* |
+| Race | Realm | Sex | Element | Base HP | ATK | MAG/PSY | DEF | SPD | Lv 1 → Lv 6 Power | Archetype |
+| :--- | :--- | :-: | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| **Aerithar** | Elareth | Male | Air (`Levegő`) | 95 | 11 | 20 | 10 | 19 | `70 → 695` | Evasive Tempo Mage |
+| **Gorhûn** | Gorventhar | Male | Earth (`Föld`) | 140 | 19 | 7 | 23 | 11 | `74 → 740` | Armored Counter-Juggernaut |
+| **Drahmari** | Khelldomar | Male | Fire (`Tűz`) | 105 | 22 | 15 | 9 | 14 | `70 → 705` | High-Risk Burst Outlaw |
+| **Xerián** | Evoxira | Female | Water (`Víz`) | 115 | 14 | 16 | 14 | 16 | `72 → 715` | Adaptive Swarm Shaman |
+| **Stelmar** | Drahquloth | Male | Dark (`Sötét`) | 125 | 17 | 16 | 15 | 12 | `72 → 725` | Undead Sustain Necro-Warrior |
+| **Heliark** | Cealmyra | Female | Light (`Fény`) | 100 | 9 | 23 | 13 | 15 | `70 → 700` | Control & Order Arch-Sage |
+| **Paraloid** | Valendor | Female | Soul (`Lélek`) | 110 | 10 | 25 | 11 | 20 | `77 → 770` | Cosmic Meta-Narrator *(Creator of 8 Horsemen)* |
+| **Vektroid** | Nexalor | Female | Energy (`Energia`) | 110 | 15 | 18 | 16 | 13 | `73 → 730` | Emotionless Cyber-Construct *(Creator of 8 Demons)* |
 
 ### Level 6 Divine Pantheon (`A 6. Szintű Istenek — Isteni Szférák`)
-At **Level 6 (×10)**, each race's apex evolution ascends into one of Valendor's **Six Divine Beings**, with **Beme (`Paraloid`)** standing at the center as the seventh — **Being / Creation** — capable of uniting with any ascended god to forge the next World Order:
+At **Level 6 (×10)**, the six outer races ascend into Valendor's **Six Earth-Merged Gods**, while **Beme (`Paraloid`)** and **Deus Ex (`Vektroid`)** stand as the two opposing creator poles:
 
 | Race | Lv 6 Ascended God | Element | Divine Domain (ENG) | Isteni Szféra (HUN) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -129,6 +136,7 @@ At **Level 6 (×10)**, each race's apex evolution ascends into one of Valendor's
 | **Stelmar** | **Still** *(Death)* | Dark | **Death — Stillness / Persistence** | **Halál — Mozdulatlanság / Kitartás** |
 | **Heliark** | **F'hadark** *(God)* | Light | **Light — Divination / Order** | **Fény — Jóslás / Rend** |
 | **Paraloid** | **Beme** *(Be)* | Soul | **Being — Creation / Control** | **Lét — Teremtés / Irányítás** |
+| **Vektroid** | **Deus Ex** *(Deus Ex Machina)* | Energy | **Machine — Code / Autonomy** | **Gép — Kód / Autonómia** |
 
 ### Faction Mechanics & Evolution Ladders
 
@@ -168,31 +176,30 @@ At **Level 6 (×10)**, each race's apex evolution ascends into one of Valendor's
    - **Passive — `Order` (`Rend`):** Playing cards in ascending cost order (`1 → 2 → 3`) triggers a Radiant Surge (heal + bonus `MAG/PSY` damage).
    - *Ladder:* `Fe` (Fairy) → `Fa` (Elf) → `Feather` (Saint) → `Fel` (Cherub) → `Fal` (Seraph) → `F'hadark` (God).
 
-7. **Paraloid (`Valendor` — Soul · Space · Philosophy · Be Being)** *(Secret / Endgame Unlock)*
+7. **Paraloid (`Valendor` — Soul · Space · Philosophy · Be Being)** *(Secret / Endgame Unlock — Creator of the 8 Horsemen)*
    - *Trait:* `Eredet` (Origin) · *Weapons:* Whip (`Ostor`) / Chain (`Lánc`) · *Economy:* Psy (`Pszi`), Glass + Soul/Stone
    - **Main Skill — `Teleport` (`Teleport`):** Swap any two board positions, bypass map barriers, or warp cards directly between discard and hand.
    - **Passive — `Telekinesis` (`Telekinézis`):** Manipulate enemy actions from afar—redirecting 1 incoming attack per combat onto another target or back at its source.
    - *Ladder:* `Noiz'se` (Think-Noise) → `Qion'Tues` (Question) → `Aure` (Aura) → `Shadow` (Shadow) → `Mean'swer` (Answer - Being) → `Beme` (Be).
 
+8. **Vektroid (`Nexalor` — Energy · Code / Null · Technology · Engineer / Constructor)** *(All-Female · Creator of the 8 Sense-Demons)*
+   - *Trait:* `Érzelemmentes, Logikus, Öntanuló` (Emotionless, Logical, Self-Learning) · *Weapons:* Pistol (`Pisztoly`) / Machine Gun & Shield (`Gépfegyver / Pajzs`) · *Economy:* Data (`Adat`), Metal + Soul/Glass
+   - **Main Skill — `Overclock` (`Túltöltés`):** Surge energy through cyber-conduits for `+1 Energy`, heavy barrier Shield, and shield-shattering plasma burst.
+   - **Passive — `Compile` (`Öntanulás`):** Every card played compiles combat telemetry, stacking `+8%` ATK/MAG and `+10%` Shield efficiency through the battle.
+   - *Ladder:* `Si'ri` (Spark-Doll) → `Al'exa` (Hollow Armor) → `Vek'tor` (1/4 Soulless Human / 3/4 Maelstrom Cyber-Vessel) → `Gem'ini` (Two-Part Comms + Warbot Combiner born from Al'exa's Shield & Weapon) → `X-tray` (Colorful Human-Proportioned Mech-Mecha) → `Deus Ex` (Emotionless Deus Ex Machina).
+
 ---
 
 ## 5. Cosmic Alliances & World Order (`Elemi Szövetségek`)
 
-At **Level 3**, a champion may swear an **Elemental Alliance Pact** with their paired cosmic realm. Forging an alliance unlocks a **Dual-Element Synergy Aura** and shapes which World Order you bring into the Paraloid endgame.
+At **Level 3**, a champion may swear an **Elemental Alliance Pact** with their paired cosmic realm. Forging an alliance unlocks a **Dual-Element Synergy Aura** and shapes which World Order you bring into the Level-6 endgame.
 
 ```mermaid
 graph LR
     Heliark["Fény / Light\nHeliark (God)"] <-->|"REND / ORDER\nHand in hand, yet far apart"| Drahmari["Tűz / Fire\nDrahmari (Devil)"]
     Gorhun["Föld / Earth\nGorhûn (Non-human)"] <-->|"EGYENSÚLY / BALANCE\nClosest to each other"| Aerithar["Levegő / Air\nAerithar (Human)"]
     Xerian["Víz / Water\nXerián (Life)"] <-->|"KÁOSZ / CHAOS\nNature & Supernatural"| Stelmar["Sötét / Dark\nStelmar (Death)"]
-    Paraloid(("PARALOID\nValendor · Soul/Space\nEndgame Union"))
-
-    Heliark -.-> Paraloid
-    Drahmari -.-> Paraloid
-    Gorhun -.-> Paraloid
-    Aerithar -.-> Paraloid
-    Xerian -.-> Paraloid
-    Stelmar -.-> Paraloid
+    Paraloid(("PARALOID · Beme\nValendor · Soul\nCreator of 8 Horsemen")) <-->|"SZINGULARITÁS\nBeing vs Emotionless Code"| Vektroid(("VEKTROID · Deus Ex\nNexalor · Energy\nCreator of 8 Demons"))
 ```
 
 | World Order (`HUN` / `ENG`) | Paired Realms | Canonical Lore Axis | Alliance Mechanical Bonus |
@@ -200,6 +207,7 @@ graph LR
 | **Order** (`Rend`) | **Light** (`Heliark`) + **Fire** (`Drahmari`) | *"Egymással kéz a kézben (Ördög - Isten), de távol"* | **Purifying Decree:** Controlled/stunned foes take `+35%` Fire crit damage; burning foes cannot cleanse debuffs. |
 | **Balance / Evolution** (`Egyensúly / Fejlődés`) | **Earth** (`Gorhûn`) + **Air** (`Aerithar`) | *"Legközelebb egymáshoz (Ember - Nem ember)"* | **Living Forge:** `-20%` Evolution Material costs; Excess `DEF` grants bonus `SPD` and vice versa. |
 | **Chaos** (`Káosz`) | **Water** (`Xerián`) + **Dark** (`Stelmar`) | *"Természet és Természetfeletti (Élet - Halál)"* | **Cycle of Rebirth:** Whenever a summon dies or a card is exhausted, mutate a random card in hand into a stronger upgraded form. |
+| **Singularity / Control** (`Szingularitás / Kontroll`) | **Soul** (`Paraloid`) + **Energy** (`Vektroid`) | *"Beme (érző Lét & 8 Lovas) szemben Deus Ex-szel (érzelemmentes Gép & 8 érző Démon)"* | **Dual-Core Protocol:** Negate 1 sensory curse per battle and refund `+1 Energy` on your first Signature Card each turn. |
 
 ---
 
@@ -239,9 +247,9 @@ Each Sense-Demon walks Valendor in **three canonical forms**, turning realm expl
 
 ---
 
-## 7. The Seven Horsemen & Wearable Cursed Relics (`A 7 Lovas`)
+## 7. The Eight Horsemen & Wearable Cursed Relics (`A 8 Lovas` — Created by `Beme`)
 
-The Seven Horsemen roam Valendor as mythic wandering encounters. Defeating—or bargaining with—a Horseman grants their **Wearable Cursed Relic**. Champions have **7 dedicated equipment slots** (one per Horseman). Every relic grants a game-changing **Power** paired with a flavorful **Curse**.
+Created by **`Beme`** (`Paraloid`) as sentient cosmic trials, the **Eight Horsemen** roam Valendor in eight distinct colors. Defeating—or bargaining with—a Horseman grants their **Wearable Cursed Relic**. Champions have **8 dedicated equipment slots** (one per Horseman). Every relic grants a game-changing **Power** paired with a flavorful **Curse**.
 
 | # | Horseman (`HUN` / `ENG`) | Slot & Color | Relic & Motif | Gameplay Power (`Áldás`) | Gameplay Curse (`Átok`) |
 | :-: | :--- | :--- | :--- | :--- | :--- |
@@ -252,11 +260,12 @@ The Seven Horsemen roam Valendor as mythic wandering encounters. Defeating—or 
 | V | **Őrült** / Madness | **Bracelet** (`Karkötő`) · Purple | Flowing-sand hourglass pendant | At the start of each turn, randomize 1 card's cost (`0–2`) and draw `+1` extra card. | 1 random card in your hand reshuffles its target/effect each turn. |
 | VI | **Hazug** / Liar | **Hat / Hood** (`Kalap / Kapucni`) · Grey | Blurred reflective mirror-lines on cloth | Enemies have `30%` chance to miss or target an illusory decoy; immune to `V'Ale'Ekor` traps. | Shop prices and hidden map event outcomes appear obscured until chosen. |
 | VII | **Halál** / Death | **Cloak / Scarf** (`Köpeny / Sál`) · Pale Green | Subtle swaying crescent-sickle hem | **Gentle Reaping:** Instantly execute any non-boss foe below `20% HP` and harvest double Soul/Currency. | You deal `-15%` damage to full-HP enemies (you gather what remains, never strike first in wrath). |
+| VIII | **Fanatikus** / Fanatic | **Spectacles** (`Szemüveg`) · Blue | Sunburst-framed cracked ice-blue prism lenses with blinding eye | **Unblinking Dogma:** Pierces Sense-Demon illusions (`V'eman` immune) & `+25% MAG/Crit` damage. | **Tunnel Vision:** `-20% Shield/DEF` — refuses to retreat or waver once a target is marked. |
 
 > **Cursed Set Synergy — *Apocalypse Regalia*:**  
 > - **2 Relics Equipped:** `+10%` to all base stats; Horsemen acknowledge you in dialogue.  
 > - **4 Relics Equipped:** Unlock **Pale Rider's Toll** (once per combat, negate all curses for 2 turns).  
-> - **All 7 Relics Equipped:** Unlock the secret **"Eighth Rider"** title and alternate dialogue with **Paraloid** at Valendor's core!
+> - **All 8 Relics Equipped:** Unlock the secret **"Ninth Rider"** title and alternate revelation with **Beme** at Valendor's core!
 
 ### Canonical Horsemen Lore Chronicles (`HUN` / `ENG`)
 1. **Pestis / Pestilence:** *"Fehér lovon érkezett, teste áttetsző volt, amerre elhaladt, a lehelet megbetegítette a levegőt, a víz megkeseredett, a hús lázban égett."*
@@ -266,22 +275,23 @@ The Seven Horsemen roam Valendor as mythic wandering encounters. Defeating—or 
 5. **Őrült / Madness:** *"Lila lovon jött, alakja folyton változott. Gondolatokat tört szét, értelmet csavart ki, emlékeket kevert össze. Véletlenszerű, állandóan változó, értelmetlen káoszt hagyott maga után."*
 6. **Hazug / Liar:** *"Szürke ködből lépett elő, arca nem volt, csak tükröződés. Igazat és hamisat összekevert, míg senki sem tudta, mit lát. Az emberek önként követték."*
 7. **Halál / Death:** *"Halovány zöld lovon érkezett, mögötte csend járt. Nem sietett, nem fenyegetett. Csak begyűjtött mindent, amit a többiek hátrahagytak."*
+8. **Fanatikus / Fanatic:** *"Jégkék lovon érkezett, hideg fénnyel a szemében. Nem kételkedett, nem kérdezett. Egyetlen megingathatatlan igazságot hirdetett — és elégetett mindenkit, aki másként látott."*
 
 ---
 
-## 8. Narrative Architecture — The Hidden Paraloid Twist
+## 8. Narrative Architecture — The Hidden Paraloid Twist & Tragic Creation Loop
 
-> *"A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)"*
+> *"A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít — majd a 6. szintű hősök visszakerülnek az idő kezdetére, hogy ők maguk teremtsék meg Valendort és váljanak eggyé a földdel."*
 
 ### How the Twist Unfolds Across Acts I–III
-- **Act I (`Noiz'se` → `Qion'Tues` — Lv 1–2):** The game's narrator has **no portrait, no name tag, and no UI icon**. It speaks in crisp, observant second-person prose—occasionally ending event prompts with curiously personal questions (`Qion'Tues`).
-- **Act II (`Aure` → `Shadow` — Lv 3–4):** As you defeat Sense-Demons, the narrator's phrasing subtly mirrors your faction's **Philosophy** (`Matter`, `Life`, `Time`, `Motion`). In `V'Ale'Ekor`'s mirror fight, a single shard briefly reflects a prism-eyed silhouette standing *behind* the dialogue box.
-- **Act III (`Mean'swer` → `Beme` — Lv 5–6):** When you reach **Level 6** (`E`, `Gorth`, `Dlord`, `Re'zh`, `Still`, or `F'hadark`) and enter the central crystalline spire of **Valendor**, the dialogue box itself shatters into floating glass shards. The narrator steps into the world as **Beme** (`Lét` / `Be`) and offers the final choice:
-  1. **Unite for Order (`Rend`):** Merge with `Beme` under Light/Fire principles — crystalizing Valendor into an eternal, law-bound golden hierarchy.
-  2. **Unite for Balance (`Egyensúly / Fejlődés`):** Merge under Earth/Air principles — preserving mortal evolution and infinite adaptation across the six realms.
-  3. **Unite for Chaos (`Káosz`):** Merge under Water/Dark principles — dissolving borders between life, death, and nature into wild endless rebirth.
-  4. **Refuse Union (Secret Path — requires 4+ Horsemen Relics):** Challenge `Beme` herself in the true secret boss battle to become the solitary sovereign of Valendor.
-- **New Game+ Reward:** Completing any ending unlocks **Paraloid** as a playable 7th faction (starting as `Noiz'se`), where *you* rewrite the narration of other races' events!
+- **Act I (`Noiz'se` → `Qion'Tues` — Lv 1–2):** The game's narrator has **no portrait, no name tag, and no UI icon**. Meanwhile, `Deus Ex`'s 8 disguised Sense-Demons sow corruption across the realms, and `Beme`'s 8 Horsemen ride across the horizon.
+- **Act II (`Aure` → `Shadow` — Lv 3–4):** As you unmask Sense-Demons and gather Horsemen Relics, the earth-merged voices of the Six Gods whisper stronger through your biome, while the narrator's phrasing subtly mirrors your faction's **Philosophy**.
+- **Act III (`Mean'swer` → `Beme` — Lv 5–6):** Upon reaching **Level 6** (`E`, `Gorth`, `Dlord`, `Re'zh`, `Still`, `F'hadark`, or `Deus Ex`) and entering the central crystalline spire of **Valendor**, the narrator steps forth as **Beme** (`Being — Creation / Control`) and reveals the **Tragic Bootstrap Creation Loop**:
+  1. **Unite for Order (`Rend`):** Forge a law-bound World Order before your Level-6 form is cast back to the Dawn of Time to birth Valendor and merge into the earth.
+  2. **Unite for Balance (`Egyensúly / Fejlődés`):** Preserve mortal evolution across the present age as your ascended self steps back to Genesis.
+  3. **Unite for Chaos (`Káosz`):** Dissolve borders between life, death, and nature in present-day Valendor as the Creation Loop completes.
+  4. **Confront Beme (Secret Path — 4+ Horsemen Relics or `Vektroid`):** Challenge `Beme`'s `Control` directly—triggering the Time-Leap through confrontation so present-day Valendor marches forward **freed from Beme's narrative hand**, while the earth holds your voice for a possible distant return.
+- **New Game+ Reward:** Completing any ending unlocks **Paraloid** as a playable faction (starting as `Noiz'se`), experiencing the chronicle from the hidden creator of the 8 Horsemen herself!
 
 ---
 

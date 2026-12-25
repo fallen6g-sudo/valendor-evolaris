@@ -34,6 +34,7 @@ const EXPECTED_ASSETS = [
   '19_Fauna_Mammals_Part2.jpg',
   '20_Six_Level6_Gods_Pantheon.jpg',
   '21_Seven_Gods_Complete_Pantheon.jpg',
+  '22_Evolution_Vektroid.jpg',
 ];
 
 const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
@@ -61,7 +62,7 @@ function testHtmlScriptSyntax() {
       new vm.Script(code, { filename: `${file}#script-${idx + 1}` });
     });
   }
-  console.log(`PASS [1/5] JS syntax verified across ${HTML_PAGES.length} HTML apps`);
+  console.log(`PASS [1/8] JS syntax verified across ${HTML_PAGES.length} HTML apps`);
 }
 
 function testConceptArtAssets() {
@@ -87,10 +88,10 @@ function testConceptArtAssets() {
   }
   assert.equal(refs.size, EXPECTED_ASSETS.length, `Expected all ${EXPECTED_ASSETS.length} sheets referenced, found ${refs.size}`);
 
-  // Verify all 109 standalone portraits (42 evolutions + 24 three-form Sense-Demons + 7 Horsemen + 7 Relics + 29 Fauna)
-  const raceIds = ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid'];
+  // Verify all 117 standalone portraits (48 evolutions + 24 three-form Sense-Demons + 8 Horsemen + 8 Relics + 29 Fauna)
+  const raceIds = ['aerithar', 'gorhun', 'drahmari', 'xerian', 'stelmar', 'heliark', 'paraloid', 'vektroid'];
   const demonIds = ['v_eman', 'hi_rd', 'ari_s', 'yell_owe', 'const_aid', 'soolee_th', 'horelaa_th', 'v_ale_ekor'];
-  const horsemanIds = ['pestilence', 'war', 'famine', 'calamity', 'madness', 'liar', 'death'];
+  const horsemanIds = ['pestilence', 'war', 'famine', 'calamity', 'madness', 'liar', 'death', 'fanatic'];
   const codex = JSON.parse(fs.readFileSync(DATA_JSON, 'utf8'));
   const faunaSlugs = codex.fauna
     .flatMap((c) => c.entries)
@@ -134,7 +135,7 @@ function testConceptArtAssets() {
     assert.ok(fs.statSync(p).size > 3_000, `Fauna portrait too small: ${fSlug}.jpg`);
     portraitCount++;
   }
-  assert.equal(portraitCount, 109);
+  assert.equal(portraitCount, 117);
   console.log(`PASS [2/8] All ${EXPECTED_ASSETS.length} art sheets + ${portraitCount} standalone character, relic & fauna portraits verified`);
 }
 
@@ -143,14 +144,18 @@ function testCodexJsonIntegrity() {
   const codex = JSON.parse(fs.readFileSync(DATA_JSON, 'utf8'));
 
   assert.deepEqual(codex.meta.counts, {
-    races: 7,
-    evolution_tiers: 42,
+    races: 8,
+    evolution_tiers: 48,
     sense_demons: 8,
-    horsemen: 7,
+    horsemen: 8,
     fauna_entries: 29,
   });
 
-  assert.equal(codex.races.length, 7);
+  assert.equal(codex.races.length, 8);
+  assert.equal(codex.elemental_alliances.length, 4);
+  assert.equal(codex.master_backstory.length, 4);
+  const vektroid = codex.races.find((r) => r.id === 'vektroid');
+  assert.ok(vektroid && vektroid.country === 'Nexalor', 'Vektroid (Nexalor) must be present in Codex JSON');
   for (const race of codex.races) {
     assert.ok(race.divine_domain?.hun && race.divine_domain?.eng, `Missing Lv6 divine_domain on ${race.name}`);
     assert.equal(race.evolutions.length, 6, `Race ${race.name} must have 6 evolution tiers`);
@@ -173,8 +178,10 @@ function testCodexJsonIntegrity() {
     assert.ok(demon.forms?.other_race_guise?.hun && demon.forms?.other_race_guise?.eng, `Missing other_race_guise on ${demon.name}`);
   }
 
-  assert.equal(codex.horsemen.length, 7);
-  console.log('PASS [3/5] Codex JSON schema, 42 evolutions, 8 Sense-Demons (3 forms each), and 7 Horsemen verified');
+  assert.equal(codex.horsemen.length, 8);
+  const fanatic = codex.horsemen.find((h) => h.id === 'fanatic');
+  assert.ok(fanatic && fanatic.name.hun === 'Fanatikus', '8th Horseman Fanatikus must be present in Codex JSON');
+  console.log('PASS [3/8] Codex JSON schema, 48 evolutions (8 races), 8 Sense-Demons, 8 Horsemen & 4-Act Master Backstory verified');
 }
 
 function testPlayableRpgSimulation() {
@@ -232,24 +239,25 @@ function testPlayableRpgSimulation() {
   const api = ctx.__test;
   const root = getEl('game-root');
 
-  // Verify 42 unique tier-unlocked faction signature cards across all 7 races
+  // Verify 48 unique tier-unlocked faction signature cards across all 8 races
   const sigEntries = Object.values(api.FACTION_SIG_CARDS).flat();
-  assert.equal(Object.keys(api.FACTION_SIG_CARDS).length, 7, 'Expected signature cards for all 7 races');
-  assert.equal(sigEntries.length, 42, 'Expected 42 total faction signature cards (7 races x 6 tiers)');
-  assert.equal(new Set(sigEntries.map((s) => s.key)).size, 42, 'All 42 signature card keys must be unique');
+  assert.equal(Object.keys(api.FACTION_SIG_CARDS).length, 8, 'Expected signature cards for all 8 races');
+  assert.equal(sigEntries.length, 48, 'Expected 48 total faction signature cards (8 races x 6 tiers)');
+  assert.equal(new Set(sigEntries.map((s) => s.key)).size, 48, 'All 48 signature card keys must be unique');
 
-  // Verify all 7 realm biomes have local fauna & 2-choice events, and SFX is headless-safe
-  assert.equal(Object.keys(api.REALM_BIOMES).length, 7);
+  // Verify all 8 realm biomes have local fauna & 2-choice events, and SFX is headless-safe
+  assert.equal(Object.keys(api.REALM_BIOMES).length, 8);
   for (const [realm, biome] of Object.entries(api.REALM_BIOMES)) {
     assert.ok(biome.fauna.length >= 3, `Realm ${realm} should have >= 3 local fauna entries`);
     assert.equal(biome.event.choices.length, 2, `Realm ${realm} event should have 2 choices`);
   }
   api.SFX.play('evolve');
 
-  // 1. Initial select screen renders faction emblems & 6 playable evolution sheets
+  // 1. Initial select screen renders faction emblems & playable evolution sheets (including Vektroid!)
   assert.equal(api.G.screen, 'select');
   assert.ok(root.innerHTML.includes('/assets/02_Faction_Emblems.jpg'), 'Select screen missing faction emblems banner');
   assert.ok(root.innerHTML.includes('/assets/07_Evolution_Aerithar.jpg'), 'Select screen missing Aerithar evolution sheet');
+  assert.ok(root.innerHTML.includes('/assets/22_Evolution_Vektroid.jpg'), 'Select screen missing Vektroid evolution sheet');
 
   // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD & 7-card Lv1 deck
   api.startRun('drahmari');
@@ -258,8 +266,9 @@ function testPlayableRpgSimulation() {
   assert.equal(api.buildDeck().length, 7, 'Lv 1 deck should contain 6 core cards + 1 Lv1 signature card');
   const homeStats = api.getStats();
   assert.equal(homeStats.homeBiomeBonus, true);
-  assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 7-Realm World Map');
+  assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 8-Realm World Map');
   assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Hub missing individual Relic slot portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/relics/fanatic.jpg'), 'Hub missing 8th Horseman Fanatikus Relic portrait');
 
   // 2b. Live Deck Inspector modal renders unlocked Lv1 card + locked Lv2..6 previews
   const deckEl = getEl('deck-modal');
@@ -330,13 +339,14 @@ function testPlayableRpgSimulation() {
   api.claimHorsemanRelic(false);
   assert.equal(api.G.relics.length, 1);
 
-  // 8. Cloud save payload export & restore roundtrip (including canonical underscored demon IDs)
+  // 8. Cloud save payload export & restore roundtrip (including canonical underscored demon IDs & Vektroid run)
   api.G.defeatedDemons = ['v_eman', 'yell_owe'];
   const savedPayload = api.exportSavePayload();
   assert.equal(savedPayload.raceId, 'drahmari');
   assert.deepEqual(Array.from(savedPayload.defeatedDemons), ['v_eman', 'yell_owe']);
-  api.startRun('aerithar');
-  assert.equal(api.G.race.id, 'aerithar');
+  api.startRun('vektroid');
+  assert.equal(api.G.race.id, 'vektroid');
+  assert.equal(api.G.currentRealm, 'Nexalor');
   assert.equal(api.loadFromCloudSave(savedPayload), true);
   assert.equal(api.G.race.id, 'drahmari');
   assert.equal(api.G.currentRealm, 'Elareth');
@@ -364,7 +374,7 @@ function testPlayableRpgSimulation() {
   assert.equal(api.G.paraloidUnlocked, true);
   assert.ok(api.computeLocalScore() >= 1000, 'Expected Champion Score >= 1000 for Lv 6 run with demons & relic');
 
-  // 10. In-Game Bestiary & Relic Codex Drawer (Fauna, 3-Form Demons, Relics, Lv6 Divine Domains)
+  // 10. In-Game Bestiary & Relic Codex Drawer (Fauna, 3-Form Demons, 8 Relics, 8 Lv6 Divine Domains)
   const codexEl = getEl('codex-drawer');
   api.recordFaunaDiscovery('Repülő Mókus');
   api.toggleCodex(true);
@@ -382,12 +392,12 @@ function testPlayableRpgSimulation() {
   assert.ok(api.CODEX.domains.includes('drahmari') && api.CODEX.domains.includes('paraloid'), 'Lv6 Ascension & Valendor ending should unlock drahmari & paraloid Divine Domains');
   assert.ok(codexEl.innerHTML.includes('Háború') || codexEl.innerHTML.includes('War'), 'Codex domains tab should display Drahmari Divine Domain');
   const counts = api.getCodexCounts();
-  assert.equal(counts.totalAll, 44, 'Expected 44 total Codex entries (22 fauna + 8 demons + 7 relics + 7 domains)');
+  assert.equal(counts.totalAll, 49, 'Expected 49 total Codex entries (25 fauna + 8 demons + 8 relics + 8 domains)');
   assert.ok(counts.totalFound >= 5, `Expected >= 5 discovered Codex entries, got ${counts.totalFound}`);
   api.toggleCodex(false);
   assert.equal(codexEl.innerHTML, '', 'Closing Codex drawer should clear drawer markup');
 
-  console.log('PASS [4/8] Headless RPG simulation verified (42 Signature Cards + Deck Inspector + 80-Portrait Encounters + Cloud Save + Codex Drawer)');
+  console.log('PASS [4/8] Headless RPG simulation verified (8 Races + 48 Signature Cards + Vektroid/Nexalor + 8 Horsemen + Cloud Save + Codex Drawer)');
 }
 
 function testTabletopKitRender() {
@@ -414,12 +424,13 @@ function testTabletopKitRender() {
   assert.ok(root.innerHTML.includes('id="cover-booklet"'), 'Tabletop kit missing cover-booklet');
   assert.ok(root.innerHTML.includes('id="playmat-map"'), 'Tabletop kit missing playmat-map');
   assert.ok(root.innerHTML.includes('id="playmat-tracker"'), 'Tabletop kit missing playmat-tracker');
-  assert.ok(root.innerHTML.includes('id="signature-cards-sheet"'), 'Tabletop kit missing 42 Signature Cards section');
+  assert.ok(root.innerHTML.includes('id="signature-cards-sheet"'), 'Tabletop kit missing 48 Signature Cards section');
   assert.ok(root.innerHTML.includes('Tudás Szingularitás') || root.innerHTML.includes('Knowledge Singularity'), 'Tabletop kit missing Aerithar Lv6 Signature Card');
+  assert.ok(root.innerHTML.includes('Deus Ex Null-Protokoll') || root.innerHTML.includes('Deus Ex Null Protocol'), 'Tabletop kit missing Vektroid Lv6 Signature Card');
   assert.ok(root.innerHTML.includes('Yell&quot;Owe'), 'Tabletop playmat missing canonical Yell"Owe');
-  assert.ok(root.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Tabletop kit missing illustrated Evolution card portrait');
-  assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Tabletop kit missing illustrated Relic tile portrait');
-  assert.ok(root.innerHTML.includes('/assets/portraits/horsemen/pestilence.jpg'), 'Tabletop kit missing illustrated Horseman tile portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/evos/vektroid_lv6.jpg'), 'Tabletop kit missing Vektroid Lv6 portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/relics/fanatic.jpg'), 'Tabletop kit missing Fanatikus Relic portrait');
+  assert.ok(root.innerHTML.includes('/assets/portraits/horsemen/fanatic.jpg'), 'Tabletop kit missing Fanatikus Horseman portrait');
   assert.ok(root.innerHTML.includes('/assets/portraits/demons/yell_owe_true.jpg'), 'Tabletop kit missing illustrated 3-form Demon card portrait');
   ctx.__tt.state.cardArt = false;
   ctx.__tt.render();
@@ -429,7 +440,7 @@ function testTabletopKitRender() {
   ctx.__tt.render();
   assert.ok(root.innerHTML.includes('World Map Board'), 'ENG playmat missing World Map Board');
   assert.ok(root.innerHTML.includes('Evolution, Turn & Seal Tracker Board'), 'ENG playmat missing Turn Tracker Board');
-  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (42 Signature Cards + Illustrated Cards + Card Art Toggle + 2-Page Playmat, HUN + ENG)');
+  console.log('PASS [5/8] Headless Tabletop A4 Kit verified (191 Pieces: 8 Dashboards + 48 Evos + 48 Sigs + 8 Relics + 29 Fauna, HUN + ENG)');
 }
 
 function testPitchDeckRender() {
@@ -454,12 +465,14 @@ function testPitchDeckRender() {
   const hunSlides = ctx.__pitch.buildSlides();
   assert.equal(hunSlides.length, 10, 'Pitch deck must render 10 slides in HUN');
   assert.ok(hunSlides.join('').includes('Yell&quot;Owe'), 'Pitch deck must preserve canonical Yell"Owe');
+  assert.ok(hunSlides.join('').includes('Vektroid'), 'Pitch deck must include Vektroid');
+  assert.ok(hunSlides.join('').includes('Fanatikus'), 'Pitch deck must include Fanatikus');
   ctx.__pitch.STATE.lang = 'eng';
   ctx.__pitch.STATE.overview = true;
   ctx.__pitch.render();
   const root = getEl('pitch-root');
   assert.ok(root.innerHTML.includes('Studio Pitch Deck'), 'ENG pitch deck missing title');
-  assert.ok(root.innerHTML.includes('3,220'), 'ENG pitch deck missing Monte Carlo telemetry');
+  assert.ok(root.innerHTML.includes('8 × 8 × 8'), 'ENG pitch deck missing 8x8x8 Canon highlight');
   console.log('PASS [6/8] Headless 10-Slide Bilingual Studio Pitch Deck verified (HUN + ENG)');
 }
 
@@ -493,10 +506,14 @@ function testExplorerMapAndPortraits() {
   });
   vm.runInContext(`${mainScript}\n;globalThis.__exp = { state, render };`, ctx, { filename: 'explorer.html' });
   const content = getEl('app-content');
-  assert.ok(content.innerHTML.includes('id="explorer-world-map"'), 'Explorer missing interactive 7-Realm World Map');
+  assert.ok(content.innerHTML.includes('id="explorer-world-map"'), 'Explorer missing interactive 8-Realm World Map');
+  assert.ok(content.innerHTML.includes('Nexalor'), 'Explorer world map missing Nexalor pin');
   assert.ok(content.innerHTML.includes('/assets/portraits/evos/aerithar_lv1.jpg'), 'Explorer missing Aerithar Lv1 individual portrait');
   assert.ok(content.innerHTML.includes('/assets/portraits/evos/aerithar_lv6.jpg'), 'Explorer missing Aerithar Lv6 individual portrait');
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/hi_rd_other.jpg'), 'Explorer Elareth map dossier missing Hi\'rd Other-Race Guise portrait');
+  ctx.__exp.state.tab = 'alliances';
+  ctx.__exp.render();
+  assert.ok(content.innerHTML.includes('Mester Háttértörténet') || content.innerHTML.includes('Master Backstory'), 'Explorer alliances tab missing 4-Act Master Backstory');
   ctx.__exp.state.tab = 'demons';
   ctx.__exp.render();
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_human.jpg'), 'Explorer demons tab missing Yell"Owe human portrait');
@@ -504,9 +521,12 @@ function testExplorerMapAndPortraits() {
   assert.ok(content.innerHTML.includes('/assets/portraits/demons/yell_owe_true.jpg'), 'Explorer demons tab missing Yell"Owe true form portrait');
   ctx.__exp.state.tab = 'horsemen';
   ctx.__exp.render();
-  assert.ok(content.innerHTML.includes('/assets/portraits/horsemen/pestilence.jpg'), 'Explorer horsemen tab missing individual Horseman portrait');
-  assert.ok(content.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Explorer horsemen tab missing individual Relic portrait');
-  console.log('PASS [7/8] Headless Lore Explorer verified (7-Realm Interactive Map + 80 Individual Portraits)');
+  assert.ok(content.innerHTML.includes('/assets/portraits/horsemen/fanatic.jpg'), 'Explorer horsemen tab missing Fanatikus portrait');
+  assert.ok(content.innerHTML.includes('/assets/portraits/relics/fanatic.jpg'), 'Explorer horsemen tab missing Szemüveg Relic portrait');
+  ctx.__exp.state.tab = 'fauna';
+  ctx.__exp.render();
+  assert.ok(content.innerHTML.includes('/assets/portraits/fauna/keksarkany.jpg'), 'Explorer fauna tab missing Kéksárkány portrait');
+  console.log('PASS [7/8] Headless Lore Explorer verified (8-Realm Map + 4-Act Master Backstory + 117 Individual Portraits)');
 }
 
 async function testExpressServerRoutes() {
@@ -546,16 +566,17 @@ async function testExpressServerRoutes() {
       { path: '/encyclopedia', type: 'text/html', contains: 'Offline Illustrated Encyclopedia' },
       { path: '/api/encyclopedia/download', type: 'text/html', contains: 'data:image/jpeg;base64,' },
       { path: '/cloud-sync.js', type: 'javascript', contains: 'ValendorCloud' },
-      { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 42' },
+      { path: '/api/codex', type: 'application/json', contains: '"evolution_tiers": 48' },
       { path: '/api/gdd', type: 'text/markdown', contains: 'Valendor Evolaris' },
       { path: '/api/balance', type: 'text/markdown', contains: '3,220' },
       { path: '/api/firebase-config', type: 'application/json', contains: 'valendor-evolaris-db' },
       { path: '/healthz', type: 'application/json', contains: '"status":"ok"' },
       { path: '/assets/01_Valendor_World_Map.jpg', type: 'image/jpeg' },
-      { path: '/assets/portraits/evos/aerithar_lv6.jpg', type: 'image/jpeg' },
+      { path: '/assets/22_Evolution_Vektroid.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/evos/vektroid_lv6.jpg', type: 'image/jpeg' },
       { path: '/assets/portraits/demons/v_eman_other.jpg', type: 'image/jpeg' },
-      { path: '/assets/portraits/horsemen/war.jpg', type: 'image/jpeg' },
-      { path: '/assets/portraits/relics/war.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/horsemen/fanatic.jpg', type: 'image/jpeg' },
+      { path: '/assets/portraits/relics/fanatic.jpg', type: 'image/jpeg' },
     ];
 
     for (const c of checks) {

@@ -47,7 +47,7 @@ def main() -> None:
                 else:
                     bad_formulas.append(f"Worldbuilding!{cell.coordinate}: {v}")
     assert not bad_formulas, f"Unexpected non-standard formulas: {bad_formulas[:5]}"
-    assert bilingual_count == 880, f"Expected 880 bilingual formulas on Worldbuilding, got {bilingual_count}"
+    assert bilingual_count == 990, f"Expected 990 bilingual formulas on Worldbuilding, got {bilingual_count}"
 
     # Verify dropdown data validation on Worldbuilding!X2
     dv_ok = any(
@@ -63,7 +63,7 @@ def main() -> None:
         for cell in row
         if isinstance(cell.value, str) and cell.value.startswith("=")
     )
-    assert stats_formulas == 724, f"Expected 724 formulas on Stats_Progression, got {stats_formulas}"
+    assert stats_formulas == 822, f"Expected 822 formulas on Stats_Progression, got {stats_formulas}"
 
     # 3. Verify live extraction matches committed JSON and YAML identically
     fresh = export_valendor.extract_data(WORKBOOK_PATH)

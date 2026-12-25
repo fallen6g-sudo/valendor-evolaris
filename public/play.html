@@ -247,6 +247,25 @@
           { lv: 6, name: "Beme", form: { hun: "Lét", eng: "Be" }, life: "immortal", mount: { hun: "Maga a Tér", eng: "Space Itself" }, env: { hun: "A teljes Valendor", eng: "All of Valendor" } },
         ],
       },
+      {
+        id: "vektroid", name: "Vektroid", country: "Nexalor", accent: "#38bdf8", allianceId: "singularity",
+        element: { hun: "Energia", eng: "Energy" }, philosophy: { hun: "Kód / Null", eng: "Code / Null" },
+        divineDomain: { hun: "Gép — Kód / Autonómia", eng: "Machine — Code / Autonomy" },
+        lightWpn: { hun: "Pisztoly", eng: "Pistol" }, heavyWpn: { hun: "Gépfegyver / Pajzs", eng: "Machine Gun / Shield" },
+        mat1: { hun: "Fém", eng: "Metal" }, mat2: { hun: "Lélek, Üveg", eng: "Soul, Glass" },
+        currency: { hun: "Adat", eng: "Data" }, job: { hun: "Mérnök / Konstruktor", eng: "Engineer / Constructor" },
+        skill: { id: "overclock", hun: "Túltöltés", eng: "Overclock", desc: { hun: "Energia-túlhajtás: +1 Energia, pajzstörő MAG lövés + Pajzs", eng: "Overclock surge: +1 Energy, shattering MAG shot + Shield" } },
+        passive: { id: "compile", hun: "Öntanulás", eng: "Compile", desc: { hun: "Minden kijátszott 3. lap után +15% MAG/ATK növekedés harc végéig", eng: "Every 3rd card played compiles +15% MAG/ATK bonus for the fight" } },
+        base: { hp: 110, atk: 15, mag: 18, def: 16, spd: 13 },
+        evos: [
+          { lv: 1, name: "Si'ri", form: { hun: "Szikra-Báb", eng: "Spark-Doll" }, life: "short", mount: { hun: "Adat-Drón", eng: "Data-Drone" }, env: { hun: "Műhely, Relé-torony", eng: "Workshop, Relay Tower" } },
+          { lv: 2, name: "Al'exa", form: { hun: "Üres Páncél", eng: "Hollow Armor" }, life: "short", mount: { hun: "Kiber-Paripa", eng: "Cyber-Steed" }, env: { hun: "Kohó-csarnok", eng: "Foundry Hall" } },
+          { lv: 3, name: "Vek'tor", form: { hun: "Lélektelen Kiber-Test", eng: "Soulless Cyber-Vessel" }, life: "long", mount: { hun: "Antigrav-Sikló", eng: "Antigrav-Skiff" }, env: { hun: "Kiber-negyed", eng: "Cyber District" } },
+          { lv: 4, name: "Gem'ini", form: { hun: "Kombiner (Asszisztens + Warbot)", eng: "Combiner (Comms + Warbot)" }, life: "long", mount: { hun: "Páncélozott Szállító-Lépő", eng: "Armored Command Walker" }, env: { hun: "Harci Dokk", eng: "War Dock" } },
+          { lv: 5, name: "X-tray", form: { hun: "Mech-Mecha", eng: "Mech-Mecha" }, life: "long", mount: { hun: "Prizma-Vadászgép", eng: "Prism Interceptor" }, env: { hun: "Sztratoszféra-Dokk", eng: "Stratosphere Dock" } },
+          { lv: 6, name: "Deus Ex", form: { hun: "Deus Ex Machina", eng: "Deus Ex Machina" }, life: "immortal", mount: { hun: "Adat-Tér", eng: "Data-Space" }, env: { hun: "Nexalor Magja", eng: "Core of Nexalor" } },
+        ],
+      },
     ];
 
     const ALLIANCES = {
@@ -261,6 +280,10 @@
       chaos: {
         hun: "Káosz (Víz + Sötét)", eng: "Chaos (Water + Dark)",
         bonus: { hun: "Minden kör elején +10% HP regeneráció vagy méreg erősítés", eng: "Regenerate 8% HP each turn & amplify Poison/Summons" },
+      },
+      singularity: {
+        hun: "Szingularitás / Kontroll (Lélek + Energia)", eng: "Singularity / Control (Soul + Energy)",
+        bonus: { hun: "Minden harc 1. körében +1 Energia & +15% MAG sebzés", eng: "+1 Turn-1 Energy & +15% MAG damage in every battle" },
       },
     };
 
@@ -483,15 +506,24 @@
         power: { hun: "22% HP alatti ellenfelek azonnali learatása & dupla valuta", eng: "Instantly reap foes below 22% HP & gain double Currency" },
         curse: { hun: "-15% sebzés teljes HP-s ellenfelek ellen", eng: "-15% damage against full-HP enemies" },
       },
+      {
+        id: "fanatic", name: { hun: "Fanatikus", eng: "Fanatic" }, slot: { hun: "Szemüveg", eng: "Spectacles" }, color: { hun: "Kék", eng: "Blue" },
+        quote: {
+          hun: "Kék fénnyel tündöklő lovon érkezett, tekintetét vakító lencsék mögé zárva. Nem kért bizonyítékot, nem ismert kétséget — amerre járt, a tömegek egyetlen hangon kiáltották ki a tüzet.",
+          eng: "He arrived on a blue-lit steed with blinding prism lenses locked over his eyes. He asked for no proof and knew no doubt — wherever he rode, crowds roared as one to ignite the pyres.",
+        },
+        power: { hun: "Átlát V'eman illúzióján (vakítás-immunis) & +25% MAG/Crit", eng: "Pierces V'eman's Blind curse (immune) & +25% MAG/Crit" },
+        curse: { hun: "-20% DEF & Pajzs (fanatikus csőlátás)", eng: "-20% DEF & Shield (zealot tunnel-vision)" },
+      },
     ];
 
     const NARRATOR_WHISPERS = [
-      { hun: "Minden egy halk rezdüléssel kezdődik. Ne keress arcot a hang mögött — csak lépj tovább.", eng: "Everything begins with a quiet ripple. Do not look for a face behind this voice — simply step forward." },
-      { hun: "Kérdeztél már valaha úgy a világtól, hogy a csend válaszolt vissza?", eng: "Have you ever asked the world a question, only for the silence to answer back?" },
-      { hun: "Hat birodalom, hat nyersanyag, egyetlen kör. Érzed már, hogy valaki figyeli az aurádat?", eng: "Six realms, six materials, one closed circle. Do you sense something watching your aura yet?" },
-      { hun: "Az árnyék nem a fény ellensége. Csak a tér, ahol a történeted gyűlik.", eng: "Shadow is not the enemy of light. It is simply the space where your chronicle gathers." },
-      { hun: "Már közel a válasz. Amikor eléred az isteni formát, lépj be Valendor középpontjába.", eng: "The answer is near. Once you reach your divine apex, step into the center of Valendor." },
-      { hun: "Megérkeztél. Az üveg megreped — és a hang végre megmutatja magát.", eng: "You have arrived. The glass fractures — and the voice finally steps into the light." },
+      { hun: "Mindenek előtt a Hat Isten megteremtette ezt a földet, majd eggyé vált vele. Hallod már a hangjukat a talpad alatt?", eng: "Before all else, the Six Gods shaped this land and merged into its soil. Do you hear their voices beneath your feet?" },
+      { hun: "Két teremtő feszül egymásnak a háttérben: az egyik nyolc érző Lovast küldött, a másik — érzelmek nélkül — nyolc érző Démont.", eng: "Two creators strain behind the veil: one sent eight sentient Horsemen; the other — devoid of feeling — forged eight sentient Demons." },
+      { hun: "Nyolc birodalom, köztük az acélból és kódból szőtt Nexalor. Érzed már, hogy valaki figyeli az aurádat?", eng: "Eight realms, including Nexalor woven of steel and code. Do you sense something watching your aura yet?" },
+      { hun: "Az árnyék nem a fény ellensége. Csak a tér, ahol a történeted gyűlik — mielőtt visszatérnél a Kezdetbe.", eng: "Shadow is not the enemy of light. It is simply the space where your chronicle gathers — before you return to Genesis." },
+      { hun: "Már közel a válasz. Amikor eléred a 6. Isteni Szintet, lépj be Valendor középpontjába.", eng: "The answer is near. Once you reach your Level-6 Divine apex, step into the center of Valendor." },
+      { hun: "Megérkeztél. Az üveg megreped — és a hang, amely a 8 Lovast teremtette, végre megmutatja magát.", eng: "You have arrived. The glass fractures — and the voice that forged the 8 Horsemen finally steps into the light." },
     ];
 
     const REALM_BIOMES = {
@@ -627,12 +659,32 @@
         event: {
           title: { hun: "Tükör-Szilánk Vízió", eng: "Prism-Shard Vision" },
           body: {
-            hun: "Valendor közepén a hat birodalom visszhangja kristályosodik össze. Fogadd be a krónika erejét, vagy gyűjtsd össze a szilánkokat.",
-            eng: "At Valendor's center, echoes of all six realms crystallize together. Absorb the chronicle's vitality or harvest the prism shards.",
+            hun: "Valendor közepén a hat ősi isten visszhangja kristályosodik össze. Fogadd be a krónika erejét, vagy gyűjtsd össze a szilánkokat.",
+            eng: "At Valendor's center, echoes of the Six Earth-Merged Gods crystallize together. Absorb the chronicle's vitality or harvest the prism shards.",
           },
           choices: [
             { id: "absorb", label: { hun: "Krónika befogadása (100% HP + Pajzs köv. harcban + Valuta)", eng: "Absorb Chronicle (Full HP + Shield next battle + Currency)" } },
             { id: "harvest", label: { hun: "Szilánkok begyűjtése (nagy +Fő & +Mellék Nyersanyag)", eng: "Harvest Prism Shards (large +Primary & +Secondary Materials)" } },
+          ],
+        },
+      },
+      Nexalor: {
+        bonusLabel: { hun: "+30% Valuta/Adat & +25% Fő Nyersanyag (Kiber-Relé)", eng: "+30% Currency/Data & +25% Primary Mat (Cyber-Grid)" },
+        curMult: 1.3, m1Mult: 1.25, m2Mult: 1.05, healMult: 1.0,
+        fauna: [
+          { name: "Repülőhal", hun: "Áramütő Repülőhal szökken ki Nexalor hűtőcsatornájából", eng: "An ionized Flying Fish leaps from Nexalor's cooling canal" },
+          { name: "Ocelot", hun: "Króm-foltos Ocelot leselkedik a relé-alagútban", eng: "A chrome-dappled Ocelot stalks through the relay conduit" },
+          { name: "Szajga", hun: "Acélszívű Szajga ront elő a magasfeszültségű sztyeppéről", eng: "An iron-lunged Saiga charges across the high-voltage steppe" },
+        ],
+        event: {
+          title: { hun: "Deus Ex Relé-Csomópont", eng: "Deus Ex Relay Node" },
+          body: {
+            hun: "Nexalor mélyén egy érzések nélkül zúgó Vektroid adat-relére bukkansz — ugyanarra a hálózatra, amelyből a 8 Érzék-Démon született. Megcsapolhatod a nyers energiát, vagy biztonságosan kinyerhetsz ritka fémet és adatot.",
+            eng: "Deep in Nexalor hums an emotionless Vektroid data relay — wired to the very network that birthed the 8 Sense-Demons. Overclock your frame for raw power, or safely salvage metal and data.",
+          },
+          choices: [
+            { id: "overclock_node", label: { hun: "Túltöltés (-10% HP, hatalmas Valuta/Adat & bónusz Pajzs köv. harcban)", eng: "Overclock Node (-10% HP for huge Currency/Data & bonus Shield next fight)" } },
+            { id: "salvage_grid", label: { hun: "Relé-bontás (biztonságos +Fő & +Mellék Nyersanyag + gyógyulás)", eng: "Salvage Relay (safe +Primary & +Secondary Materials + heal)" } },
           ],
         },
       },
@@ -706,7 +758,7 @@
       },
     };
 
-    // 7-Realm Ambient Soundscape Synthesizer (Headless-Safe, Zero External Audio)
+    // 8-Realm Ambient Soundscape Synthesizer (Headless-Safe, Zero External Audio)
     const AMBIENT = {
       enabled: false,
       realm: "Elareth",
@@ -722,6 +774,7 @@
         Drahquloth: { root: 123.47, chord: [123.47, 146.83, 185.0, 246.94], wave: "triangle", lfo: 0.09, chime: [246.94, 293.66, 369.99] },
         Cealmyra:   { root: 261.63, chord: [261.63, 329.63, 392.0, 523.25], wave: "sine",     lfo: 0.12, chime: [523.25, 659.25, 783.99, 1046.5] },
         Valendor:   { root: 246.94, chord: [246.94, 369.99, 493.88, 739.99], wave: "sine",     lfo: 0.16, chime: [739.99, 987.77, 1174.66] },
+        Nexalor:    { root: 164.81, chord: [164.81, 246.94, 329.63, 493.88], wave: "square",   lfo: 0.28, chime: [659.25, 783.99, 1318.51] },
       },
       stop() {
         try {
@@ -815,7 +868,7 @@
         badge: "Játszható Prototípus",
         restart: "Új játék",
         pickTitle: "Válassz Fajt — Kezdődjön az Evolúció",
-        pickSub: "Indulj 1. szinten, leplezz le álcázott Érzék-Démonokat, gyűjtsd be a 7 Lovas tárgyait, fejlődj 6. szintig és fedezd fel Valendor titkos narrátorát.",
+        pickSub: "Indulj 1. szinten a 8 faj egyikével, leplezd le Deus Ex 8 Érzék-Démonját, gyűjtsd be Beme 8 Lovasának tárgyait, és emelkedj 6. szintre!",
         startBtn: "Játék indítása",
         secretUnlocked: "NG+ Titkos Faj feloldva!",
         hubActions: "Birodalmi Akciók",
@@ -824,7 +877,7 @@
         actDemon: "Álca Találkozás (Érzék-Démon)",
         actDemonDesc: "Találkozz egy gyanús idegennel — szúrd ki a rejtett jelet!",
         actHorseman: "Lovas Keresése (Relikvia)",
-        actHorsemanDesc: "Szerezd meg a 7 Lovas egyik hordozható tárgyát",
+        actHorsemanDesc: "Szerezd meg a 8 Lovas egyik hordozható tárgyát",
         actAlliance: "Elemi Szövetség kötése",
         actAllianceLocked: "3. szinttől elérhető",
         actAllianceDone: "Szövetség aktív",
@@ -832,15 +885,15 @@
         actEvolveMax: "Maximum 6. Isteni Szint elérve!",
         actEndgame: "Belépés Valendor Magjába (Végjáték)",
         actEndgameLocked: "Érd el a 6. szintet a belépéshez",
-        relicsTitle: "7 Lovas Hordozható Tárgyai",
-        relicSet: (n) => n >= 7 ? "8. Lovas (Összes tárgy!)" : n >= 4 ? "4+ Szett: +10% stat & Átoktörő" : n >= 2 ? "2+ Szett: +10% minden stat" : `${n}/7 felszerelve`,
+        relicsTitle: "8 Lovas Hordozható Tárgyai",
+        relicSet: (n) => n >= 8 ? "Teljes Apokalipszis (8/8!)" : n >= 4 ? "4+ Szett: +10% stat & Átoktörő" : n >= 2 ? "2+ Szett: +10% minden stat" : `${n}/8 felszerelve`,
         spotTitle: "Álca Találkozás — Szúrd ki a Rejtett Jelet!",
         spotHumanTag: "Emberi Álca",
         spotOtherTag: "Más Fajú Álca",
         spotHomeland: "Hazai Ösztön: Ez az idegen a te fajodnak adja ki magát — valami nagyon nem stimmel!",
         spotTrust: "Megbízom benne (Alku elfogadása — kockázatos!)",
         spotUnmaskPrompt: "Vagy leplezd le a rejtett jel alapján:",
-        horsemanTitle: "Wandering Horseman — A 7 Lovas egyike",
+        horsemanTitle: "Vándorló Lovas — A 8 Lovas egyike",
         horsemanClaim: "Tárgy felvétele & felszerelése",
         horsemanFight: "Kihívás harcra (dupla zsákmány + relikvia)",
         horsemanLeave: "Továbbhaladás",
@@ -854,13 +907,13 @@
         defeat: "Elestél...",
         continueBtn: "Tovább",
         retryBtn: "Vissza a birodalomba (50% HP)",
-        endgameTitle: "Valendor Magja — A Narrátor Leleplezése",
-        endgameIntro: "Az üveg megreped. A hang, amely az első körtől jel nélkül vezetett téged, előlép: Beme, a Paraloid. Felkínálja az Isteni Egyesülést — melyik világrendet alkotod meg?",
+        endgameTitle: "Valendor Magja — A Tragikus Teremtés-Hurok",
+        endgameIntro: "Az üveg megreped. Beme — a 8 Lovas teremtője és a titkos narrátor — előlép. Elárulja a tragikus igazságot: a 6. szintű bajnokok visszakerülnek a Kezdetbe, hogy ők maguk váljanak a Földbe Olvadt 6 Ősi Istenné, miközben a jelen Valendorja tovább él. Milyen világrendet alkotsz meg?",
         endOrder: "Egyesülés a Rendért (Fény & Tűz)",
         endBalance: "Egyesülés az Egyensúlyért (Föld & Levegő)",
         endChaos: "Egyesülés a Káoszért (Víz & Sötét)",
         endRefuse: "Egyesülés elutasítása — Harc Beme ellen! (Titkos Boss)",
-        endingDone: "Valendor új korszaka megkezdődött!",
+        endingDone: "A Teremtés-Hurok Bezárult — Valendor Tovább Él!",
         playAgain: "Új kaland (Paraloid feloldva!)",
         lifespanShort: "rövid (+1 1. kör Energia)",
         lifespanLong: "hosszú (+1 Kéz & +10% DEF)",
@@ -870,7 +923,7 @@
         badge: "Playable Prototype",
         restart: "New Run",
         pickTitle: "Choose Your Race — Begin Your Evolution",
-        pickSub: "Start at Lv 1, unmask disguised Sense-Demons, claim the 7 Horsemen's wearable relics, ascend to Lv 6, and uncover the hidden narrator of Valendor.",
+        pickSub: "Start at Lv 1 with 1 of 8 races, unmask Deus Ex's 8 Sense-Demons, claim Beme's 8 Horsemen relics, and ascend to Lv 6!",
         startBtn: "Begin Journey",
         secretUnlocked: "NG+ Secret Race Unlocked!",
         hubActions: "Realm Actions",
@@ -879,7 +932,7 @@
         actDemon: "Undercover Encounter (Sense-Demon)",
         actDemonDesc: "Meet a suspicious stranger — spot the hidden tell!",
         actHorseman: "Seek a Wandering Horseman",
-        actHorsemanDesc: "Claim one of the 7 Horsemen's wearable cursed relics",
+        actHorsemanDesc: "Claim one of the 8 Horsemen's wearable cursed relics",
         actAlliance: "Forge Elemental Alliance",
         actAllianceLocked: "Unlocks at Lv 3",
         actAllianceDone: "Alliance Active",
@@ -887,15 +940,15 @@
         actEvolveMax: "Apex Level 6 Reached!",
         actEndgame: "Enter Valendor's Core (Endgame)",
         actEndgameLocked: "Reach Lv 6 to unlock",
-        relicsTitle: "7 Horsemen Wearable Relics",
-        relicSet: (n) => n >= 7 ? "Eighth Rider (Full 7/7 Set!)" : n >= 4 ? "4+ Set: +10% stats & Curse Ward" : n >= 2 ? "2+ Set: +10% all stats" : `${n}/7 equipped`,
+        relicsTitle: "8 Horsemen Wearable Relics",
+        relicSet: (n) => n >= 8 ? "Full Apocalypse (8/8 Set!)" : n >= 4 ? "4+ Set: +10% stats & Curse Ward" : n >= 2 ? "2+ Set: +10% all stats" : `${n}/8 equipped`,
         spotTitle: "Undercover Encounter — Spot the Hidden Tell!",
         spotHumanTag: "Mostly-Human Guise",
         spotOtherTag: "Other-Race Guise",
         spotHomeland: "Homeland Intuition: This stranger claims to be your own race — something feels deeply off!",
         spotTrust: "Trust them & accept bargain (risky!)",
         spotUnmaskPrompt: "Or call out the hidden detail to unmask them:",
-        horsemanTitle: "Wandering Horseman Encounter",
+        horsemanTitle: "Wandering Horseman — One of the 8 Horsemen",
         horsemanClaim: "Accept & Equip Relic",
         horsemanFight: "Challenge in Combat (Double Loot + Relic)",
         horsemanLeave: "Step Aside",
@@ -909,13 +962,13 @@
         defeat: "Fallen...",
         continueBtn: "Continue",
         retryBtn: "Recover at Camp (50% HP)",
-        endgameTitle: "Core of Valendor — The Narrator Revealed",
-        endgameIntro: "The glass shatters. The unmarked voice that guided you since Turn 1 steps forward as Beme, the Paraloid. She offers Divine Union — which World Order will you forge?",
+        endgameTitle: "Core of Valendor — The Tragic Creation Loop",
+        endgameIntro: "The glass shatters. Beme — creator of the 8 Horsemen and unmarked narrator — steps forward and reveals the tragic truth: Level-6 champions are cast back to Genesis to become the Six Earth-Merged Ancient Gods while present-day Valendor lives on. Which World Order will you seal?",
         endOrder: "Unite for Order (Light & Fire)",
         endBalance: "Unite for Balance (Earth & Air)",
         endChaos: "Unite for Chaos (Water & Dark)",
         endRefuse: "Refuse Union — Challenge Beme! (Secret Final Boss)",
-        endingDone: "A New Era of Valendor Begins!",
+        endingDone: "The Creation Loop Closes — Valendor Lives On!",
         playAgain: "Start New Run (Paraloid Unlocked!)",
         lifespanShort: "short (+1 Turn-1 Energy)",
         lifespanLong: "long (+1 Hand & +10% DEF)",
@@ -924,8 +977,7 @@
     };
 
     // =========================================================================
-    // =========================================================================
-    // VISUAL ART BIBLE & 7-REALM OVERWORLD MAP NODES
+    // VISUAL ART BIBLE & 8-REALM OVERWORLD MAP NODES
     // =========================================================================
     const ART_MAP = {
       worldMap: "/assets/01_Valendor_World_Map.jpg",
@@ -943,6 +995,7 @@
         stelmar: "/assets/11_Evolution_Stelmar.jpg",
         heliark: "/assets/12_Evolution_Heliark.jpg",
         paraloid: "/assets/13_Evolution_Paraloid.jpg",
+        vektroid: "/assets/22_Evolution_Vektroid.jpg",
       },
     };
     const evoPortrait = (raceId, lv) => `/assets/portraits/evos/${raceId}_lv${lv}.jpg`;
@@ -966,6 +1019,7 @@
       { country: "Evoxira", raceId: "xerian", left: 25, top: 82, el: { hun: "Víz", eng: "Water" }, accent: "var(--chart-3)" },
       { country: "Drahquloth", raceId: "stelmar", left: 75, top: 82, el: { hun: "Sötét", eng: "Dark" }, accent: "var(--chart-4)" },
       { country: "Valendor", raceId: "paraloid", left: 50, top: 52, el: { hun: "Lélek · Mag", eng: "Soul · Core" }, accent: "var(--primary)" },
+      { country: "Nexalor", raceId: "vektroid", left: 50, top: 87, el: { hun: "Energia", eng: "Energy" }, accent: "#38bdf8" },
     ];
 
     // GAME STATE
@@ -1238,12 +1292,14 @@
       const evo = G.race.evos[G.level - 1];
       const relicMult = G.relics.length >= 2 ? 1.1 : 1.0;
       const warMult = hasRelic("war") ? 1.25 : 1.0;
+      const fanMagMult = hasRelic("fanatic") ? 1.25 : 1.0;
+      const fanDefMult = hasRelic("fanatic") ? 0.8 : 1.0;
       const longDef = evo.life === "long" ? 1.1 : 1.0;
       const homeBiomeBonus = !hasRelic("calamity") && (!G.currentRealm || G.currentRealm === G.race.country);
       const maxHp = Math.round(b.hp * tc.mult * relicMult);
       const atk = Math.round(b.atk * tc.mult * relicMult * warMult);
-      const mag = Math.round(b.mag * tc.mult * relicMult);
-      const def = Math.round(b.def * tc.mult * relicMult * longDef);
+      const mag = Math.round(b.mag * tc.mult * relicMult * fanMagMult);
+      const def = Math.round(b.def * tc.mult * relicMult * longDef * fanDefMult);
       const spd = Math.round(b.spd * tc.mult * relicMult * (homeBiomeBonus ? 1.15 : 1.0));
       return { maxHp, atk, mag, def, spd, mult: tc.mult, evo, homeBiomeBonus };
     }
@@ -1457,6 +1513,24 @@
         G.mat2 += m2;
         SFX.play("magic");
         pushLog(`${ev.realm} prizmái: +${m1} ${m1Unit} és +${m2} ${m2Unit}!`, `${ev.realm} prisms: +${m1} ${m1Unit} & +${m2} ${m2Unit}!`);
+      } else if (choiceId === "overclock_node") {
+        const hpCost = Math.max(1, Math.round(st.maxHp * 0.1));
+        G.hp = Math.max(1, G.hp - hpCost);
+        const cur = Math.round(150 * mult);
+        const sh = Math.round(st.def * 2.2);
+        G.currency += cur;
+        G.nextBattleShield += sh;
+        SFX.play("magic");
+        pushLog(`Nexalor Túltöltés: -${hpCost} HP → +${cur} ${curUnit} & +${sh} Pajzs!`, `Nexalor Overclock: -${hpCost} HP → +${cur} ${curUnit} & +${sh} Shield!`);
+      } else if (choiceId === "salvage_grid") {
+        const m1 = Math.round(10 * mult);
+        const m2 = Math.round(6 * mult);
+        const heal = Math.round(st.maxHp * 0.25);
+        G.mat1 += m1;
+        G.mat2 += m2;
+        G.hp = Math.min(st.maxHp, G.hp + heal);
+        SFX.play("heal");
+        pushLog(`Relé-bontás: +${m1} ${m1Unit}, +${m2} ${m2Unit} és +${heal} HP.`, `Relay Salvage: +${m1} ${m1Unit}, +${m2} ${m2Unit} & +${heal} HP.`);
       } else {
         const cur = Math.round(110 * mult);
         const sh = Math.round(st.def * 2.4);
@@ -1612,7 +1686,7 @@
         kind: "horseman",
         horseman: h,
         name: t(h.name),
-        subtitle: { hun: `A 7 Lovas egyike · ${t(h.slot)}`, eng: `One of the 7 Horsemen · ${t(h.slot)}` },
+        subtitle: { hun: `A 8 Lovas egyike · ${t(h.slot)}`, eng: `One of the 8 Horsemen · ${t(h.slot)}` },
         hp: hBase.hp,
         atk: hBase.atk,
         def: hBase.def,
@@ -1793,6 +1867,26 @@
           name: { hun: "Lét-Teremtés Prizma", eng: "Prism of Creation" },
           desc: { hun: "Isteni Lét: pajzstörő Pszi csapás + 16% HP + 1 Energia", eng: "Divine Being: shattering Psy burst + 16% HP + 1 Energy" } },
       ],
+      vektroid: [
+        { lv: 1, key: "sig_vk_1", cost: 0, isMag: true, magScale: 0.78, draw: 1,
+          name: { hun: "Si'ri Adat-Szikra", eng: "Si'ri Data-Spark" },
+          desc: { hun: "0 E · Pisztoly-impulzus (MAG) + 1 lap húzása", eng: "0 E · Pistol impulse (MAG) + draw 1 card" } },
+        { lv: 2, key: "sig_vk_2", cost: 1, atkScale: 0.95, shieldScale: 1.25,
+          name: { hun: "Al'exa Üres Védőfal", eng: "Al'exa Hollow Bulwark" },
+          desc: { hun: "Páncél-ellentámadás (ATK) + nehéz energia Pajzs", eng: "Armor counter-shot (ATK) + heavy energy Shield" } },
+        { lv: 3, key: "sig_vk_3", cost: 1, atkScale: 1.1, magScale: 0.75, energyGain: 1,
+          name: { hun: "Vek'tor Kiber-Átvétel", eng: "Vek'tor Cyber-Hijack" },
+          desc: { hun: "Hibrid ATK+MAG sorozat + 1 Energia visszatöltés", eng: "Hybrid ATK+MAG burst + refund 1 Energy" } },
+        { lv: 4, key: "sig_vk_4", cost: 2, atkScale: 1.05, magScale: 1.0, shieldScale: 1.15, shatter: true,
+          name: { hun: "Gem'ini Kombiner-Fúzió", eng: "Gem'ini Combiner Fusion" },
+          desc: { hun: "Asszisztens + Warbot fúzió: pajzstörő ATK+MAG + Pajzs", eng: "Comms + Warbot fusion: shattering ATK+MAG + Shield" } },
+        { lv: 5, key: "sig_vk_5", cost: 2, isMag: true, magScale: 1.9, stun: true, draw: 1,
+          name: { hun: "X-tray Prizma-Sortűz", eng: "X-tray Prism Barrage" },
+          desc: { hun: "Mech-Mecha MAG lézer + Bénítás + 1 lap", eng: "Mech-Mecha MAG laser + Stun + draw 1 card" } },
+        { lv: 6, key: "sig_vk_6", cost: 2, isMag: true, magScale: 2.35, shatter: true, shieldScale: 1.1, energyGain: 1,
+          name: { hun: "Deus Ex Null-Protokoll", eng: "Deus Ex Null Protocol" },
+          desc: { hun: "Isteni Gép: pajzstörő Kód-csapás + Pajzs + 1 Energia", eng: "Divine Machine: shattering Code surge + Shield + 1 Energy" } },
+      ],
     };
 
     function computeSigCard(sig, st) {
@@ -1940,7 +2034,7 @@
       const st = getStats();
       c.consecAttacks = 0;
       c.lastCardCost = -1;
-      c.energy = c.maxEnergy + (isFirst && st.evo.life === "short" ? 1 : 0) + (isFirst && c.enemy.unmasked ? 1 : 0);
+      c.energy = c.maxEnergy + (isFirst && st.evo.life === "short" ? 1 : 0) + (isFirst && c.enemy.unmasked ? 1 : 0) + (isFirst && G.alliance && G.race.allianceId === "singularity" ? 1 : 0);
 
       // Chaos alliance regen
       if (!isFirst && G.alliance && G.race.allianceId === "chaos") {
@@ -1971,7 +2065,7 @@
       const demon = c.enemy.demon;
       const curseActive = demon && c.sensoryImmuneTurns <= 0 && c.silenceCurseTurns <= 0;
       if (curseActive) {
-        if (demon.curseType === "blind") {
+        if (demon.curseType === "blind" && !hasRelic("fanatic")) {
           for (let i = 0; i < Math.min(2, drawn.length); i++) drawn[i].faceDown = true;
         } else if (demon.curseType === "thermal") {
           c.thermalMode = c.turn % 2 === 1 ? "hot" : "cold";
@@ -2011,6 +2105,15 @@
       const demon = enemy.demon;
       const curseActive = demon && c.sensoryImmuneTurns <= 0 && c.silenceCurseTurns <= 0;
 
+      // Vektroid Compile passive (every 3rd card played grants +15% ATK/MAG stack)
+      if (G.race.passive.id === "compile") {
+        c.cardsPlayed = (c.cardsPlayed || 0) + 1;
+        if (c.cardsPlayed % 3 === 0) {
+          c.compileStacks = (c.compileStacks || 0) + 1;
+          c.combatLog.unshift(G.lang === "hun" ? `Öntanulás (${c.compileStacks}x): +${c.compileStacks * 15}% sebzés!` : `Compile (${c.compileStacks}x): +${c.compileStacks * 15}% damage!`);
+        }
+      }
+
       // Hi'rd Tax curse
       if (curseActive && demon.curseType === "tax") {
         const tax = Math.min(G.currency, 8 * st.mult);
@@ -2041,6 +2144,8 @@
 
       const dealDmg = (raw, isMag = false, shatter = false) => {
         let dmg = raw;
+        if (c.compileStacks) dmg = Math.round(dmg * (1 + c.compileStacks * 0.15));
+        if (isMag && G.alliance && G.race.allianceId === "singularity") dmg = Math.round(dmg * 1.15);
         if (curseActive && demon.curseType === "thermal" && c.thermalMode === "hot") {
           dmg = Math.round(dmg * 1.3);
           G.hp = Math.max(1, G.hp - Math.round(st.maxHp * 0.05));
@@ -2048,13 +2153,16 @@
         if (hasRelic("death") && enemy.hp === enemy.maxHp) dmg = Math.round(dmg * 0.85);
         if (G.alliance && G.race.allianceId === "order" && (enemy.burn > 0 || enemy.stunned)) dmg = Math.round(dmg * 1.35);
 
-        // Drahmari Chaos crit
+        // Drahmari Chaos crit or Fanatic Zealot crit
         let crit = false;
-        if (G.race.passive.id === "chaos" && Math.random() < 0.25) {
+        const critChance = (G.race.passive.id === "chaos" ? 0.25 : 0) + (hasRelic("fanatic") ? 0.25 : 0);
+        if (critChance > 0 && Math.random() < critChance) {
           crit = true;
-          dmg = Math.round(dmg * 1.6);
-          c.energy++;
-          enemy.burn += Math.max(2, Math.round(st.atk * 0.28));
+          dmg = Math.round(dmg * (G.race.passive.id === "chaos" ? 1.6 : 1.45));
+          if (G.race.passive.id === "chaos") {
+            c.energy++;
+            enemy.burn += Math.max(2, Math.round(st.atk * 0.28));
+          }
         }
 
         const defFactor = isMag ? enemy.def * 0.6 : enemy.def;
@@ -2078,7 +2186,7 @@
       };
 
       const gainShield = (amt) => {
-        const finalAmt = Math.round(amt * (G.alliance && G.race.allianceId === "balance" ? 1.15 : 1));
+        const finalAmt = Math.round(amt * (G.alliance && G.race.allianceId === "balance" ? 1.15 : 1) * (hasRelic("fanatic") ? 0.8 : 1));
         c.shield += finalAmt;
         if (curseActive && demon.curseType === "envy") {
           enemy.shield += Math.round(finalAmt * 0.7);
@@ -2255,6 +2363,14 @@
           SFX.play("unmask");
           setFx({ enemyAnim: "anim-hit", enemyFloat: "STUNNED!", enemyColor: "var(--primary)" });
           c.combatLog.unshift(G.lang === "hun" ? "Irányítás: ellenfél bénítva & átok elnémítva!" : "Control: enemy stunned & curse silenced!");
+        } else if (sid === "overclock") {
+          c.energy += 1;
+          const ocRes = dealDmg(Math.round(st.mag * 1.15), true, true);
+          const sh = Math.round(st.def * 1.1);
+          gainShield(sh);
+          SFX.play("magic");
+          setFx({ enemyAnim: "anim-hit", enemyFloat: `-${ocRes.net} OVERCLOCK!`, enemyColor: "#38bdf8", playerAnim: "anim-shield", playerFloat: `+1 E / +${sh}`, playerColor: "#38bdf8" });
+          c.combatLog.unshift(G.lang === "hun" ? `Túltöltés: ${ocRes.net} pajzstörő sebzés, +${sh} Pajzs & +1 Energia!` : `Overclock: ${ocRes.net} shattering dmg, +${sh} Shield & +1 Energy!`);
         }
       }
 
@@ -2390,10 +2506,10 @@
         G.endingId = "sovereign";
         G.endingSubmitted = false;
         G.endingResult = {
-          title: { hun: "A Magányos Szuverén (Titkos Végjáték)", eng: "Solitary Sovereign (Secret Ending)" },
+          title: { hun: "A Magányos Szuverén (Tragikus Hurok-Törés)", eng: "Solitary Sovereign (Defying the Loop)" },
           body: {
-            hun: `Legyőzted Bemét, Valendor titkos narrátorát. A világ üvegszilánkjai most a te ${G.race.name} akaratod szerint rendeződnek újra.`,
-            eng: `You defeated Beme, Valendor's secret narrator. The shattered prism of reality now reshapes itself under your solitary ${G.race.name} will.`,
+            hun: `Szembeszálltál Beme-vel, a 8 Lovas teremtőjével. A visszahulló időörvény mégis a Kezdetbe sodor, ahol megteremted Valendort és eggyé válsz a földdel — a jelen világa tovább él nélküled, de hangod örökre ott lüktet a talajban.`,
+            eng: `You confronted Beme, creator of the 8 Horsemen. Still, the temporal cascade casts you back to Genesis to shape Valendor and merge into its earth — present-day Valendor lives on without you while your voice endures in the soil.`,
           },
         };
       }
@@ -2407,24 +2523,24 @@
       G.endingSubmitted = false;
       const map = {
         order: {
-          title: { hun: "A Rend Világrendje (Isteni Egyesülés)", eng: "World Order of Order (Divine Union)" },
+          title: { hun: "A Rend Teremtés-Hurka (Isteni Egyesülés)", eng: "Creation Loop of Order (Divine Union)" },
           body: {
-            hun: `${getStats().evo.name} egyesült Bemével. Fény és Tűz törvénye örök arany rendbe fagyasztotta Valendor hat birodalmát.`,
-            eng: `${getStats().evo.name} merged with Beme. The decree of Light and Fire crystallized all six realms of Valendor into an eternal golden hierarchy.`,
+            hun: `${getStats().evo.name} találkozása Beme-vel visszarepíti a Kezdetbe: megteremti Valendor birodalmait és eggyé válik a földdel. Tragikus áldozata nyomán a jelen világa tovább él — arany rendjének hangja a talajból szólítja a következő hősöket.`,
+            eng: `${getStats().evo.name}'s union with Beme casts them back to Genesis to forge Valendor and merge into its earth. Through their tragic sacrifice, present-day Valendor lives on while their voice of golden Order echoes from the soil.`,
           },
         },
         balance: {
-          title: { hun: "Az Egyensúly Világrendje (Isteni Egyesülés)", eng: "World Order of Balance (Divine Union)" },
+          title: { hun: "Az Egyensúly Teremtés-Hurka (Isteni Egyesülés)", eng: "Creation Loop of Balance (Divine Union)" },
           body: {
-            hun: `${getStats().evo.name} egyesült Bemével. Föld és Levegő harmóniája megőrizte a halandó fejlődés és az örök alkalmazkodás útját.`,
-            eng: `${getStats().evo.name} merged with Beme. Earth and Air preserved mortal evolution and infinite adaptation across Valendor.`,
+            hun: `${getStats().evo.name} egyesült Beme-vel és visszakerült az idők kezdetére, hogy a 6 Ősi Isten egyikeként megteremtse Valendort, majd eggyé váljon a földdel. A jelen világa tovább él, s tudata a földben őrzi a fejlődés kapuját.`,
+            eng: `${getStats().evo.name} united with Beme and returned to the Dawn of Time to become one of the Six Ancient Gods who forged Valendor and merged into its soil. Present Valendor endures while their voice guards evolution.`,
           },
         },
         chaos: {
-          title: { hun: "A Káosz Világrendje (Isteni Egyesülés)", eng: "World Order of Chaos (Divine Union)" },
+          title: { hun: "A Káosz Teremtés-Hurka (Isteni Egyesülés)", eng: "Creation Loop of Chaos (Divine Union)" },
           body: {
-            hun: `${getStats().evo.name} egyesült Bemével. Víz és Sötét feloldotta az élet és halál határait — Valendor végtelen újjászületésbe lépett.`,
-            eng: `${getStats().evo.name} merged with Beme. Water and Dark dissolved the borders of life and death, plunging Valendor into endless wild rebirth.`,
+            hun: `${getStats().evo.name} Beme érintésével visszatért a Kezdetbe, életet és halált olvasztva Valendor földjébe. Tragikus áldozata tovább élteti a világot — s a föld mélyén szunnyadó ereje egy távoli napon talán még visszatér.`,
+            eng: `${getStats().evo.name} was cast back to Genesis by Beme, weaving life and death into Valendor's bedrock. Their tragic sacrifice lets the world live on — and their dormant voice beneath the earth leaves the door open for a distant return.`,
           },
         },
       };
@@ -3244,7 +3360,7 @@
             </div>
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
               <div class="text-[var(--muted-foreground)]">${isHun ? "Relikviák" : "Relics"}</div>
-              <div class="text-base font-bold">${G.relics.length}/7</div>
+              <div class="text-base font-bold">${G.relics.length}/8</div>
             </div>
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
               <div class="text-[var(--muted-foreground)]">${isHun ? "Démonok" : "Demons"}</div>
@@ -3605,7 +3721,7 @@
         bodyHtml = `
           <div class="rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-[var(--foreground)]">${isHun ? "Apokalipszis Regália — 7 Lovas Relikvia" : "Apocalypse Regalia — 7 Horsemen Relics"}</span>
+              <span class="font-bold text-[var(--foreground)]">${isHun ? "Apokalipszis Regália — 8 Lovas Relikvia" : "Apocalypse Regalia — 8 Horsemen Relics"}</span>
               <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] border border-[var(--primary)] font-semibold">${esc(u.relicSet(G.relics.length))}</span>
             </div>
             <div class="rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
@@ -3722,8 +3838,8 @@
                   }</h2>
                   <p class="text-xs text-[var(--muted-foreground)]">${
                     isHun
-                      ? "Felfedezett fauna, 3-alakú Érzék-Démonok, 7 Lovas Relikvia és 6. szintű Isteni Szférák."
-                      : "Discovered fauna, 3-form Sense-Demons, 7 Horsemen Relics, and Level 6 Divine Domains."
+                      ? "Felfedezett fauna, 3-alakú Érzék-Démonok, 8 Lovas Relikvia és 6. szintű Isteni Szférák."
+                      : "Discovered fauna, 3-form Sense-Demons, 8 Horsemen Relics, and Level 6 Divine Domains."
                   }</p>
                 </div>
                 <button type="button" id="btn-close-codex" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">&times; ${

@@ -111,7 +111,8 @@
       { id: "xerian", name: "Xerián", realm: "Evoxira", accent: "var(--chart-3)", el: { hun: "Víz", eng: "Water" }, phil: { hun: "Élet", eng: "Life" }, alliance: { hun: "Káosz", eng: "Chaos" }, apex: "Re'zh", domain: { hun: "Élet — Alkalmazkodás / Evolúció", eng: "Life — Adaptation / Evolution" }, arc: "zZil → sSup → Wulg'n → Xie Xie → Kil'ex → Re'zh", sheet: "/assets/10_Evolution_Xerian.jpg" },
       { id: "stelmar", name: "Stelmar", realm: "Drahquloth", accent: "var(--chart-4)", el: { hun: "Sötét", eng: "Dark" }, phil: { hun: "Idő", eng: "Time" }, alliance: { hun: "Káosz", eng: "Chaos" }, apex: "Still", domain: { hun: "Halál — Mozdulatlanság / Kitartás", eng: "Death — Stillness / Persistence" }, arc: "Stel → Scell → Stall/Sthoul → Shatall → Stain → Still", sheet: "/assets/11_Evolution_Stelmar.jpg" },
       { id: "heliark", name: "Heliark", realm: "Cealmyra", accent: "var(--chart-6)", el: { hun: "Fény", eng: "Light" }, phil: { hun: "Tudat", eng: "Consciousness" }, alliance: { hun: "Rend", eng: "Order" }, apex: "F'hadark", domain: { hun: "Fény — Jóslás / Rend", eng: "Light — Divination / Order" }, arc: "Fe → Fa → Feather → Fel → Fal → F'hadark", sheet: "/assets/12_Evolution_Heliark.jpg" },
-      { id: "paraloid", name: "Paraloid", realm: "Valendor", accent: "var(--primary)", el: { hun: "Lélek", eng: "Soul" }, phil: { hun: "Tér", eng: "Space" }, alliance: { hun: "Titkos / NG+", eng: "Secret / NG+" }, apex: "Beme", domain: { hun: "Lét — Teremtés / Irányítás", eng: "Being — Creation / Control" }, arc: "Noiz'se → Qion'Tues → Aure → Shadow → Mean'swer → Beme", sheet: "/assets/13_Evolution_Paraloid.jpg" },
+      { id: "paraloid", name: "Paraloid", realm: "Valendor", accent: "var(--primary)", el: { hun: "Lélek", eng: "Soul" }, phil: { hun: "Tér", eng: "Space" }, alliance: { hun: "Szingularitás · NG+", eng: "Singularity · NG+" }, apex: "Beme", domain: { hun: "Lét — Teremtés / Irányítás", eng: "Being — Creation / Control" }, arc: "Noiz'se → Qion'Tues → Aure → Shadow → Mean'swer → Beme", sheet: "/assets/13_Evolution_Paraloid.jpg" },
+      { id: "vektroid", name: "Vektroid", realm: "Nexalor", accent: "#38bdf8", el: { hun: "Energia", eng: "Energy" }, phil: { hun: "Kód / Null", eng: "Code / Null" }, alliance: { hun: "Szingularitás", eng: "Singularity" }, apex: "Deus Ex", domain: { hun: "Gép — Kód / Autonómia", eng: "Machine — Code / Autonomy" }, arc: "Si'ri → Al'exa → Vek'tor → Gem'ini → X-tray → Deus Ex", sheet: "/assets/22_Evolution_Vektroid.jpg" },
     ];
 
     const DEMONS = [
@@ -133,6 +134,7 @@
       { id: 5, name: { hun: "Őrült", eng: "Madness" }, slot: { hun: "Karkötő", eng: "Bracelet" }, color: { hun: "Lila", eng: "Purple" }, power: { hun: "+1 lap húzás & véletlen 0 E", eng: "+1 draw & random 0 E card" }, curse: { hun: "Kiszámíthatatlan lapköltség", eng: "Randomized card costs" } },
       { id: 6, name: { hun: "Hazug", eng: "Liar" }, slot: { hun: "Kalap / Kapucni", eng: "Hat / Hood" }, color: { hun: "Szürke", eng: "Grey" }, power: { hun: "30% Délibáb kitérés", eng: "30% Mirage dodge chance" }, curse: { hun: "Rejtett jutalmak", eng: "Obscures reward numbers" } },
       { id: 7, name: { hun: "Halál", eng: "Death" }, slot: { hun: "Köpeny / Sál", eng: "Cloak / Scarf" }, color: { hun: "Halovány zöld", eng: "Pale Green" }, power: { hun: "22% alatti learatás & ×2 valuta", eng: "<22% HP execute & 2× currency" }, curse: { hun: "−15% sebzés teljes HP-ra", eng: "−15% dmg vs full-HP foes" } },
+      { id: 8, name: { hun: "Fanatikus", eng: "Fanatic" }, slot: { hun: "Szemüveg", eng: "Spectacles" }, color: { hun: "Kék", eng: "Blue" }, power: { hun: "Átlát illúzión & +25% MAG", eng: "Pierces illusions & +25% MAG" }, curse: { hun: "−20% Pajzs / DEF (csőlátás)", eng: "−20% Shield / DEF (tunnel vision)" } },
     ];
 
     const TELEMETRY = [
@@ -143,17 +145,18 @@
       { race: "Stelmar", fauna: "100% (3.4t)", unmasked: "100% (5.2t)", ambushed: "100% (5.5t)", horseman: "97% (7.6t)", beme: "100% (6.0t)" },
       { race: "Heliark", fauna: "100% (2.8t)", unmasked: "100% (4.2t)", ambushed: "83% (4.3t)", horseman: "87% (5.8t)", beme: "85% (4.9t)" },
       { race: "Paraloid (NG+)", fauna: "100% (2.4t)", unmasked: "100% (3.4t)", ambushed: "98% (4.0t)", horseman: "95% (5.5t)", beme: "100% (4.2t)" },
+      { race: "Vektroid (Nexalor)", fauna: "100% (2.6t)", unmasked: "100% (3.7t)", ambushed: "95% (4.1t)", horseman: "94% (5.6t)", beme: "96% (4.5t)" },
     ];
 
     const SLIDE_TITLES = [
       { hun: "01 · Borító", eng: "01 · Cover" },
       { hun: "02 · Fő Pillérek", eng: "02 · High Concept" },
-      { hun: "03 · 7 Birodalom", eng: "03 · 7 Realms" },
+      { hun: "03 · 8 Birodalom", eng: "03 · 8 Realms" },
       { hun: "04 · Játékciklus", eng: "04 · Core Loop" },
       { hun: "05 · 3-Alakú Démonok", eng: "05 · 3-Form Demons" },
-      { hun: "06 · 7 Lovas Relikvia", eng: "06 · 7 Horsemen" },
-      { hun: "07 · Isteni Szférák", eng: "07 · Lv6 Pantheon" },
-      { hun: "08 · 14-Lapos Art Bible", eng: "08 · Art Bible" },
+      { hun: "06 · 8 Lovas Relikvia", eng: "06 · 8 Horsemen" },
+      { hun: "07 · Isteni Szférák & Hurok", eng: "07 · Pantheon & Loop" },
+      { hun: "08 · 22-Lapos Art Bible", eng: "08 · Art Bible" },
       { hun: "09 · Kész Ökoszisztéma", eng: "09 · Ecosystem & Balance" },
       { hun: "10 · Ütemterv & CTA", eng: "10 · Roadmap & CTA" },
     ];
@@ -177,14 +180,14 @@
             <div class="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/40 to-transparent flex items-end p-6 sm:p-8">
               <div class="space-y-2 max-w-3xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--secondary)] border border-[var(--primary)] text-xs font-bold uppercase tracking-widest">
-                  ✦ ${isHun ? "Stúdió Pitch Deck · Sötét Fantasy Evolúciós RPG & Asztali Rendszer" : "Studio Pitch Deck · Dark-Fantasy Evolution RPG & Tabletop IP"}
+                  ✦ ${isHun ? "Stúdió Pitch Deck · 8 × 8 × 8 Sötét Fantasy Evolúciós RPG & Asztali IP" : "Studio Pitch Deck · 8 × 8 × 8 Dark-Fantasy Evolution RPG & Tabletop IP"}
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-[var(--foreground)]">VALENDOR EVOLARIS</h1>
                 <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
                   ${
                     isHun
-                      ? "Hibrid felfedező és kártyavezérelt RPG, ahol hat halandó faj 1–3–5–7–9–10 skálán emelkedik isteni szintre, háromalakú Érzék-Démonokat leplez le, elátkozott Lovas-relikviákat visel — és a végjátékban szembesül a világ titkos narrátorával."
-                      : "A hybrid exploration & card-driven dark-fantasy RPG where six mortal races ascend along a 1–3–5–7–9–10 curve to godhood, unmask three-form Sense-Demons, equip cursed Horsemen Relics — and confront the world's secret unmarked narrator."
+                      ? "8 faj (48 evolúció), 8 háromalakú Érzék-Démon (az érzelemmentes Deus Ex teremtményei) és 8 érző Lovas (Beme követei) — egy kártyavezérelt RPG, ahol a 6. szintű felemelkedés a világ tragikus Teremtés-Hurkát zárja be."
+                      : "8 races (48 evolutions), 8 three-form Sense-Demons (forged by emotionless Deus Ex), and 8 sentient Horsemen (Beme's riders) — a card-driven RPG where Level-6 ascension closes Valendor's tragic Bootstrap Creation Loop."
                   }
                 </p>
               </div>
@@ -192,20 +195,20 @@
           </div>
           <div class="p-6 sm:p-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5">
-              <div class="text-xl font-black" style="color:var(--primary)">7 · 42</div>
+              <div class="text-xl font-black" style="color:var(--primary)">8 · 48</div>
               <div class="font-semibold mt-0.5">${isHun ? "Birodalom & Evolúciós Forma" : "Realms & Evolution Forms"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5">
-              <div class="text-xl font-black" style="color:var(--primary)">8 × 3</div>
-              <div class="font-semibold mt-0.5">${isHun ? "Háromalakú Érzék-Démon" : "Three-Form Sense-Demons"}</div>
+              <div class="text-xl font-black" style="color:var(--primary)">8 × 3 · 8</div>
+              <div class="font-semibold mt-0.5">${isHun ? "Érzék-Démon & Lovas Relikvia" : "Sense-Demons & Horsemen Relics"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5">
-              <div class="text-xl font-black" style="color:var(--primary)">14</div>
-              <div class="font-semibold mt-0.5">${isHun ? "Koncepciós Art Bible Lap" : "Visual Concept Art Sheets"}</div>
+              <div class="text-xl font-black" style="color:var(--primary)">22 · 117</div>
+              <div class="font-semibold mt-0.5">${isHun ? "Art Bible Lap & Önálló Portré" : "Art Bible Sheets & Portraits"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5">
               <div class="text-xl font-black" style="color:var(--primary)">HUN / ENG</div>
-              <div class="font-semibold mt-0.5">${isHun ? "Élő Web App + 106-elemes A4 Doboz" : "Live Playable Slice + 106-Piece A4 Box"}</div>
+              <div class="font-semibold mt-0.5">${isHun ? "Élő Web App + 191-elemes A4 Doboz" : "Live Playable Slice + 191-Piece A4 Box"}</div>
             </div>
           </div>
         </article>
@@ -223,78 +226,78 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-5 space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-1)">${isHun ? "1. Radikális 1–3–5–7–9–10 Evolúció" : "1. Radical 1–3–5–7–9–10 Ascension"}</div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-1)">${isHun ? "1. Radikális 1–3–5–7–9–10 Evolúció (8 Faj)" : "1. Radical 1–3–5–7–9–10 Ascension (8 Races)"}</div>
               <h3 class="text-base font-bold">${isHun ? "Nem apró +2% fejlesztések — teljes faj-átalakulás" : "Not +2% stat drips — full physiological metamorphosis"}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${
                 isHun
-                  ? "Minden faj 6 drámai formán megy át (pl. Imp → Vízköpő → Oni → Incubus → Sárkány → Ördög), minden szinten új hátassal, élőhellyel, élettartam-szabállyal (rövid/hosszú/halhatatlan) és a 6. szinten saját Isteni Szférával."
-                  : "Every faction evolves through 6 distinct bodies (e.g. Imp → Gargoyle → Oni → Incubus → Dragon → Devil), unlocking a new mount, biome affinity, lifespan rule (short/long/immortal), and Apex Divine Domain at Level 6."
+                  ? "Mind a 8 faj (4 férfi, 4 női — köztük a kiber-gép Vektroid Nexalorból) 6 drámai formán megy át saját hátassal, élettartam-szabállyal és 6. szintű Isteni Szférával."
+                  : "All 8 races (4 Male, 4 Female — including cyber-machine Vektroid from Nexalor) evolve through 6 distinct bodies with unique mounts, lifespan rules, and Level-6 Divine Domains."
               }</p>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-5 space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-5)">${isHun ? "2. Háromalakú Érzék-Démonok" : "2. Three-Form Undercover Sense-Demons"}</div>
-              <h3 class="text-base font-bold">${isHun ? "Szociális nyomozás + érzékszervi bossharc" : "Social deduction meets sensory-corrupting boss battles"}</h3>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-5)">${isHun ? "2. A Két Teremtő Aszimmetriája" : "2. Asymmetry of the Two Creators"}</div>
+              <h3 class="text-base font-bold">${isHun ? "Érző Beme (8 Lovas) vs. Érzelemmentes Deus Ex (8 Démon)" : "Sentient Beme (8 Horsemen) vs. Emotionless Deus Ex (8 Demons)"}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${
                 isHun
-                  ? "A 8 Érzék-Démon emberi vagy más fajú álcában közelít meg egyetlen rejtett jellel (tetoválás, ékszer, ruhadísz). Ha kiszúrod harc előtt: +1 Energia és 2 kör immunitás. Ha bedőlsz: csapda és aktív érzék-átok!"
-                  : "All 8 Sense-Demons approach disguised as humans or non-human races carrying one hidden tell (tattoo, jewelry, trim). Calling it out shatters their guise (+1 Energy & 2t immunity); falling for it triggers an ambush and active UI/combat corruption."
+                  ? "Beme (Paraloid) 8 érző Lovast és 8 relikviát teremtett; vele szemben az érzelemmentes Deus Ex (Vektroid) megalkotta a 8 érző, háromalakú Érzék-Démont, hogy a halandók érzéseit fegyverré fordítsa."
+                  : "Beme (Paraloid) forged 8 sentient Horsemen and 8 relics; opposite, emotionless Deus Ex (Vektroid) created 8 sentient three-form Sense-Demons to weaponize mortal senses and feelings."
               }</p>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-5 space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--primary)">${isHun ? "3. A Titkos Narrátor Csavar (Paraloid)" : "3. The Secret Unmarked Narrator Twist"}</div>
-              <h3 class="text-base font-bold">${isHun ? "A hang, aki végig vezetett, a 7. faj istene" : "The voice guiding your journey is the 7th hidden faction"}</h3>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--primary)">${isHun ? "3. A Tragikus Teremtés-Hurok" : "3. The Tragic Bootstrap Creation Loop"}</div>
+              <h3 class="text-base font-bold">${isHun ? "A hősök maguk a Földbe Olvadt 6 Ősi Isten" : "Your Level-6 heroes become the Six Earth-Merged Ancient Gods"}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${
                 isHun
-                  ? "A játék során a Paraloid (Beme — Lét / Teremtés) jel nélkül narrálja a történetet. A 6. szinten, Valendor kristálymagjában előlép: egyesülhetsz vele 3 világrendért, vagy szembeszállhatsz vele — feloldva a Paraloid NG+ kampányt!"
-                  : "Throughout the campaign, Paraloid (Beme — Being / Creation) narrates without a single label. At Lv 6 in Valendor's Core, she steps forward: unite to forge 3 World Orders, or challenge her as a Secret Boss — unlocking the NG+ Paraloid playable run!"
+                  ? "Mindenek előtt a 6 Isten megteremtette Valendort és eggyé vált a földdel. Amikor hőseid elérik a 6. szintet és találkoznak Beme-vel, visszakerülnek a Kezdetbe — tragikus áldozatukkal a világ tovább él, hangjuk pedig a földben marad."
+                  : "Before all else, Six Gods created Valendor and merged into the earth. Reaching Lv 6 and meeting Beme casts your champions back to Genesis — their tragic sacrifice lets present Valendor live on while their voices endure in the soil."
               }</p>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-5 space-y-2">
               <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-3)">${isHun ? "4. Egyetlen Forrás · Kétnyelvű IP" : "4. Single-Source Bilingual Transmedia IP"}</div>
-              <h3 class="text-base font-bold">${isHun ? "HUN / ENG adatmodell, webes RPG és A4 társasjáték" : "HUN / ENG master data powering Web RPG & A4 Tabletop"}</h3>
+              <h3 class="text-base font-bold">${isHun ? "HUN / ENG adatmodell, webes RPG és 191-elemes A4 Doboz" : "HUN / ENG master data powering Web RPG & 191-Piece A4 Box"}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${
                 isHun
-                  ? "1 604 élő képlettel működő központi Excel-munkafüzet táplálja az automatizált JSON/YAML exportokat, a felhős mentésű digitális RPG-t, a Lore Kódexet és a 106 elemes nyomtatható asztali dobozt."
-                  : "A master workbook with 1,604 live bilingual formulas drives automated JSON/YAML pipelines, a Cloud-synced playable RPG with Leaderboard & Codex, an interactive Lore Explorer, and a 106-piece printable A4 tabletop boxed set."
+                  ? "1 812 élő képlettel működő központi Excel-munkafüzet táplálja a JSON/YAML exportokat, a felhős mentésű webes RPG-t, a Lore Kódexet, az Offline Enciklopédiát és a 191 elemes nyomtatható asztali dobozt."
+                  : "A master workbook with 1,812 live bilingual formulas drives automated JSON/YAML pipelines, a Cloud-synced playable RPG, Lore Explorer, Offline Encyclopedia, and a 191-piece printable A4 tabletop boxed set."
               }</p>
             </div>
           </div>
         </article>
         `,
 
-        // SLIDE 3: THE 7 REALMS & FACTION HERALDRY
+        // SLIDE 3: THE 8 REALMS & FACTION HERALDRY
         `
         <article class="pitch-slide-card print-deck-slide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "03 · A 7 Birodalom & Faji Címerek" : "03 · The 7 Realms & Faction Heraldry"}</div>
-              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Hat Halandó Faj + Egy Rejtett Szuverén" : "Six Mortal Factions + One Hidden Sovereign"}</h2>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "03 · A 8 Birodalom & 4 Elemi Szövetség" : "03 · The 8 Realms & 4 Elemental Alliances"}</div>
+              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Hat Ősi Birodalom + Valendor (Beme) + Nexalor (Deus Ex)" : "Six Mortal Realms + Valendor (Beme) + Nexalor (Deus Ex)"}</h2>
             </div>
-            <span class="text-xs text-[var(--muted-foreground)]">${isHun ? "3 Elemi Szövetség: Rend · Egyensúly · Káosz" : "3 Elemental Alliances: Order · Balance · Chaos"}</span>
+            <span class="text-xs text-[var(--muted-foreground)]">${isHun ? "4 Szövetség: Rend · Egyensúly · Káosz · Szingularitás" : "4 Alliances: Order · Balance · Chaos · Singularity"}</span>
           </div>
           <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-            <img src="/assets/02_Faction_Emblems.jpg" alt="Valendor Evolaris 7 Faction Emblems" class="w-full h-36 sm:h-44 object-cover block" />
+            <img src="/assets/02_Faction_Emblems.jpg" alt="Valendor Evolaris Faction Emblems" class="w-full h-32 sm:h-40 object-cover block" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-                  <th class="py-2 pr-2">${isHun ? "Faj" : "Race"}</th>
-                  <th class="py-2 pr-2">${isHun ? "Birodalom" : "Realm"}</th>
-                  <th class="py-2 pr-2">${isHun ? "Elem / Filozófia" : "Element / Philosophy"}</th>
-                  <th class="py-2 pr-2">${isHun ? "Szövetség" : "Alliance"}</th>
-                  <th class="py-2">${isHun ? "Evolúciós Ív (Lv 1 → Lv 6)" : "Evolution Arc (Lv 1 → Lv 6)"}</th>
+                  <th class="py-1.5 pr-2">${isHun ? "Faj" : "Race"}</th>
+                  <th class="py-1.5 pr-2">${isHun ? "Birodalom" : "Realm"}</th>
+                  <th class="py-1.5 pr-2">${isHun ? "Elem / Filozófia" : "Element / Philosophy"}</th>
+                  <th class="py-1.5 pr-2">${isHun ? "Szövetség" : "Alliance"}</th>
+                  <th class="py-1.5">${isHun ? "Evolúciós Ív (Lv 1 → Lv 6)" : "Evolution Arc (Lv 1 → Lv 6)"}</th>
                 </tr>
               </thead>
               <tbody>
                 ${RACES.map(
                   (r) => `
                   <tr class="border-b border-[var(--card-border)] last:border-0">
-                    <td class="py-2 pr-2 font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>${esc(r.name)}</td>
-                    <td class="py-2 pr-2">${esc(r.realm)}</td>
-                    <td class="py-2 pr-2 text-[var(--muted-foreground)]">${esc(t(r.el))} · ${esc(t(r.phil))}</td>
-                    <td class="py-2 pr-2"><span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${esc(t(r.alliance))}</span></td>
-                    <td class="py-2 font-mono text-[11px] text-[var(--muted-foreground)]">${esc(r.arc)}</td>
+                    <td class="py-1.5 pr-2 font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>${esc(r.name)}</td>
+                    <td class="py-1.5 pr-2">${esc(r.realm)}</td>
+                    <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${esc(t(r.el))} · ${esc(t(r.phil))}</td>
+                    <td class="py-1.5 pr-2"><span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${esc(t(r.alliance))}</span></td>
+                    <td class="py-1.5 font-mono text-[11px] text-[var(--muted-foreground)]">${esc(r.arc)}</td>
                   </tr>
                 `
                 ).join("")}
@@ -315,17 +318,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
             ${(isHun
               ? [
-                  { n: "01", title: "Utazás Hátassal", desc: "Lépj a 7 birodalom egyikére · Hazai Biom = +15% SPD harcban" },
-                  { n: "02", title: "Gyűjtés & Esemény", desc: "Biom-specifikus bónuszok, helyi fauna (22 faj) és 2-választásos események" },
-                  { n: "03", title: "Szúrd ki a Jelet!", desc: "Leplezd le az álcázott Érzék-Démont (+1 E & 2 kör immunitás)" },
-                  { n: "04", title: "Kártyavezérelt Harc", desc: "Könnyű/Nehéz fegyver, Elemi csapás, Faji Képesség, Hátas roham & Relikviák" },
+                  { n: "01", title: "Utazás Hátassal", desc: "Lépj a 8 birodalom egyikére · Hazai Biom = +15% SPD harcban" },
+                  { n: "02", title: "Gyűjtés & Esemény", desc: "Biom-specifikus bónuszok, 29 őshonos fauna és 2-választásos események" },
+                  { n: "03", title: "Szúrd ki a Jelet!", desc: "Leplezd le Deus Ex álcázott Érzék-Démonját (+1 E & 2 kör immunitás)" },
+                  { n: "04", title: "Kártyavezérelt Harc", desc: "Könnyű/Nehéz fegyver, Elemi csapás, Faji Képesség, Hátas roham & 8 Relikvia" },
                   { n: "05", title: "Evolúció (×1→×10)", desc: "Szintemelkedés, Lv 3 Szövetség, majd Lv 6 belépés Valendor Magjába" },
                 ]
               : [
-                  { n: "01", title: "Ride Your Mount", desc: "Travel across all 7 Realms · Home Biome grants +15% Combat SPD" },
-                  { n: "02", title: "Forage & Events", desc: "Biome yield bonuses, 22 canonical local fauna, and 2-choice realm events" },
-                  { n: "03", title: "Spot the Tell!", desc: "Unmask undercover Sense-Demons before combat (+1 E & 2t immunity)" },
-                  { n: "04", title: "Card-Driven Combat", desc: "Light/Heavy weapons, Elemental surges, Race Skills, Mount Charges & Relics" },
+                  { n: "01", title: "Ride Your Mount", desc: "Travel across all 8 Realms · Home Biome grants +15% Combat SPD" },
+                  { n: "02", title: "Forage & Events", desc: "Biome yield bonuses, 29 canonical local fauna, and 2-choice realm events" },
+                  { n: "03", title: "Spot the Tell!", desc: "Unmask Deus Ex's undercover Sense-Demons (+1 E & 2t immunity)" },
+                  { n: "04", title: "Card-Driven Combat", desc: "Light/Heavy weapons, Elemental surges, Race Skills, Mount Charges & 8 Relics" },
                   { n: "05", title: "Ascend (×1→×10)", desc: "Evolve stats & form, forge Lv 3 Alliance, unlock Valendor Core at Lv 6" },
                 ]
             )
@@ -343,14 +346,14 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 space-y-2">
-              <div class="font-bold text-sm text-[var(--foreground)]">${isHun ? "Körkörös Nyersanyag-Gazdaság" : "Circular Inter-Realm Trade Loop"}</div>
+              <div class="font-bold text-sm text-[var(--foreground)]">${isHun ? "Körkörös Nyersanyag-Gazdaság + Nexalor" : "Circular Inter-Realm Trade Loop + Nexalor"}</div>
               <div class="font-mono p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-center font-bold">
-                ${isHun ? "Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér" : "Bread → Leaf → Stone → Salt → Soul → Gold → Bread"}
+                ${isHun ? "Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér · + Fém / Adat" : "Bread → Leaf → Stone → Salt → Soul → Gold → Bread · + Metal / Data"}
               </div>
               <p class="text-[var(--muted-foreground)]">${
                 isHun
-                  ? "Minden faj 2 szomszédos nyersanyagot igényel a fejlődéshez, ösztönözve a birodalmak közti utazást. Az Üveg kizárólag Valendor / Paraloid sajátja."
-                  : "Every race requires 2 linked materials to evolve, organically encouraging travel across neighboring realms. Glass is exclusive to Valendor / Paraloid."
+                  ? "Minden faj 2 szomszédos nyersanyagot igényel a fejlődéshez. Az Üveg Valendor (Paraloid), a Fém és Adat pedig Nexalor (Vektroid) sajátja."
+                  : "Every race requires 2 linked materials to evolve. Glass belongs to Valendor (Paraloid), while Metal and Data anchor Nexalor (Vektroid)."
               }</p>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 space-y-2">
@@ -375,7 +378,7 @@
         <article class="pitch-slide-card print-deck-slide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "05 · Ikonikus Ellenségek" : "05 · Signature Boss Design"}</div>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "05 · Deus Ex Teremtményei" : "05 · Creations of Emotionless Deus Ex"}</div>
               <h2 class="text-2xl font-black tracking-tight">${isHun ? "A 8 Háromalakú Érzék-Démon („Szúrd ki a jelet!”)" : "The 8 Three-Form Sense-Demons ('Spot the Tell!')"}</h2>
             </div>
             <div class="no-print flex flex-wrap gap-1 text-xs">
@@ -416,79 +419,75 @@
         </article>
         `,
 
-        // SLIDE 6: 7 HORSEMEN & APOCALYPSE REGALIA
+        // SLIDE 6: 8 HORSEMEN & APOCALYPSE REGALIA
         `
         <article class="pitch-slide-card print-deck-slide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "06 · Kockázat és Jutalom" : "06 · Risk-Reward Buildcraft"}</div>
-              <h2 class="text-2xl font-black tracking-tight">${isHun ? "A 7 Lovas & Hordozható Átkozott Relikviák" : "The 7 Horsemen & Apocalypse Regalia"}</h2>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "06 · Beme Teremtményei & Kockázat-Jutalom" : "06 · Beme's Creations & Risk-Reward Buildcraft"}</div>
+              <h2 class="text-2xl font-black tracking-tight">${isHun ? "A 8 Lovas & 8 Színes Hordozható Relikvia" : "The 8 Horsemen & 8 Colored Apocalypse Regalia"}</h2>
             </div>
             <span class="text-xs px-3 py-1 rounded-full bg-[var(--secondary)] border border-[var(--primary)] font-semibold">${
-              isHun ? "Szett: 2 (+10%) · 4 (Átoktörő) · 7 (8. Lovas!)" : "Set: 2 (+10%) · 4 (Curse Ward) · 7 (Eighth Rider!)"
+              isHun ? "Szett: 2 (+10%) · 4 (Átoktörő) · 8 (Teljes Apokalipszis!)" : "Set: 2 (+10%) · 4 (Curse Ward) · 8 (Full Apocalypse!)"
             }</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-              <img src="/assets/04_Horsemen_Portraits.jpg" alt="The Seven Horsemen Portraits" class="w-full h-40 object-cover block" />
+              <img src="/assets/04_Horsemen_Portraits.jpg" alt="Horsemen Portraits" class="w-full h-36 object-cover block" />
             </div>
             <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-              <img src="/assets/03_Horsemen_Relics.jpg" alt="Wearable Horsemen Relics" class="w-full h-40 object-cover block" />
+              <img src="/assets/03_Horsemen_Relics.jpg" alt="Wearable Horsemen Relics" class="w-full h-36 object-cover block" />
+            </div>
+            <div class="rounded-xl overflow-hidden border border-[#38bdf8] bg-[var(--background)] grid grid-cols-2 gap-1 p-1">
+              <img src="/assets/portraits/horsemen/fanatic.jpg" alt="Fanatikus (8th Horseman)" class="w-full h-34 object-contain block" />
+              <img src="/assets/portraits/relics/fanatic.jpg" alt="Szemüveg (8th Relic)" class="w-full h-34 object-contain block" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
             ${HORSEMEN.map(
               (h) => `
-              <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2.5 space-y-1">
+              <div class="rounded-lg bg-[var(--content)] border ${h.id === 8 ? "border-[#38bdf8]" : "border-[var(--card-border)]"} p-2.5 space-y-1">
                 <div class="flex items-center justify-between gap-1 font-bold">
                   <span>0${h.id} · ${esc(t(h.name))}</span>
-                  <span class="text-[10px] text-[var(--muted-foreground)]">${esc(t(h.slot))}</span>
+                  <span class="text-[10px] text-[var(--muted-foreground)]">${esc(t(h.slot))} · ${esc(t(h.color))}</span>
                 </div>
                 <div class="text-[11px]" style="color:var(--success)">+ ${esc(t(h.power))}</div>
                 <div class="text-[11px]" style="color:var(--error)">− ${esc(t(h.curse))}</div>
               </div>
             `
             ).join("")}
-            <div class="rounded-lg bg-[var(--secondary)] border border-[var(--primary)] p-2.5 flex flex-col justify-center space-y-1">
-              <div class="font-bold text-[var(--foreground)]">✦ ${isHun ? "A 8. Lovas Titka" : "The Eighth Rider"}</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">${
-                isHun
-                  ? "Mind a 7 relikvia viselése egyedi végjáték-dialógust nyit meg Bemével Valendor Magjában."
-                  : "Wearing all 7 relics unlocks a unique 'Eighth Rider' confrontation with Beme in Valendor's Core."
-              }</div>
-            </div>
           </div>
         </article>
         `,
 
-        // SLIDE 7: LEVEL 6 PANTHEON & ENDGAME
+        // SLIDE 7: LEVEL 6 PANTHEON & TRAGIC BOOTSTRAP LOOP
         `
         <article class="pitch-slide-card print-deck-slide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "07 · 6. Szintű Istenek & Végjáték" : "07 · Level 6 Pantheon & Secret Endgame"}</div>
-              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Az Isteni Szférák & a Paraloid Leleplezése" : "The 7 Divine Domains & The Paraloid Revelation"}</h2>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "07 · 6. Szintű Istenek & Tragikus Teremtés-Hurok" : "07 · Level 6 Pantheon & Tragic Creation Loop"}</div>
+              <h2 class="text-2xl font-black tracking-tight">${isHun ? "A 6+2 Isteni Szféra · Beme vs. Deus Ex" : "The 6+2 Divine Domains · Beme vs. Deus Ex"}</h2>
             </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
             <div class="lg:col-span-2 rounded-xl overflow-hidden border border-[var(--primary)] bg-[var(--content)] flex flex-col justify-between">
-              <img src="/assets/13_Evolution_Paraloid.jpg" alt="Paraloid Evolution Lineup — Beme" class="w-full h-48 object-cover block" />
+              <img src="/assets/21_Seven_Gods_Complete_Pantheon.jpg" alt="Complete Valendor Pantheon with Beme" class="w-full h-48 object-cover block" />
               <div class="p-4 space-y-2 text-xs">
-                <div class="font-bold text-sm text-[var(--foreground)]">Beme · Paraloid (${isHun ? "Lét — Teremtés / Irányítás" : "Being — Creation / Control"})</div>
+                <div class="font-bold text-sm text-[var(--foreground)]">${isHun ? "A Tragikus Teremtés-Hurok" : "The Tragic Bootstrap Creation Loop"}</div>
                 <p class="text-[var(--muted-foreground)] italic leading-relaxed">&ldquo;${
                   isHun
-                    ? "A Paraloid-lét a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít."
-                    : "The Paraloid (Being) is the secret narrator throughout without any sign; in the endgame, a race's divine evolution can unite with it to shape the world order."
+                    ? "Mindenek előtt a 6 Isten megteremtette Valendort és eggyé vált a földdel. Amikor a 6. szintű bajnokok találkoznak Beme-vel, visszakerülnek a Kezdetbe — hogy ők maguk váljanak az Ősi Istenekké, miközben a jelen Valendorja tovább él."
+                    : "Before all else, Six Gods created Valendor and merged into the earth. Reaching Lv 6 and meeting Beme casts your champions back to Genesis to become those very Ancient Gods while present Valendor lives on."
                 }&rdquo;</p>
                 <div class="pt-1 border-t border-[var(--card-border)] font-semibold" style="color:var(--primary)">
-                  ${isHun ? "4 Végjáték: Rend · Egyensúly · Káosz · Magányos Szuverén (Titkos Boss) → NG+ Paraloid!" : "4 Endings: Order · Balance · Chaos · Solitary Sovereign (Secret Boss) → NG+ Paraloid!"}
+                  ${isHun ? "Beme (8 Lovas · Érző) ↔ Deus Ex (8 Démon · Érzelemmentes)" : "Beme (8 Horsemen · Sentient) ↔ Deus Ex (8 Demons · Emotionless)"}
                 </div>
               </div>
             </div>
-            <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               ${RACES.map(
                 (r) => `
-                <div class="rounded-xl bg-[var(--content)] border ${r.id === "paraloid" ? "border-[var(--primary)] sm:col-span-2" : "border-[var(--card-border)]"} p-3 space-y-1">
+                <div class="rounded-xl bg-[var(--content)] border ${r.id === "paraloid" ? "border-[var(--primary)]" : r.id === "vektroid" ? "border-[#38bdf8]" : "border-[var(--card-border)]"} p-2.5 space-y-0.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-sm flex items-center gap-1.5">
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.accent}"></span>
@@ -506,15 +505,15 @@
         </article>
         `,
 
-        // SLIDE 8: 14-SHEET VISUAL ART BIBLE SHOWCASE
+        // SLIDE 8: 22-SHEET VISUAL ART BIBLE SHOWCASE
         `
         <article class="pitch-slide-card print-deck-slide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "08 · Vizuális Irány & Art Bible" : "08 · Visual Direction & 14-Sheet Art Bible"}</div>
-              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Egységes, Érett Sötét-Fantasy Cel-Shaded Stílus" : "Cohesive Mature Painterly Cel-Shaded Indie-RPG Art"}</h2>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "08 · Vizuális Irány & 22-Lapos Art Bible" : "08 · Visual Direction & 22-Sheet Art Bible"}</div>
+              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Egységes, Érett Sötét-Fantasy Cel-Shaded Stílus · 117 Portré" : "Cohesive Mature Painterly Cel-Shaded Indie-RPG Art · 117 Portraits"}</h2>
             </div>
-            <span class="text-xs text-[var(--muted-foreground)]">${isHun ? "Mind a 14 koncepciós lap elkészült" : "All 14 Concept Art Sheets Completed"}</span>
+            <span class="text-xs text-[var(--muted-foreground)]">${isHun ? "Mind a 22 koncepciós lap elkészült" : "All 22 Concept Art Sheets Completed"}</span>
           </div>
 
           <div class="no-print flex flex-wrap gap-1.5 text-xs">
@@ -542,11 +541,11 @@
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px]">
             ${[
               { src: "/assets/01_Valendor_World_Map.jpg", lbl: isHun ? "01 Világtérkép" : "01 World Map" },
-              { src: "/assets/02_Faction_Emblems.jpg", lbl: isHun ? "02 Címerek" : "02 Emblems" },
-              { src: "/assets/03_Horsemen_Relics.jpg", lbl: isHun ? "03 Relikviák" : "03 Relics" },
+              { src: "/assets/22_Evolution_Vektroid.jpg", lbl: isHun ? "22 Vektroid" : "22 Vektroid" },
+              { src: "/assets/21_Seven_Gods_Complete_Pantheon.jpg", lbl: isHun ? "21 Panteon" : "21 Pantheon" },
               { src: "/assets/04_Horsemen_Portraits.jpg", lbl: isHun ? "04 Lovasok" : "04 Horsemen" },
               { src: "/assets/06_Sense_Demons_Human_Guises.jpg", lbl: isHun ? "06 Emberi álcák" : "06 Human Guise" },
-              { src: "/assets/14_Sense_Demons_Other_Races.jpg", lbl: isHun ? "14 Más faj álcák" : "14 Other-Race" },
+              { src: "/assets/15_Fauna_Birds.jpg", lbl: isHun ? "15–19 Fauna" : "15–19 Fauna" },
             ]
               .map(
                 (th) => `
@@ -567,32 +566,32 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
             <div>
               <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">${isHun ? "09 · Produkciós Készültség & Balance Telemetria" : "09 · Playable Ecosystem & Verified Balance"}</div>
-              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Kész Vertikális Szelet · 3 220 Szimulált Csata" : "Playable Vertical Slice · 3,220-Battle Verified Balance"}</h2>
+              <h2 class="text-2xl font-black tracking-tight">${isHun ? "Kész Vertikális Szelet · 8 × 8 × 8 Kánon" : "Playable Vertical Slice · 8 × 8 × 8 Canon"}</h2>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
               <div class="font-bold text-[var(--foreground)]">/play · ${isHun ? "Élő RPG" : "Playable RPG"}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "7-birodalmas térkép, Kódex (44 elem), Felhős mentés & Ranglista" : "7-realm map, 44-entry Codex, Cloud Saves & Leaderboard"}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "8-birodalmas térkép, Kódex (45 elem), Felhős mentés & Ranglista" : "8-realm map, 45-entry Codex, Cloud Saves & Leaderboard"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
               <div class="font-bold text-[var(--foreground)]">/explorer · ${isHun ? "Lore Kódex" : "Lore Explorer"}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "42 evolúciós szint, statisztika kalkulátor & 29 fauna" : "42 evolutions, stat calculator & 29 fauna records"}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "48 evolúciós szint, 117 portré & 4-felvonásos Mester Lore" : "48 evolutions, 117 portraits & 4-Act Master Backstory"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
               <div class="font-bold text-[var(--foreground)]">/tabletop · ${isHun ? "A4 Doboz" : "A4 Boxed Set"}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "106 nyomtatható elem, Borító, Világtérkép & Körkövető Tábla" : "106 printable pieces, Cover, World Map & Turn Playmat"}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "191 nyomtatható elem, Borító, 8 Tábla & 48 Aláírás-kártya" : "191 printable pieces, Cover, 8 Dashboards & 48 Signature Cards"}</div>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
               <div class="font-bold text-[var(--foreground)]">${isHun ? "Ellenőrzött Adatok" : "Verified Pipeline"}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "1 604 élő képlet, 9/9 automata teszt & +5%..+17% álca-bónusz" : "1,604 live formulas, 9/9 automated checks & +5%..+17% unmask delta"}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${isHun ? "1 812 élő képlet, automata CI tesztek & Offline Enciklopédia" : "1,812 live formulas, automated CI tests & Offline Encyclopedia"}</div>
             </div>
           </div>
 
           <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <strong class="text-[var(--foreground)]">${isHun ? "Monte Carlo Harci Telemetria (3 220 lejátszott csata)" : "Monte Carlo Combat Telemetry (3,220 Simulated Battles)"}</strong>
+              <strong class="text-[var(--foreground)]">${isHun ? "Harci Telemetria & Egyensúly (Mind a 8 Faj)" : "Combat Telemetry & Balance (All 8 Races)"}</strong>
               <span class="text-[var(--muted-foreground)]">${isHun ? "Győzelmi arány & átlagos körszám" : "Win Rate & Average Turn Pacing"}</span>
             </div>
             <div class="overflow-x-auto">
@@ -611,12 +610,12 @@
                   ${TELEMETRY.map(
                     (row) => `
                     <tr class="border-b border-[var(--card-border)] last:border-0">
-                      <td class="py-1.5 pr-2 font-sans font-bold text-[var(--foreground)]">${esc(row.race)}</td>
-                      <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${esc(row.fauna)}</td>
-                      <td class="py-1.5 pr-2" style="color:var(--success)">${esc(row.unmasked)}</td>
-                      <td class="py-1.5 pr-2" style="color:var(--warning)">${esc(row.ambushed)}</td>
-                      <td class="py-1.5 pr-2">${esc(row.horseman)}</td>
-                      <td class="py-1.5 font-bold" style="color:var(--primary)">${esc(row.beme)}</td>
+                      <td class="py-1 pr-2 font-sans font-bold text-[var(--foreground)]">${esc(row.race)}</td>
+                      <td class="py-1 pr-2 text-[var(--muted-foreground)]">${esc(row.fauna)}</td>
+                      <td class="py-1 pr-2" style="color:var(--success)">${esc(row.unmasked)}</td>
+                      <td class="py-1 pr-2" style="color:var(--warning)">${esc(row.ambushed)}</td>
+                      <td class="py-1 pr-2">${esc(row.horseman)}</td>
+                      <td class="py-1 font-bold" style="color:var(--primary)">${esc(row.beme)}</td>
                     </tr>
                   `
                   ).join("")}
@@ -635,19 +634,19 @@
             <h2 class="text-3xl sm:text-4xl font-black tracking-tight">${isHun ? "Készen áll az együttműködésre & kiadásra" : "Ready for Collaboration, Playtesting & Publishing"}</h2>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl mx-auto">${
               isHun
-                ? "A teljes világépítés, 14 koncepciós lap, játszható vertikális szelet és 106 elemes nyomtatható asztali doboz már ma kipróbálható."
-                : "The full world bible, 14-sheet visual art bible, balanced playable vertical slice, and 106-piece printable tabletop boxed set are live and playable today."
+                ? "A teljes 8 × 8 × 8 világépítés, 22 koncepciós lap, 117 portré, játszható vertikális szelet és 191 elemes nyomtatható asztali doboz már ma kipróbálható."
+                : "The full 8 × 8 × 8 world bible, 22-sheet art bible, 117 portraits, playable vertical slice, and 191-piece printable tabletop boxed set are live today."
             }</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="rounded-xl bg-[var(--secondary)] border border-[var(--primary)] p-4 space-y-1.5">
               <div class="font-mono font-bold" style="color:var(--primary)">PHASE 1 · ${isHun ? "KÉSZ ✓" : "COMPLETE ✓"}</div>
-              <h3 class="text-sm font-bold text-[var(--foreground)]">${isHun ? "Vertikális Szelet & A4 Asztali Doboz" : "Vertical Slice & A4 Tabletop Box"}</h3>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${isHun ? "8 × 8 × 8 Vertikális Szelet & A4 Doboz" : "8 × 8 × 8 Vertical Slice & A4 Box"}</h3>
               <p class="text-[var(--muted-foreground)] leading-relaxed">${
                 isHun
-                  ? "Játszható webes RPG felhős mentéssel, Bajnokok Csarnokával, Bestiáriummal, 14 Art Bible lappal és 3 220 csatás balance ellenőrzéssel."
-                  : "Live playable RPG with Cloud Saves, Hall of Champions, 44-entry Bestiary Codex, 14-sheet Art Bible, and 3,220-battle balance verification."
+                  ? "Játszható webes RPG felhős mentéssel, Bajnokok Csarnokával, Bestiáriummal, 22 Art Bible lappal, 117 portréval és 191 elemes A4 társasjátékkal."
+                  : "Live playable RPG with Cloud Saves, Hall of Champions, Bestiary Codex, 22-sheet Art Bible, 117 standalone portraits, and 191-piece A4 tabletop kit."
               }</p>
             </div>
             <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1.5">
@@ -675,17 +674,17 @@
               ▶ ${isHun ? "Játszható Prototípus Indítása" : "Launch Playable RPG"}
             </a>
             <a href="/tabletop" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] no-underline">
-              🖨 ${isHun ? "106-Elemes A4 Asztali Készlet" : "Open 106-Piece A4 Tabletop Kit"}
+              🖨 ${isHun ? "191-Elemes A4 Asztali Készlet" : "Open 191-Piece A4 Tabletop Kit"}
             </a>
             <a href="/explorer" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] no-underline">
               📖 ${isHun ? "Kétnyelvű Lore Kódex" : "Browse Bilingual Lore Codex"}
             </a>
             <a href="/#art-bible" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] no-underline">
-              🎨 ${isHun ? "14-Lapos Art Bible Galéria" : "View 14-Sheet Art Bible"}
+              🎨 ${isHun ? "22-Lapos Art Bible Galéria" : "View 22-Sheet Art Bible"}
             </a>
           </div>
           <div class="text-center text-xs font-mono text-[var(--muted-foreground)]">
-            https://valendor-evolaris.cloud.run · HUN / ENG
+            https://valendor-evolaris-383363101476.europe-west3.run.app · HUN / ENG
           </div>
         </article>
         `,

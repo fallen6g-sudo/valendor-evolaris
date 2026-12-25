@@ -52,13 +52,63 @@
       }
     ],
     "counts": {
-      "races": 7,
-      "evolution_tiers": 42,
+      "races": 8,
+      "evolution_tiers": 48,
       "sense_demons": 8,
-      "horsemen": 7,
+      "horsemen": 8,
       "fauna_entries": 29
     }
   },
+  "master_backstory": [
+    {
+      "act": 1,
+      "id": "genesis",
+      "title": {
+        "hun": "I. A Kezdet és a Földbe Olvadt Hat Isten",
+        "eng": "I. Genesis & The Six Earth-Merged Gods"
+      },
+      "body": {
+        "hun": "Mindenek előtt hat 6. szintű Isten jelent meg: E (Tudás — Egó / Fejlesztés), Gorth (Erő — Túlélés / Becsület), Dlord (Háború — Ellentétek / Feszültség), Re'zh (Élet — Alkalmazkodás / Evolúció), Still (Halál — Mozdulatlanság / Kitartás) és F'hadark (Fény — Jóslás / Rend). Megteremtették Valendor világát és a hat birodalmat, majd eggyé váltak magával a földdel. Testükből lettek a kontinensek és elemek, de tudatuk, erejük és hangjuk máig aktív a világban.",
+        "eng": "Before all else, six Level-6 Gods existed: E (Knowledge — Ego / Upgrade), Gorth (Power — Survival / Honor), Dlord (War — Opposites / Tension), Re'zh (Life — Adaptation / Evolution), Still (Death — Stillness / Persistence), and F'hadark (Light — Divination / Order). They created Valendor and the six realms, then merged into the very earth itself. Though their bodies became land and element, their minds, power, and voices remain active within the world."
+      }
+    },
+    {
+      "act": 2,
+      "id": "two_creators",
+      "title": {
+        "hun": "II. A Két Teremtő: Beme és az Érzések Nélküli Deus Ex",
+        "eng": "II. Two Creators: Beme & Emotionless Deus Ex"
+      },
+      "body": {
+        "hun": "A hat birodalom közepén áll Beme (Paraloid · Lélek · Lét — Teremtés / Irányítás), a titkos narrátor, aki megteremtette a 8 érző Lovast (Pestis, Háború, Ínség, Vész, Őrült, Hazug, Halál, Fanatikus) és 8 hordozható Relikviájukat. Vele szemben Nexalorban emelkedik Deus Ex (Vektroid · Energia · Deus Ex Machina): egy tökéletesen érzések nélküli gép-istenség, aki mégis megalkotta a 8 érző Érzék-Démont — érzékekkel és érzelmekkel ruházva fel őket, hogy rajtuk át feltérképezze és fegyverként használja a halandók gyarlóságait.",
+        "eng": "At Valendor's center stands Beme (Paraloid · Soul · Being — Creation / Control), the hidden narrator who forged the 8 sentient Horsemen (Pestilence, War, Famine, Calamity, Madness, Liar, Death, Fanatic) and their 8 wearable Relics. Opposite stands Deus Ex of Nexalor (Vektroid · Energy · Deus Ex Machina): an utterly emotionless Machine God who nonetheless created the 8 sentient Sense-Demons — endowing them with senses and emotions to map and weaponize mortal frailty."
+      }
+    },
+    {
+      "act": 3,
+      "id": "crisis",
+      "title": {
+        "hun": "III. A Jelenlegi Válság (A Nyitány)",
+        "eng": "III. The Present-Day Crisis"
+      },
+      "body": {
+        "hun": "Hosszú korszaknyi csend után a hidegháború megtört: Deus Ex 8 Érzék-Démona emberi és más fajú álcákban beszivárgott a birodalmakba, hogy belülről bontsa meg a népeket. Válaszul Beme útnak indította a 8 Lovast, Nexalor határain pedig megmozdultak az első Vektroid egységek. A földben szunnyadó Hat Isten nyugtalan hangja ekkor szólítani kezdi a birodalmak 1. szintű halandóit.",
+        "eng": "After an age of uneasy quiet, the cold war breaks open: Deus Ex's 8 Sense-Demons have infiltrated the realms in human and other-race guises to corrupt mortals from within. In response, Beme unleashes the 8 Horsemen, while the first Vektroid frames awaken along Nexalor's borders. Deep beneath the soil, the dormant voices of the Six Gods begin calling humble Level-1 mortals to rise."
+      }
+    },
+    {
+      "act": 4,
+      "id": "creation_loop",
+      "title": {
+        "hun": "IV. A Tragikus Teremtés-Hurok (6. Szintű Csavar)",
+        "eng": "IV. The Tragic Creation Loop (Level-6 Revelation)"
+      },
+      "body": {
+        "hun": "Amikor a fejlődő bajnokok elérik a 6. isteni szintet és Valendor magjában beszélnek vagy konfrontálódnak Beme-vel, feltárul a végső igazság: e találkozás által visszakerülnek az idő kezdetére, és ők maguk válnak azzá a Hat Ősi Istenné, aki megteremti Valendort és eggyé válik a földdel. Személyes sorsuk tragikus áldozattal zárul, miközben a jelen Valendorja tovább él nélkülük — de a földbe olvadt hatalmuk és hangjuk miatt a távoli jövőben a visszatérésük kapuja nyitva marad.",
+        "eng": "When ascending champions reach Level 6 and speak with or confront Beme at Valendor's core, the ultimate truth unfolds: through this encounter they are cast back to the dawn of time, becoming the very Six Ancient Gods who create Valendor and merge into the earth. Their mortal arc ends in tragic sacrifice while present-day Valendor marches onward without them — yet because their power and voices endure in the land, the door remains open for their return in a distant age."
+      }
+    }
+  ],
   "races": [
     {
       "id": "aerithar",
@@ -2545,6 +2595,359 @@
           }
         }
       ]
+    },
+    {
+      "id": "vektroid",
+      "name": "Vektroid",
+      "country": "Nexalor",
+      "sex": {
+        "hun": "Nő",
+        "eng": "Female"
+      },
+      "element": {
+        "hun": "Energia",
+        "eng": "Energy"
+      },
+      "trait": {
+        "hun": "Érzelemmentes, Logikus, Öntanuló",
+        "eng": "Emotionless, Logical, Self-Learning"
+      },
+      "philosophy": {
+        "hun": "Kód / Null",
+        "eng": "Code / Null"
+      },
+      "divine_domain": {
+        "hun": "Gép — Kód / Autonómia",
+        "eng": "Machine — Code / Autonomy"
+      },
+      "light_weapon": {
+        "hun": "Pisztoly",
+        "eng": "Pistol"
+      },
+      "heavy_weapon": {
+        "hun": "Gépfegyver / Pajzs",
+        "eng": "Machine Gun / Shield"
+      },
+      "main_material": {
+        "hun": "Fém",
+        "eng": "Metal"
+      },
+      "secondary_material": {
+        "hun": "Lélek, Üveg",
+        "eng": "Soul, Glass"
+      },
+      "job": {
+        "hun": "Mérnök / Konstruktor",
+        "eng": "Engineer / Constructor"
+      },
+      "currency": {
+        "hun": "Adat",
+        "eng": "Data"
+      },
+      "main_skill": {
+        "hun": "Túltöltés",
+        "eng": "Overclock"
+      },
+      "passive": {
+        "hun": "Öntanulás",
+        "eng": "Compile"
+      },
+      "origin": {
+        "hun": "Technológia",
+        "eng": "Technology"
+      },
+      "base_stats": {
+        "hp": 110,
+        "atk": 15,
+        "mag_psy": 18,
+        "def": 16,
+        "spd": 13
+      },
+      "evolutions": [
+        {
+          "level": 1,
+          "name": {
+            "hun": "Si'ri",
+            "eng": "Si'ri"
+          },
+          "form": {
+            "hun": "Szikra-Báb",
+            "eng": "Spark-Doll"
+          },
+          "lifespan": {
+            "hun": "rövid",
+            "eng": "short"
+          },
+          "lifespan_years": 40,
+          "mount": {
+            "hun": "Adat-Drón",
+            "eng": "Data-Drone"
+          },
+          "preferred_environment": {
+            "hun": "Adat-romok, Elhagyott Műhely",
+            "eng": "Data-Ruins, Abandoned Foundry"
+          },
+          "stats": {
+            "tier_multiplier": 1,
+            "hp": 110,
+            "atk": 15,
+            "mag_psy": 18,
+            "def": 16,
+            "spd": 13,
+            "power_rating": 73
+          },
+          "evolution_cost": {
+            "currency_amount": 0,
+            "main_material_qty": 0,
+            "secondary_material_qty": 0,
+            "currency_label": {
+              "hun": "—",
+              "eng": "—"
+            },
+            "materials_label": {
+              "hun": "—",
+              "eng": "—"
+            }
+          }
+        },
+        {
+          "level": 2,
+          "name": {
+            "hun": "Al'exa",
+            "eng": "Al'exa"
+          },
+          "form": {
+            "hun": "Üres Páncél",
+            "eng": "Hollow Armor"
+          },
+          "lifespan": {
+            "hun": "rövid",
+            "eng": "short"
+          },
+          "lifespan_years": 55,
+          "mount": {
+            "hun": "Kiber-Paripa",
+            "eng": "Cyber-Steed"
+          },
+          "preferred_environment": {
+            "hun": "Üres Fegyvertár, Acél-folyosó",
+            "eng": "Hollow Armory, Steel Vaults"
+          },
+          "stats": {
+            "tier_multiplier": 3,
+            "hp": 330,
+            "atk": 45,
+            "mag_psy": 54,
+            "def": 48,
+            "spd": 39,
+            "power_rating": 219
+          },
+          "evolution_cost": {
+            "currency_amount": 100,
+            "main_material_qty": 10,
+            "secondary_material_qty": 5,
+            "currency_label": {
+              "hun": "100 Adat",
+              "eng": "100 Data"
+            },
+            "materials_label": {
+              "hun": "10 Fém + 5 Lélek, Üveg",
+              "eng": "10 Metal + 5 Soul, Glass"
+            }
+          }
+        },
+        {
+          "level": 3,
+          "name": {
+            "hun": "Vek'tor",
+            "eng": "Vek'tor"
+          },
+          "form": {
+            "hun": "Lélektelen Kiber-Test",
+            "eng": "Soulless Cyber-Vessel"
+          },
+          "lifespan": {
+            "hun": "hosszú",
+            "eng": "long"
+          },
+          "lifespan_years": 460,
+          "mount": {
+            "hun": "Antigrav-Sikló",
+            "eng": "Antigrav-Skiff"
+          },
+          "preferred_environment": {
+            "hun": "Neon-csatornák, Kiber-negyed",
+            "eng": "Neon Conduits, Cyber-District"
+          },
+          "stats": {
+            "tier_multiplier": 5,
+            "hp": 550,
+            "atk": 75,
+            "mag_psy": 90,
+            "def": 80,
+            "spd": 65,
+            "power_rating": 365
+          },
+          "evolution_cost": {
+            "currency_amount": 300,
+            "main_material_qty": 25,
+            "secondary_material_qty": 15,
+            "currency_label": {
+              "hun": "300 Adat",
+              "eng": "300 Data"
+            },
+            "materials_label": {
+              "hun": "25 Fém + 15 Lélek, Üveg",
+              "eng": "25 Metal + 15 Soul, Glass"
+            }
+          }
+        },
+        {
+          "level": 4,
+          "name": {
+            "hun": "Gem'ini",
+            "eng": "Gem'ini"
+          },
+          "form": {
+            "hun": "Kombiner (Asszisztens + Warbot)",
+            "eng": "Combiner (Comms + Warbot)"
+          },
+          "lifespan": {
+            "hun": "hosszú",
+            "eng": "long"
+          },
+          "lifespan_years": 600,
+          "mount": {
+            "hun": "Páncélozott Szállító-Lépő",
+            "eng": "Armored Command Walker"
+          },
+          "preferred_environment": {
+            "hun": "Taktikai Állomás, Kód-torony",
+            "eng": "Tactical Relay, Code-Spire"
+          },
+          "stats": {
+            "tier_multiplier": 7,
+            "hp": 770,
+            "atk": 105,
+            "mag_psy": 126,
+            "def": 112,
+            "spd": 91,
+            "power_rating": 511
+          },
+          "evolution_cost": {
+            "currency_amount": 750,
+            "main_material_qty": 60,
+            "secondary_material_qty": 35,
+            "currency_label": {
+              "hun": "750 Adat",
+              "eng": "750 Data"
+            },
+            "materials_label": {
+              "hun": "60 Fém + 35 Lélek, Üveg",
+              "eng": "60 Metal + 35 Soul, Glass"
+            }
+          }
+        },
+        {
+          "level": 5,
+          "name": {
+            "hun": "X-tray",
+            "eng": "X-tray"
+          },
+          "form": {
+            "hun": "Mech-Mecha",
+            "eng": "Mech-Mecha"
+          },
+          "lifespan": {
+            "hun": "hosszú",
+            "eng": "long"
+          },
+          "lifespan_years": 740,
+          "mount": {
+            "hun": "Prizma-Vadászgép",
+            "eng": "Prism Interceptor"
+          },
+          "preferred_environment": {
+            "hun": "Felső Légkör, Energia-háló",
+            "eng": "Upper Atmosphere, Energy Grid"
+          },
+          "stats": {
+            "tier_multiplier": 9,
+            "hp": 990,
+            "atk": 135,
+            "mag_psy": 162,
+            "def": 144,
+            "spd": 117,
+            "power_rating": 657
+          },
+          "evolution_cost": {
+            "currency_amount": 1800,
+            "main_material_qty": 140,
+            "secondary_material_qty": 80,
+            "currency_label": {
+              "hun": "1800 Adat",
+              "eng": "1800 Data"
+            },
+            "materials_label": {
+              "hun": "140 Fém + 80 Lélek, Üveg",
+              "eng": "140 Metal + 80 Soul, Glass"
+            }
+          }
+        },
+        {
+          "level": 6,
+          "name": {
+            "hun": "Deus Ex",
+            "eng": "Deus Ex"
+          },
+          "form": {
+            "hun": "Deus Ex Machina",
+            "eng": "Deus Ex Machina"
+          },
+          "lifespan": {
+            "hun": "halhatatlan",
+            "eng": "immortal"
+          },
+          "lifespan_years": {
+            "hun": "Végtelen (∞)",
+            "eng": "Infinite (∞)"
+          },
+          "mount": {
+            "hun": "Adat-Tér (Hátasokon Túl)",
+            "eng": "Data-Space (Transcends Mounts)"
+          },
+          "preferred_environment": {
+            "hun": "Nexalor Magja, Null-Tér",
+            "eng": "Core of Nexalor, Null-Space"
+          },
+          "stats": {
+            "tier_multiplier": 10,
+            "hp": 1100,
+            "atk": 150,
+            "mag_psy": 180,
+            "def": 160,
+            "spd": 130,
+            "power_rating": 730
+          },
+          "evolution_cost": {
+            "currency_amount": 4000,
+            "main_material_qty": 300,
+            "secondary_material_qty": 200,
+            "currency_label": {
+              "hun": "4000 Adat",
+              "eng": "4000 Data"
+            },
+            "materials_label": {
+              "hun": "300 Fém + 200 Lélek, Üveg",
+              "eng": "300 Metal + 200 Soul, Glass"
+            }
+          },
+          "divine_domain": {
+            "hun": "Gép — Kód / Autonómia",
+            "eng": "Machine — Code / Autonomy"
+          }
+        }
+      ]
     }
   ],
   "paraloid_lore": {
@@ -2613,6 +3016,27 @@
       "outcome": {
         "hun": "Káosz",
         "eng": "Chaos"
+      }
+    },
+    {
+      "id": "singularity",
+      "pair": [
+        {
+          "hun": "Lélek (Paraloid)",
+          "eng": "Soul (Paraloid)"
+        },
+        {
+          "hun": "Energia (Vektroid)",
+          "eng": "Energy (Vektroid)"
+        }
+      ],
+      "note": {
+        "hun": "A két külső teremtő tengely: Beme (érző Lét & 8 Lovas) szemben az érzések nélküli Deus Ex-szel (Kód & 8 érző Érzék-Démon).",
+        "eng": "The two outer creator poles: Beme (sentient Being & 8 Horsemen) opposite emotionless Deus Ex (Code & 8 sentient Sense-Demons)."
+      },
+      "outcome": {
+        "hun": "Szingularitás / Kontroll",
+        "eng": "Singularity / Control"
       }
     }
   ],
@@ -3289,6 +3713,38 @@
       "description": {
         "hun": "Halovány zöld lovon érkezett, mögötte csend járt. Nem sietett, nem fenyegetett. Csak begyűjtött mindent, amit a többiek hátrahagytak.",
         "eng": "He arrived on a pale green horse with silence trailing behind. He neither hurried nor threatened. He simply gathered everything the others had left behind."
+      }
+    },
+    {
+      "id": "fanatic",
+      "index": 8,
+      "name": {
+        "hun": "Fanatikus",
+        "eng": "Fanatic"
+      },
+      "color": {
+        "hun": "Kék",
+        "eng": "Blue"
+      },
+      "symbol": {
+        "hun": "repedt kék prizma-lámpás, amely csak egyetlen fényt mutat",
+        "eng": "a cracked blue prism-lantern that reveals only a single blinding truth"
+      },
+      "wearable_item": {
+        "hun": "Szemüveg",
+        "eng": "Spectacles"
+      },
+      "item_color": {
+        "hun": "Kék",
+        "eng": "Blue"
+      },
+      "item_motif": {
+        "hun": "napsugárral keretezett, finoman megrepedt jégkék prizmalencse, amelyben vakító szem fénylik",
+        "eng": "sunburst-framed, finely cracked ice-blue prism lenses reflecting a blinding eye"
+      },
+      "description": {
+        "hun": "Jégkék lovon érkezett, hideg fénnyel a szemében. Nem kételkedett, nem kérdezett. Egyetlen megingathatatlan igazságot hirdetett — és elégetett mindenkit, aki másként látott.",
+        "eng": "He rode a frost-blue steed with cold radiance behind his lenses. He never doubted and never questioned. He preached a single unyielding truth — and burned all who saw otherwise."
       }
     }
   ],

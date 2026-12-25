@@ -279,6 +279,27 @@
           { lv: 6, name: { hun: "Beme", eng: "Beme" }, form: { hun: "Lét", eng: "Be" }, life: "immortal", mount: { hun: "Maga a Tér (Nincs hátas)", eng: "Space Itself" }, env: { hun: "A teljes Valendor", eng: "All of Valendor" } },
         ],
       },
+      {
+        id: "vektroid", name: "Vektroid", country: "Nexalor", accent: "#38bdf8",
+        sex: { hun: "Nő", eng: "Female" }, element: { hun: "Energia", eng: "Energy" },
+        trait: { hun: "Logika, Autonómia, Evolúciós Kód", eng: "Logic, Autonomy, Evolutionary Code" }, philosophy: { hun: "Kód / Null", eng: "Code / Null" },
+        divineDomain: { hun: "Gép — Kód / Autonómia", eng: "Machine — Code / Autonomy" },
+        light: { hun: "Pisztoly", eng: "Pistol" }, heavy: { hun: "Gépfegyver / Pajzs", eng: "Machine Gun / Shield" },
+        mat1: { hun: "Fém", eng: "Metal" }, mat2: { hun: "Lélek, Üveg", eng: "Soul, Glass" },
+        job: { hun: "Mérnök / Konstruktor", eng: "Engineer / Constructor" }, currency: { hun: "Adat", eng: "Data" },
+        skill: { hun: "Túltöltés", eng: "Overclock" }, skillDesc: { hun: "+1 Energia, pajzstörő MAG csapás + energia Pajzs.", eng: "+1 Energy, shattering MAG shot + energy Shield." },
+        passive: { hun: "Öntanulás", eng: "Compile" }, passiveDesc: { hun: "Minden kijátszott 3. lap után +15% ATK/MAG sebzés harc végéig.", eng: "Every 3rd card played compiles +15% ATK/MAG damage for the combat." },
+        origin: { hun: "Technológia", eng: "Technology" }, alliance: { hun: "Szingularitás (Lélek + Energia): +1 1. körös Energia & +15% MAG", eng: "Singularity (Soul + Energy): +1 Turn-1 Energy & +15% MAG" },
+        base: { hp: 110, atk: 15, mag: 18, def: 16, spd: 13 },
+        evos: [
+          { lv: 1, name: { hun: "Si'ri", eng: "Si'ri" }, form: { hun: "Szikra-Báb", eng: "Spark-Doll" }, life: "short", mount: { hun: "Adat-Drón", eng: "Data-Drone" }, env: { hun: "Műhely, Relé-torony", eng: "Workshop, Relay Tower" } },
+          { lv: 2, name: { hun: "Al'exa", eng: "Al'exa" }, form: { hun: "Üres Páncél", eng: "Hollow Armor" }, life: "short", mount: { hun: "Kiber-Paripa", eng: "Cyber-Steed" }, env: { hun: "Kohó-csarnok", eng: "Foundry Hall" } },
+          { lv: 3, name: { hun: "Vek'tor", eng: "Vek'tor" }, form: { hun: "Lélektelen Kiber-Test", eng: "Soulless Cyber-Vessel" }, life: "long", mount: { hun: "Antigrav-Sikló", eng: "Antigrav-Skiff" }, env: { hun: "Kiber-negyed", eng: "Cyber District" } },
+          { lv: 4, name: { hun: "Gem'ini", eng: "Gem'ini" }, form: { hun: "Kombiner (Asszisztens + Warbot)", eng: "Combiner (Comms + Warbot)" }, life: "long", mount: { hun: "Páncélozott Szállító-Lépő", eng: "Armored Command Walker" }, env: { hun: "Harci Dokk", eng: "War Dock" } },
+          { lv: 5, name: { hun: "X-tray", eng: "X-tray" }, form: { hun: "Mech-Mecha", eng: "Mech-Mecha" }, life: "long", mount: { hun: "Prizma-Vadászgép", eng: "Prism Interceptor" }, env: { hun: "Sztratoszféra-Dokk", eng: "Stratosphere Dock" } },
+          { lv: 6, name: { hun: "Deus Ex", eng: "Deus Ex" }, form: { hun: "Deus Ex Machina", eng: "Deus Ex Machina" }, life: "immortal", mount: { hun: "Adat-Tér", eng: "Data-Space" }, env: { hun: "Nexalor Magja", eng: "Core of Nexalor" } },
+        ],
+      },
     ];
 
     const HORSEMEN = [
@@ -289,6 +310,7 @@
       { id: 5, name: { hun: "Őrült", eng: "Madness" }, slot: { hun: "Karkötő", eng: "Bracelet" }, color: { hun: "Lila", eng: "Purple" }, motif: { hun: "Szétfutó homokóra medál folyó homokkal", eng: "Shattering hourglass pendant with flowing sand" }, power: { hun: "+1 lap húzása körönként & 1 lap költsége véletlen (0–2).", eng: "Draw +1 card/turn & randomize 1 card's cost (0–2)." }, curse: { hun: "1 véletlen lap célpontja/hatása megkeveredik körönként.", eng: "1 random card in hand reshuffles its target each turn." } },
       { id: 6, name: { hun: "Hazug", eng: "Liar" }, slot: { hun: "Kalap / Kapucni", eng: "Hat / Hood" }, color: { hun: "Szürke", eng: "Grey" }, motif: { hun: "Elmosódott, tükröződő vonalak az anyagon", eng: "Blurred reflective mirror lines woven in cloth" }, power: { hun: "30% kitérési esély délibábbal; V'Ale'Ekor immunis.", eng: "30% mirage dodge chance; immune to V'Ale'Ekor traps." }, curse: { hun: "Bolti árak és rejtett események elhomályosodnak.", eng: "Shop prices & event outcomes remain obscured." } },
       { id: 7, name: { hun: "Halál", eng: "Death" }, slot: { hun: "Köpeny / Sál", eng: "Cloak / Scarf" }, color: { hun: "Halovány zöld", eng: "Pale Green" }, motif: { hun: "Sarló motívum a szegélyen, finoman lengve", eng: "Crescent-sickle motif swaying along the hem" }, power: { hun: "20% HP alatti nem-boss cél azonnali learatása + dupla valuta.", eng: "Instantly reap non-boss foes <20% HP + double Currency." }, curse: { hun: "-15% sebzés teljes HP-s ellenfelek ellen.", eng: "-15% damage against full-HP enemies." } },
+      { id: 8, name: { hun: "Fanatikus", eng: "Fanatic" }, slot: { hun: "Szemüveg", eng: "Spectacles" }, color: { hun: "Kék", eng: "Blue" }, motif: { hun: "Napsugárral keretezett, repedt jégkék prizmalencse vakító szemmel", eng: "Sunburst-framed cracked ice-blue prism lenses with a blinding eye" }, power: { hun: "Átlát V'eman illúzióin (vakítás-immunis) & +25% MAG/Crit.", eng: "Pierces V'eman's illusions (Blind-immune) & +25% MAG/Crit." }, curse: { hun: "-20% DEF & Pajzs (fanatikus csőlátás).", eng: "-20% DEF & Shield (zealot tunnel-vision)." } },
     ];
 
     const DEMONS = [
@@ -304,8 +326,8 @@
 
     const UI = {
       hun: {
-        badge: "Nyomtatható Asztali Készlet (A4)",
-        sub: "Dobozos A4 kiadás: Borító & Lore Füzet, Világtérkép & Körkövető Tábla, 7 faji játékostábla, 42 evolúciós lap, 7 Lovas relikvia, 8 Érzék-Démon lap, szabálykártya & nyersanyag zsetonok.",
+        badge: "Nyomtatható Asztali Készlet (A4 · 191 elem)",
+        sub: "Dobozos 8×8×8 A4 kiadás: Borító & Mester Lore Füzet, Világtérkép & Körkövető Tábla, 8 faji játékostábla, 48 evolúciós lap, 48 faji akciólap, 8 Lovas relikvia, 8 Érzék-Démon lap, 29 fauna bestiárium lap, szabálykártya & zsetonok.",
         inkOn: "Tinta-kímélő: BE",
         inkOff: "Tinta-kímélő: KI",
         artOn: "Kártya Illusztráció: BE",
@@ -315,24 +337,24 @@
         decks: {
           cover: "Borító & Lore Füzet (2 A4)",
           playmat: "Világtérkép & Körkövető Tábla (2 A4)",
-          dashboards: "7 Faji Tábla",
-          evos: "42 Evolúciós Kártya",
-          sigs: "42 Faji Akciólap",
-          relics: "7 Lovas Relikvia",
+          dashboards: "8 Faji Tábla",
+          evos: "48 Evolúciós Kártya",
+          sigs: "48 Faji Akciólap",
+          relics: "8 Lovas Relikvia",
           demons: "8 Érzék-Démon Lap",
           fauna: "29 Fauna Bestiárium Lap",
           rules: "Szabályok & Zsetonok",
         },
-        secCover: "0. Dobozos Kiadás — A4 Borítólap & Lore / Szabályfüzet (2 oldal)",
+        secCover: "0. Dobozos Kiadás — A4 Borítólap & Mester Lore / Szabályfüzet (2 oldal)",
         secPlaymat: "0B. Nyomtatható A4 Világtérkép & Evolúciós / Körkövető Játéktábla (2 oldal)",
-        secDashboards: "1. Faji Játékostáblák (7 db · Hordozható Relikvia helyekkel)",
-        secEvos: "2. Evolúciós Statisztika Kártyák (42 db · 63×88mm arányú vágólapok)",
-        secSigs: "2B. Faji Aláíró Akciólapok (42 db · Lv 1→6 Szintfeloldású Kártyák)",
-        secRelics: "3. A 7 Lovas Hordozható Relikviái (7 db + Szett Bónusz lap)",
+        secDashboards: "1. Faji Játékostáblák (8 db · 8 Hordozható Relikvia hellyel)",
+        secEvos: "2. Evolúciós Statisztika Kártyák (48 db · 63×88mm arányú vágólapok)",
+        secSigs: "2B. Faji Aláíró Akciólapok (48 db · Lv 1→6 Szintfeloldású Kártyák)",
+        secRelics: "3. A 8 Lovas Hordozható Relikviái (8 db + Szett Bónusz lap)",
         secDemons: "4. A 8 Érzék-Démon — Főellenség & „Szúrd ki a jelet” Álca Lapok",
         secFauna: "4B. Valendor Őshonos Faunája — Bestiárium & Találkozás Lapok (29 db)",
         secRules: "5. Gyors Szabálykártya & Kivágandó Nyersanyag / Átok Zsetonok",
-        relicSlots: "7 Lovas Relikvia Hely (helyezd rá a kivágott tárgyakat)",
+        relicSlots: "8 Lovas Relikvia Hely (helyezd rá a kivágott tárgyakat)",
         weapons: "Fegyverzet",
         economy: "Gazdaság",
         mainSkill: "Fő képesség",
@@ -349,16 +371,16 @@
         hiddenTell: "Rejtett jel",
         otherGuise: "Más fajú álca",
         unmaskNote: "Leleplezés: Ha a játékos kiszúrja a Rejtett jelet, +1 Energiával és 2 kör Érzék-Immunitással kezd!",
-        setCardTitle: "Apokalipszis Regália — Relikvia Szett Bónusz",
+        setCardTitle: "Apokalipszis Regália — 8 Relikvia Szett Bónusz",
         set2: "2 Relikvia: +10% minden alap statisztika; a Lovasok felismernek.",
         set4: "4 Relikvia: Harconként 1× 2 körre semlegesíti az összes relikvia-átkot.",
-        set7: "7 Relikvia: „8. Lovas” rang — titkos végjáték dialógus Bemével (Paraloid)!",
+        set7: "8 Relikvia: „Teljes Apokalipszis” rang — titkos végjáték dialógus Beme-vel Valendor Magjában!",
         rulesTitle: "Valendor Evolaris — Asztali Gyors Szabályzat",
         tokensTitle: "Kivágandó Nyersanyag & Érzék-Átok Zsetonok",
       },
       eng: {
-        badge: "Printable Tabletop Kit (A4)",
-        sub: "Complete boxed-set A4 sheets: Cover & Lore Booklet, World Map & Turn-Tracker Playmat, 7 Faction Dashboards, 42 Evolution Cards, 42 Faction Signature Cards, 7 Horsemen Relics, 8 Sense-Demons, 29 Fauna Bestiary Cards, Rules & Tokens.",
+        badge: "Printable Tabletop Kit (A4 · 191 Pieces)",
+        sub: "Complete 8×8×8 boxed-set A4 sheets: Cover & Master Lore Booklet, World Map & Turn-Tracker Playmat, 8 Faction Dashboards, 48 Evolution Cards, 48 Signature Cards, 8 Horsemen Relics, 8 Sense-Demons, 29 Fauna Bestiary Cards, Rules & Tokens.",
         inkOn: "Ink-Saver: ON",
         inkOff: "Ink-Saver: OFF",
         artOn: "Card Art: ON",
@@ -368,24 +390,24 @@
         decks: {
           cover: "Cover & Lore Booklet (2 A4)",
           playmat: "World Map & Turn Playmat (2 A4)",
-          dashboards: "7 Faction Dashboards",
-          evos: "42 Evolution Cards",
-          sigs: "42 Signature Cards",
-          relics: "7 Horsemen Relics",
+          dashboards: "8 Faction Dashboards",
+          evos: "48 Evolution Cards",
+          sigs: "48 Signature Cards",
+          relics: "8 Horsemen Relics",
           demons: "8 Sense-Demon Cards",
           fauna: "29 Fauna Bestiary Cards",
           rules: "Rules & Tokens",
         },
-        secCover: "0. Boxed Edition — A4 Cover Sheet & Rules / Lore Booklet (2 Pages)",
+        secCover: "0. Boxed Edition — A4 Cover Sheet & Master Lore / Rules Booklet (2 Pages)",
         secPlaymat: "0B. Printable A4 World Map & Evolution / Turn-Tracker Playmat (2 Pages)",
-        secDashboards: "1. Faction Player Dashboards (7 Sheets · Includes 7 Wearable Relic Slots)",
-        secEvos: "2. Evolution Stat Cards (42 Cards · Standard Cut-and-Play Grid)",
-        secSigs: "2B. Faction Tier Signature Cards (42 Cards · Unlocks Lv 1→6)",
-        secRelics: "3. Seven Horsemen Wearable Relic Tiles (7 Tiles + Set Bonus Card)",
+        secDashboards: "1. Faction Player Dashboards (8 Sheets · Includes 8 Wearable Relic Slots)",
+        secEvos: "2. Evolution Stat Cards (48 Cards · Standard Cut-and-Play Grid)",
+        secSigs: "2B. Faction Tier Signature Cards (48 Cards · Unlocks Lv 1→6)",
+        secRelics: "3. Eight Horsemen Wearable Relic Tiles (8 Tiles + Set Bonus Card)",
         secDemons: "4. Eight Sense-Demons — Boss & 'Spot the Tell' Undercover Cards",
         secFauna: "4B. Canonical Valendor Fauna — Bestiary & Forage Encounter Cards (29 Cards)",
         secRules: "5. Quick-Start Tabletop Rules & Cut-Out Resource / Curse Tokens",
-        relicSlots: "7 Horsemen Wearable Relic Slots (place cut tiles here)",
+        relicSlots: "8 Horsemen Wearable Relic Slots (place cut tiles here)",
         weapons: "Weapons",
         economy: "Economy",
         mainSkill: "Main Skill",
@@ -402,16 +424,16 @@
         hiddenTell: "Hidden Tell",
         otherGuise: "Other-Race Guise",
         unmaskNote: "Spot the Tell: Calling out the Hidden Tell before combat grants +1 Turn-1 Energy & 2 turns Sensory Immunity!",
-        setCardTitle: "Apocalypse Regalia — Relic Set Synergy",
+        setCardTitle: "Apocalypse Regalia — 8 Relic Set Synergy",
         set2: "2 Relics: +10% to all base stats; Horsemen acknowledge you.",
         set4: "4 Relics: Once/combat negate all Relic Curses for 2 turns.",
-        set7: "7 Relics: Unlock 'Eighth Rider' title & secret ending path vs Beme (Paraloid)!",
+        set7: "8 Relics: Unlock 'Full Apocalypse' title & secret ending path vs Beme in Valendor's Core!",
         rulesTitle: "Valendor Evolaris — Tabletop Quick-Start Rules",
         tokensTitle: "Cut-Out Material & Sensory Curse Tokens",
       },
     };
 
-    const HORSEMAN_SLUGS = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"];
+    const HORSEMAN_SLUGS = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death", "fanatic"];
     const DEMON_SLUGS = ["v_eman", "hi_rd", "ari_s", "yell_owe", "const_aid", "soolee_th", "horelaa_th", "v_ale_ekor"];
     const FAUNA_CARDS = [
       { slug: "kivi", name: "Kivi", cat: { hun: "Madár", eng: "Bird" }, realm: "Elareth", note: "" },
@@ -502,6 +524,14 @@
         { lv: 5, cost: 2, tag: "Stun · +2 Draw", name: { hun: "Narratív Válasz", eng: "Narrative Verdict" }, desc: { hun: "1.9× MAG Pszi ítélet + Bénítás + 2 lap húzása.", eng: "1.9× MAG Psy verdict + Stun + draw 2 cards." } },
         { lv: 6, cost: 2, tag: "Divine · +16% HP · +1 E", name: { hun: "Lét-Teremtés Prizma", eng: "Prism of Creation" }, desc: { hun: "Isteni Lét: pajzstörő 2.35× MAG + 16% HP + 1 Energia.", eng: "Divine Being: shattering 2.35× MAG + 16% HP + 1 Energy." } },
       ],
+      vektroid: [
+        { lv: 1, cost: 0, tag: "0 E · +1 Draw", name: { hun: "Si'ri Adat-Szikra", eng: "Si'ri Data-Spark" }, desc: { hun: "0 E · Pisztoly-impulzus (0.78× MAG) + 1 lap húzása.", eng: "0 E · Pistol impulse (0.78× MAG) + draw 1 card." } },
+        { lv: 2, cost: 1, tag: "ATK · Heavy Shield", name: { hun: "Al'exa Üres Védőfal", eng: "Al'exa Hollow Bulwark" }, desc: { hun: "0.95× ATK páncél-ellentámadás + 1.25× DEF energia Pajzs.", eng: "0.95× ATK armor counter + 1.25× DEF energy Shield." } },
+        { lv: 3, cost: 1, tag: "ATK+MAG · +1 E", name: { hun: "Vek'tor Kiber-Átvétel", eng: "Vek'tor Cyber-Hijack" }, desc: { hun: "1.1× ATK + 0.75× MAG sorozat + 1 Energia visszatöltés.", eng: "1.1× ATK + 0.75× MAG burst + refund 1 Energy." } },
+        { lv: 4, cost: 2, tag: "Shatter · Shield", name: { hun: "Gem'ini Kombiner-Fúzió", eng: "Gem'ini Combiner Fusion" }, desc: { hun: "Asszisztens + Warbot fúzió: pajzstörő ATK+MAG + 1.15× DEF Pajzs.", eng: "Comms + Warbot fusion: shattering ATK+MAG + 1.15× DEF Shield." } },
+        { lv: 5, cost: 2, tag: "Stun · +1 Draw", name: { hun: "X-tray Prizma-Sortűz", eng: "X-tray Prism Barrage" }, desc: { hun: "1.9× MAG Mech-Mecha lézer + Bénítás + 1 lap húzása.", eng: "1.9× MAG Mech-Mecha laser + Stun + draw 1 card." } },
+        { lv: 6, cost: 2, tag: "Divine · Shatter · +1 E", name: { hun: "Deus Ex Null-Protokoll", eng: "Deus Ex Null Protocol" }, desc: { hun: "Isteni Gép: pajzstörő 2.35× MAG + 1.1× DEF Pajzs + 1 Energia.", eng: "Divine Machine: shattering 2.35× MAG + 1.1× DEF Shield + 1 Energy." } },
+      ],
     };
 
     const state = {
@@ -586,11 +616,13 @@
             { title: "Rend (Fény + Tűz)", pair: "Heliark · Drahmari", bonus: "+35% sebzés Égetés / Bénítás célpontokra; arany hierarchia." },
             { title: "Egyensúly (Föld + Levegő)", pair: "Gorhûn · Aerithar", bonus: "−20% evolúciós nyersanyagköltség & +15% Pajzs erő." },
             { title: "Káosz (Víz + Sötét)", pair: "Xerián · Stelmar", bonus: "Körönként 8% HP regeneráció; az élet és halál határának feloldása." },
+            { title: "Szingularitás (Lélek + Energia)", pair: "Paraloid · Vektroid", bonus: "+1 1. körös Energia & +15% MAG — Beme (8 Lovas) vs. Deus Ex (8 Démon)." },
           ]
         : [
             { title: "Order (Light + Fire)", pair: "Heliark · Drahmari", bonus: "+35% damage vs Burning / Stunned foes; golden hierarchy." },
             { title: "Balance (Earth + Air)", pair: "Gorhûn · Aerithar", bonus: "−20% Evolution Material costs & +15% Shield potency." },
             { title: "Chaos (Water + Dark)", pair: "Xerián · Stelmar", bonus: "8% HP regen each turn; dissolves the border of life and death." },
+            { title: "Singularity (Soul + Energy)", pair: "Paraloid · Vektroid", bonus: "+1 Turn-1 Energy & +15% MAG — Beme (8 Horsemen) vs. Deus Ex (8 Demons)." },
           ];
 
       const biomes = isHun
@@ -601,7 +633,8 @@
             "Evoxira (Víz): ×2 Gyűjtési Gyógyulás · Kéksárkány, Kőhal, Axolotl, Gaviál",
             "Drahquloth (Sötét): +30% Valuta & +25% Mellék · Papucscsőrű, Repülőkutya, Cibetmacska",
             "Cealmyra (Fény): +25% Minden Nyersanyag · Ibisz, Okapi, Hermelin",
-            "Valendor (Lélek · Mag): 6. szintű Végjáték — Paraloid (Beme)",
+            "Valendor (Lélek · Mag): 6. szintű Végjáték — Paraloid (Beme · 8 Lovas)",
+            "Nexalor (Energia · Kiber-Relé): +30% Adat & +25% Fém — Vektroid (Deus Ex · 8 Démon)",
           ]
         : [
             "Elareth (Air): +25% Currency · Flying Squirrel, Colugo, Flying Lizard",
@@ -610,7 +643,8 @@
             "Evoxira (Water): 2× Forage Healing · Blue Dragon, Stonefish, Axolotl, Gharial",
             "Drahquloth (Dark): +30% Currency & +25% Secondary · Shoebill, Flying Fox, Binturong",
             "Cealmyra (Light): +25% All Materials · Ibis, Okapi, Ermine",
-            "Valendor (Soul · Core): Level 6 Endgame — Paraloid (Beme)",
+            "Valendor (Soul · Core): Level 6 Endgame — Paraloid (Beme · 8 Horsemen)",
+            "Nexalor (Energy · Cyber-Grid): +30% Data & +25% Metal — Vektroid (Deus Ex · 8 Demons)",
           ];
 
       return `
@@ -620,42 +654,42 @@
           <article class="cut-card bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="text-center space-y-1.5 border-b border-[var(--card-border)] pb-4">
               <div class="text-xs font-bold uppercase tracking-widest print-muted text-[var(--muted-foreground)]">
-                ${isHun ? "Nyomtatható Dobozos Asztali Kiadás · A4" : "Printable Boxed Tabletop Edition · A4"}
+                ${isHun ? "Nyomtatható Dobozos Asztali Kiadás · 8 × 8 × 8 Kánon · A4" : "Printable Boxed Tabletop Edition · 8 × 8 × 8 Canon · A4"}
               </div>
               <h1 class="text-3xl sm:text-4xl font-black tracking-tight">VALENDOR EVOLARIS</h1>
               <p class="text-xs sm:text-sm print-muted text-[var(--muted-foreground)] max-w-2xl mx-auto">
                 ${
                   isHun
-                    ? "7 Birodalom · 42 Evolúció (1–3–5–7–9–10) · 8 Háromalakú Érzék-Démon · 7 Lovas Relikvia · Titkos Paraloid Végjáték"
-                    : "7 Realms · 42 Evolutions (1–3–5–7–9–10) · 8 Three-Form Sense-Demons · 7 Horsemen Relics · Secret Paraloid Endgame"
+                    ? "8 Birodalom · 48 Evolúció (1–3–5–7–9–10) · 8 Háromalakú Érzék-Démon · 8 Lovas Relikvia · Tragikus Teremtés-Hurok"
+                    : "8 Realms · 48 Evolutions (1–3–5–7–9–10) · 8 Three-Form Sense-Demons · 8 Horsemen Relics · Tragic Creation Loop"
                 }
               </p>
             </div>
 
             <div class="rounded-xl overflow-hidden border-2 border-[var(--border)] bg-[var(--background)]">
-              <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris — 7 Realms World Map" class="booklet-art w-full max-h-72 object-cover block" />
+              <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris — 8 Realms World Map" class="booklet-art w-full max-h-72 object-cover block" />
             </div>
 
             <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-              <img src="/assets/02_Faction_Emblems.jpg" alt="Valendor Evolaris — 7 Faction Emblems" class="booklet-art w-full max-h-36 object-cover block" />
+              <img src="/assets/02_Faction_Emblems.jpg" alt="Valendor Evolaris — Faction Emblems" class="booklet-art w-full max-h-36 object-cover block" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1">
                 <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "Játékadatok" : "Box Specs"}</div>
-                <div><strong>${isHun ? "Játékosok:" : "Players:"}</strong> 1–6 (${isHun ? "Szóló / Kooperatív / Mesélős" : "Solo / Co-op / GM-Led"})</div>
+                <div><strong>${isHun ? "Játékosok:" : "Players:"}</strong> 1–8 (${isHun ? "Szóló / Kooperatív / Mesélős" : "Solo / Co-op / GM-Led"})</div>
                 <div><strong>${isHun ? "Játékidő:" : "Playtime:"}</strong> 45–90 ${isHun ? "perc" : "min"}</div>
                 <div><strong>${isHun ? "Kiadás:" : "Edition:"}</strong> ${isHun ? "Kétnyelvű HUN / ENG · A4" : "Bilingual HUN / ENG · A4"}</div>
               </div>
               <div class="sm:col-span-2 print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1">
-                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "Doboz Tartalma (106 nyomtatható elem)" : "Boxed-Set Contents (106 Printable Pieces)"}</div>
+                <div class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "Doboz Tartalma (191 nyomtatható elem)" : "Boxed-Set Contents (191 Printable Pieces)"}</div>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
-                  <div>&bull; ${isHun ? "2 oldalas Borító & Lore Füzet" : "2-Page Cover & Lore Booklet"}</div>
+                  <div>&bull; ${isHun ? "2 oldalas Borító & Mester Lore Füzet" : "2-Page Cover & Master Lore Booklet"}</div>
                   <div>&bull; ${isHun ? "2 oldalas Világtérkép & Körkövető Tábla" : "2-Page World Map & Turn-Tracker Playmat"}</div>
-                  <div>&bull; ${isHun ? "7 Faji Játékostábla (Relikvia helyekkel)" : "7 Faction Player Dashboards"}</div>
-                  <div>&bull; ${isHun ? "42 Evolúciós Statisztika Kártya" : "42 Evolution Stat Cards (Lv 1–6)"}</div>
-                  <div>&bull; ${isHun ? "7 Lovas Relikvia + Szett Bónusz lap" : "7 Horsemen Relics + Set Bonus Tile"}</div>
-                  <div>&bull; ${isHun ? "8 Érzék-Démon + 36 Zseton" : "8 Sense-Demons + 36 Cut-Out Tokens"}</div>
+                  <div>&bull; ${isHun ? "8 Faji Játékostábla (8 Relikvia hellyel)" : "8 Faction Player Dashboards (8 Relic Slots)"}</div>
+                  <div>&bull; ${isHun ? "48 Evolúciós + 48 Faji Akciólap" : "48 Evolution + 48 Signature Action Cards"}</div>
+                  <div>&bull; ${isHun ? "8 Lovas Relikvia + Szett Bónusz lap" : "8 Horsemen Relics + Set Bonus Tile"}</div>
+                  <div>&bull; ${isHun ? "8 Érzék-Démon + 29 Fauna + 36 Zseton" : "8 Sense-Demons + 29 Fauna + 36 Tokens"}</div>
                 </div>
               </div>
             </div>
@@ -663,8 +697,8 @@
             <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 text-xs italic text-center print-muted text-[var(--muted-foreground)]">
               &ldquo;${
                 isHun
-                  ? "A Paraloid-lét a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)"
-                  : "The Paraloid (Being) is the secret narrator throughout without any sign; in the endgame, a race's divine evolution can unite with it to shape the world order. (Matter, Life, Time, Motion)"
+                  ? "Mindenek előtt a Hat Isten megteremtette Valendort és eggyé vált a földdel. Beme (8 érző Lovas) szemben áll az érzelemmentes Deus Ex-szel (8 érző Démon) — s a 6. szintű hősök Beme által visszakerülnek a Kezdetbe."
+                  : "Before all else, the Six Gods created Valendor and merged into its soil. Beme (8 sentient Horsemen) opposes emotionless Deus Ex (8 sentient Demons) — and Level-6 heroes are cast back to Genesis through Beme."
               }&rdquo;
             </div>
           </article>
@@ -674,15 +708,15 @@
         <section class="sheet-section space-y-3">
           <article class="cut-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
-              <h2 class="text-lg font-black tracking-tight">${isHun ? "Valendor Evolaris — Lore & Asztali Szabályfüzet" : "Valendor Evolaris — Lore & Tabletop Rules Booklet"}</h2>
+              <h2 class="text-lg font-black tracking-tight">${isHun ? "Valendor Evolaris — Mester Lore & Asztali Szabályfüzet" : "Valendor Evolaris — Master Lore & Tabletop Rules Booklet"}</h2>
               <span class="print-box px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">${isHun ? "2. oldal · Füzet" : "Page 2 · Booklet"}</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <!-- Column 1: World Lore, Alliances & 7 Biomes -->
+              <!-- Column 1: World Lore, Alliances & 8 Biomes -->
               <div class="space-y-3">
                 <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1.5">
-                  <h3 class="text-sm font-bold">${isHun ? "I. A Három Elemi Szövetség (3. szinttől)" : "I. The Three Elemental Alliances (Lv 3+)"}</h3>
+                  <h3 class="text-sm font-bold">${isHun ? "I. A Négy Elemi Szövetség (3. szinttől)" : "I. The Four Elemental Alliances (Lv 3+)"}</h3>
                   ${alliances
                     .map(
                       (a) => `<div class="pt-1 border-t border-[var(--card-border)] first:border-0 first:pt-0">
@@ -694,7 +728,7 @@
                 </div>
 
                 <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1">
-                  <h3 class="text-sm font-bold">${isHun ? "II. A 7 Birodalom & Helyi Fauna" : "II. The 7 Realms & Local Fauna"}</h3>
+                  <h3 class="text-sm font-bold">${isHun ? "II. A 8 Birodalom & Helyi Fauna" : "II. The 8 Realms & Local Fauna"}</h3>
                   <div class="space-y-1 leading-snug">
                     ${biomes.map((b) => `<div>&bull; ${esc(b)}</div>`).join("")}
                   </div>
@@ -714,7 +748,7 @@
                     isHun ? "Hátasoddal válassz birodalmat, gyűjts valutát & nyersanyagot, vagy oldj meg biom-eseményt." : "Ride your mount to any realm, forage currency & materials, or resolve a biome event."
                   }</div>
                   <div><strong>2. ${isHun ? "Körkörös Kereskedelem:" : "Circular Trade Loop:"}</strong> ${
-                    isHun ? "Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér (+ Üveg Valendorban)." : "Bread → Leaf → Stone → Salt → Soul → Gold → Bread (+ Glass in Valendor)."
+                    isHun ? "Kenyér → Levél → Kő → Só → Lélek → Arany → Kenyér (+ Üveg Valendorban, + Fém/Adat Nexalorban)." : "Bread → Leaf → Stone → Salt → Soul → Gold → Bread (+ Glass in Valendor, + Metal/Data in Nexalor)."
                   }</div>
                   <div><strong>3. ${isHun ? "Fejlődés:" : "Ascension:"}</strong> ${
                     isHun ? "Fizesd be a következő szint költségét (×1 → ×3 → ×5 → ×7 → ×9 → ×10) és cseréld le az Evolúciós Kártyát." : "Pay the next tier cost (×1 → ×3 → ×5 → ×7 → ×9 → ×10) and swap in your new Evolution Card."
@@ -722,21 +756,21 @@
                 </div>
 
                 <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1.5">
-                  <h3 class="text-sm font-bold">${isHun ? "IV. Háromalakú Érzék-Démonok (Szúrd ki a jelet!)" : "IV. Three-Form Sense-Demons (Spot the Tell!)"}</h3>
+                  <h3 class="text-sm font-bold">${isHun ? "IV. A Két Teremtő: Deus Ex (8 Démon) vs. Beme (8 Lovas)" : "IV. Two Creators: Deus Ex (8 Demons) vs. Beme (8 Horsemen)"}</h3>
                   <div>${
                     isHun
-                      ? "Minden Érzék-Démon 3 alakkal bír: (1) Igazi Démon Alak a harcban, (2) Emberi Álca egy rejtett jellel (tetoválás, ékszer, ruhadísz), és (3) Más Fajú Álca Valendor nem-emberi fajai közt. Ha harc előtt leleplezed a rejtett jelet: +1 Energia és 2 kör Érzék-Immunitás!"
-                      : "Every Sense-Demon has 3 forms: (1) True Demon Form in battle, (2) Mostly-Human Guise carrying one hidden tell (tattoo, jewelry, motif), and (3) Other-Race Guise infiltrating Valendor's non-human realms. Calling out the tell grants +1 Energy & 2 turns Sensory Immunity!"
+                      ? "Az érzelemmentes Deus Ex megalkotta a 8 háromalakú Érzék-Démont (Igazi alak, Emberi álca rejtett jellel, Más fajú álca), hogy a halandók érzéseit fegyverré fordítsa. Ha harc előtt kiszúrod a rejtett jelet: +1 Energia és 2 kör Érzék-Immunitás!"
+                      : "Emotionless Deus Ex forged the 8 three-form Sense-Demons (True Form, Human Guise with hidden tell, Other-Race Guise) to weaponize mortal senses. Calling out the tell before combat grants +1 Energy & 2 turns Sensory Immunity!"
                   }</div>
                 </div>
 
                 <div class="print-box rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-3 space-y-1.5">
-                  <h3 class="text-sm font-bold">${isHun ? "V. Lovas Relikviák & Paraloid Végjáték" : "V. Horsemen Relics & Paraloid Endgame"}</h3>
+                  <h3 class="text-sm font-bold">${isHun ? "V. 8 Lovas Relikvia & A Tragikus Teremtés-Hurok" : "V. 8 Horsemen Relics & The Tragic Creation Loop"}</h3>
                   <div>&bull; ${esc(u.set2)}</div>
                   <div>&bull; ${esc(u.set4)}</div>
                   <div>&bull; ${esc(u.set7)}</div>
                   <div class="pt-1 border-t border-[var(--card-border)]">
-                    <strong>${isHun ? "6. Szintű Istenek (Isteni Szférák):" : "Level 6 Ascended Gods (Divine Domains):"}</strong>
+                    <strong>${isHun ? "6+2 Isteni Szféra (6. szint):" : "6+2 Divine Domains (Level 6):"}</strong>
                     <div class="mt-1 space-y-0.5">
                       ${RACES.map((r) => `<div>&bull; <strong>${esc(t(r.evos[5].name))}</strong> (${esc(r.name)}): ${esc(t(r.divineDomain))}</div>`).join("")}
                     </div>
@@ -760,6 +794,7 @@
         { country: "Evoxira", race: "Xerián", el: isHun ? "Víz" : "Water", left: 25, top: 82, accent: "var(--chart-3)" },
         { country: "Drahquloth", race: "Stelmar", el: isHun ? "Sötét" : "Dark", left: 75, top: 82, accent: "var(--chart-4)" },
         { country: "Valendor", race: "Paraloid · Lv 6", el: isHun ? "Lélek · Mag" : "Soul · Core", left: 50, top: 52, accent: "var(--primary)" },
+        { country: "Nexalor", race: "Vektroid", el: isHun ? "Energia" : "Energy", left: 50, top: 87, accent: "#38bdf8" },
       ];
       const biomeCards = [
         {
@@ -803,6 +838,12 @@
           el: isHun ? "Lélek · Mag" : "Soul · Core",
           bonus: isHun ? "Lv 6 Zár · +30% Minden Zsákmány" : "Lv 6 Gate · +30% All Loot",
           fauna: isHun ? "Irukandzsi · Szíjhal · Vörös panda" : "Irukandji · Oarfish · Red Panda",
+        },
+        {
+          realm: "Nexalor", race: "Vektroid (Deus Ex)", accent: "#38bdf8",
+          el: isHun ? "Energia" : "Energy",
+          bonus: isHun ? "+30% Adat & +25% Fém (Kiber-Relé)" : "+30% Data & +25% Metal (Cyber-Grid)",
+          fauna: isHun ? "Kéksárkány · Kőhal · Repülőkutya" : "Blue Dragon · Stonefish · Flying Fox",
         },
       ];
       const endgameBoxes = isHun
@@ -946,13 +987,13 @@
               </div>
             </div>
 
-            <!-- 7 Horsemen Relic Seal Slots -->
+            <!-- 8 Horsemen Relic Seal Slots -->
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "III. A 7 Lovas Relikvia Pecséthelyei" : "III. The 7 Horsemen Relic Seal Slots"}</span>
-                <span class="print-muted text-[var(--muted-foreground)]">${isHun ? "2 db: +10% stat · 4 db: Átoktörő · 7 db: 8. Lovas" : "2 Set: +10% stats · 4 Set: Curse Ward · 7 Set: Eighth Rider"}</span>
+                <span class="font-bold uppercase tracking-wider print-muted text-[var(--muted-foreground)]">${isHun ? "III. A 8 Lovas Relikvia Pecséthelyei" : "III. The 8 Horsemen Relic Seal Slots"}</span>
+                <span class="print-muted text-[var(--muted-foreground)]">${isHun ? "2 db: +10% stat · 4 db: Átoktörő · 8 db: Teljes Apokalipszis" : "2 Set: +10% stats · 4 Set: Curse Ward · 8 Set: Full Apocalypse"}</span>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-center">
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center">
                 ${HORSEMEN.map(
                   (h) => `
                   <div class="print-box rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] p-2 space-y-1">
@@ -1058,10 +1099,10 @@
                   <strong>${esc(u.alliance)}:</strong> ${esc(t(r.alliance))}
                 </div>
 
-                <!-- 7 Horsemen Wearable Relic Slots -->
+                <!-- 8 Horsemen Wearable Relic Slots -->
                 <div class="space-y-1">
                   <div class="text-xs font-semibold print-muted text-[var(--muted-foreground)]">${esc(u.relicSlots)}</div>
-                  <div class="grid grid-cols-7 gap-1.5 text-center text-xs">
+                  <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-center text-xs">
                     ${slotNames.map((sn, i) => `
                       <div class="print-box border border-dashed border-[var(--border)] rounded-lg py-1.5 px-1 bg-[var(--content)] space-y-1">
                         ${

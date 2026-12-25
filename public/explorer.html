@@ -92,7 +92,7 @@
           { level: 5, multiplier: 9, currency_cost: 1800, main_material_qty: 140, secondary_material_qty: 80 },
           { level: 6, multiplier: 10, currency_cost: 4000, main_material_qty: 300, secondary_material_qty: 200 },
         ],
-        counts: { races: 7, evolution_tiers: 42, sense_demons: 8, horsemen: 7, fauna_entries: 29 },
+        counts: { races: 8, evolution_tiers: 48, sense_demons: 8, horsemen: 8, fauna_entries: 29 },
       },
       races: [
         {
@@ -242,15 +242,43 @@
             { level: 6, name: { hun: "Beme", eng: "Beme" }, form: { hun: "Lét", eng: "Be" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Maga a Tér (Nincs hátas)", eng: "Space Itself (Transcends Mounts)" }, preferred_environment: { hun: "A teljes Valendor (Összes világrend)", eng: "All of Valendor (Every World Order)" } },
           ],
         },
+        {
+          id: "vektroid", name: "Vektroid", country: "Nexalor",
+          sex: { hun: "Nő", eng: "Female" }, element: { hun: "Energia", eng: "Energy" },
+          trait: { hun: "Érzelemmentes, Logikus, Öntanuló", eng: "Emotionless, Logical, Self-Learning" },
+          philosophy: { hun: "Kód / Null", eng: "Code / Null" },
+          divine_domain: { hun: "Gép — Kód / Autonómia", eng: "Machine — Code / Autonomy" },
+          light_weapon: { hun: "Pisztoly", eng: "Pistol" }, heavy_weapon: { hun: "Gépfegyver / Pajzs", eng: "Machine Gun / Shield" },
+          main_material: { hun: "Fém", eng: "Metal" }, secondary_material: { hun: "Lélek, Üveg", eng: "Soul, Glass" },
+          job: { hun: "Mérnök / Konstruktor", eng: "Engineer / Constructor" }, currency: { hun: "Adat", eng: "Data" },
+          main_skill: { hun: "Túltöltés", eng: "Overclock" }, passive: { hun: "Öntanulás", eng: "Compile" },
+          origin: { hun: "Technológia", eng: "Technology" },
+          base_stats: { hp: 110, atk: 15, mag_psy: 18, def: 16, spd: 13 },
+          evolutions: [
+            { level: 1, name: { hun: "Si'ri", eng: "Si'ri" }, form: { hun: "Szikra-Báb", eng: "Spark-Doll" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Adat-Drón", eng: "Data-Drone" }, preferred_environment: { hun: "Adat-romok, Elhagyott Műhely", eng: "Data-Ruins, Abandoned Foundry" } },
+            { level: 2, name: { hun: "Al'exa", eng: "Al'exa" }, form: { hun: "Üres Páncél", eng: "Hollow Armor" }, lifespan: { hun: "rövid", eng: "short" }, mount: { hun: "Kiber-Paripa", eng: "Cyber-Steed" }, preferred_environment: { hun: "Üres Fegyvertár, Acél-folyosó", eng: "Hollow Armory, Steel Vaults" } },
+            { level: 3, name: { hun: "Vek'tor", eng: "Vek'tor" }, form: { hun: "Lélektelen Kiber-Test", eng: "Soulless Cyber-Vessel" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Antigrav-Sikló", eng: "Antigrav-Skiff" }, preferred_environment: { hun: "Neon-csatornák, Kiber-negyed", eng: "Neon Conduits, Cyber-District" } },
+            { level: 4, name: { hun: "Gem'ini", eng: "Gem'ini" }, form: { hun: "Kombiner (Asszisztens + Warbot)", eng: "Combiner (Comms + Warbot)" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Páncélozott Szállító-Lépő", eng: "Armored Command Walker" }, preferred_environment: { hun: "Taktikai Állomás, Kód-torony", eng: "Tactical Relay, Code-Spire" } },
+            { level: 5, name: { hun: "X-tray", eng: "X-tray" }, form: { hun: "Mech-Mecha", eng: "Mech-Mecha" }, lifespan: { hun: "hosszú", eng: "long" }, mount: { hun: "Prizma-Vadászgép", eng: "Prism Interceptor" }, preferred_environment: { hun: "Felső Légkör, Energia-háló", eng: "Upper Atmosphere, Energy Grid" } },
+            { level: 6, name: { hun: "Deus Ex", eng: "Deus Ex" }, form: { hun: "Deus Ex Machina", eng: "Deus Ex Machina" }, lifespan: { hun: "halhatatlan", eng: "immortal" }, mount: { hun: "Adat-Tér (Hátasokon Túl)", eng: "Data-Space (Transcends Mounts)" }, preferred_environment: { hun: "Nexalor Magja, Null-Tér", eng: "Core of Nexalor, Null-Space" } },
+          ],
+        },
       ],
       paraloid_lore: {
-        hun: "A Paraloid - lét ő a narrátor titokban, jel nélkül végig; a végjátékban egyesülhet vele egy faj isteni evolúciója, mely világrendet alakít. (Anyag, Élet, Idő, Mozgás)",
-        eng: "The Paraloid (Being) is the secret narrator throughout without any sign; in the endgame, a race's divine evolution can unite with it to shape the world order. (Matter, Life, Time, Motion)",
+        hun: "A Paraloid (Beme) a titkos narrátor és a 8 érző Lovas teremtője; vele szemben Nexalorban áll az érzelemmentes Deus Ex (Vektroid), a 8 érző Érzék-Démon teremtője. A 6. szintet elérő bajnokok Beme-vel találkozva visszakerülnek a Kezdetbe, hogy ők maguk teremtsék meg Valendort és váljanak eggyé a földdel.",
+        eng: "Paraloid (Beme) is the secret narrator and creator of the 8 sentient Horsemen; opposite in Nexalor stands emotionless Deus Ex (Vektroid), creator of the 8 sentient Sense-Demons. Champions reaching Level 6 meet Beme and are cast back to Genesis to become the very Six Gods who create Valendor and merge into the earth.",
       },
+      master_backstory: [
+        { title: { hun: "I. A Kezdet és a Földbe Olvadt Hat Isten", eng: "I. Genesis & The Six Earth-Merged Gods" }, body: { hun: "Mindenek előtt hat 6. szintű Isten (E, Gorth, Dlord, Re'zh, Still, F'hadark) megteremtette Valendort és a hat birodalmat, majd eggyé váltak a földdel — tudatuk, erejük és hangjuk máig aktív a világban.", eng: "Before all else, six Level-6 Gods (E, Gorth, Dlord, Re'zh, Still, F'hadark) created Valendor and its six realms, then merged into the earth — their minds, power, and voices remain active within the world." } },
+        { title: { hun: "II. A Két Teremtő: Beme és az Érzések Nélküli Deus Ex", eng: "II. Two Creators: Beme & Emotionless Deus Ex" }, body: { hun: "Beme (Paraloid · Lélek) megteremtette a 8 érző Lovast és 8 színes Relikviájukat. Vele szemben Nexalor érzelemmentes Gép-Istene, Deus Ex (Vektroid · Energia) megalkotta a 8 érző Érzék-Démont, hogy rajtuk át fegyverként használja a halandók érzékeit.", eng: "Beme (Paraloid · Soul) forged the 8 sentient Horsemen and their 8 colored Relics. Opposite, Nexalor's emotionless Machine God Deus Ex (Vektroid · Energy) created the 8 sentient Sense-Demons to weaponize mortal senses and emotions." } },
+        { title: { hun: "III. A Jelenlegi Válság", eng: "III. The Present-Day Crisis" }, body: { hun: "Deus Ex 8 Érzék-Démona emberi és más fajú álcákban beszivárgott a birodalmakba; Beme válaszul nyeregbe küldte a 8 Lovast, Nexalorból megindultak a Vektroid egységek, a földben szunnyadó Hat Isten hangja pedig szólítja az 1. szintű bajnokokat.", eng: "Deus Ex's 8 Sense-Demons infiltrated the realms in disguise; Beme unleashed the 8 Horsemen, Vektroid frames stirred in Nexalor, and the dormant voices of the Six Gods beneath the soil call Level-1 mortals to rise." } },
+        { title: { hun: "IV. A Tragikus Teremtés-Hurok", eng: "IV. The Tragic Creation Loop" }, body: { hun: "A 6. szintű hősök Beme-vel való találkozásuk/konfrontációjuk által visszakerülnek a Kezdetbe, és ők maguk lesznek a 6 Ősi Isten. Tragikus áldozatukkal a jelen Valendorja tovább él nélkülük — de hangjuk a földben marad, nyitva hagyva a távoli visszatérés kapuját.", eng: "Level-6 heroes confronting or uniting with Beme are cast back to the Dawn of Time to become the Six Ancient Gods. Their tragic sacrifice lets present-day Valendor live on without them — while their voices endure in the earth for a possible distant return." } },
+      ],
       elemental_alliances: [
         { id: "order", pair: [{ hun: "Fény (Heliark)", eng: "Light (Heliark)" }, { hun: "Tűz (Drahmari)", eng: "Fire (Drahmari)" }], note: { hun: "Egymással kéz a kézben (Ördög - Isten), de távol", eng: "Hand in hand (Devil - God), yet far apart" }, outcome: { hun: "Rend", eng: "Order" } },
         { id: "balance", pair: [{ hun: "Föld (Gorhûn)", eng: "Earth (Gorhûn)" }, { hun: "Levegő (Aerithar)", eng: "Air (Aerithar)" }], note: { hun: "Legközelebb egymáshoz (Ember - Nem ember )", eng: "Closest to each other (Human - Non-human)" }, outcome: { hun: "Egyensúly / Fejlődés", eng: "Balance / Evolution" } },
         { id: "chaos", pair: [{ hun: "Víz (Xerián)", eng: "Water (Xerián)" }, { hun: "Sötét (Stelmar)", eng: "Dark (Stelmar)" }], note: { hun: "Természet - és Természet feletti ( Élet -Halál )", eng: "Nature and the Supernatural (Life - Death)" }, outcome: { hun: "Káosz", eng: "Chaos" } },
+        { id: "singularity", pair: [{ hun: "Lélek (Paraloid)", eng: "Soul (Paraloid)" }, { hun: "Energia (Vektroid)", eng: "Energy (Vektroid)" }], note: { hun: "Beme (érző Lét & 8 Lovas) szemben az érzelemmentes Deus Ex-szel (Kód & 8 érző Démon).", eng: "Beme (sentient Being & 8 Horsemen) opposite emotionless Deus Ex (Code & 8 sentient Demons)." }, outcome: { hun: "Szingularitás / Kontroll", eng: "Singularity / Control" } },
       ],
       sense_demons: [
         { id: "v_eman", index: 1, name: "V'eman", sense: { hun: "Látás", eng: "Sight" }, organ: { hun: "Szem", eng: "Eye" }, medium: { hun: "Tér", eng: "Space" }, stimulus: { hun: "Fény", eng: "Light" }, measurement: { hun: "Szín", eng: "Color" }, sin_1: { hun: "Félelem", eng: "Fear" }, sin_2: { hun: "Látomás / Ómen", eng: "Vision / Omen" }, deadly_sin: { hun: "Kevélység / Gőg / Önmagasztalás (Belső)", eng: "Pride / Hubris / Self-Exaltation (Internal)" }, latin: "Superbia", primary_element: { hun: "Fény", eng: "Light" }, forms: { human_guise: { hun: "Elefántcsont köpenyes nemesi látnok", eng: "Ivory-robed noble seer" }, hidden_tell: { hun: "Arany prizma-szem kulcscsont-tetoválás és szemformájú monokli/szemüveg", eng: "Golden prism-eye collarbone tattoo & eye-shaped monocle/spectacles" }, other_race_guise: { hun: "Heliark (Fa · Tünde bölcs) — belső köpenyszegélyén hímzett arany szemekkel", eng: "Heliark (Fa · Light Elf Sage) — stitched golden eyes lining the inner cloak hem" } } },
@@ -270,6 +298,7 @@
         { id: "madness", index: 5, name: { hun: "Őrült", eng: "Madness" }, color: { hun: "Lila", eng: "Purple" }, symbol: { hun: "szétfutó homokóra", eng: "a shattering hourglass" }, wearable_item: { hun: "Karkötő", eng: "Bracelet" }, item_color: { hun: "Lila", eng: "Purple" }, item_motif: { hun: "homokóra formájú kis medál, folyó homok mozgása látszik", eng: "small hourglass-shaped pendant showing the motion of flowing sand" }, description: { hun: "Lila lovon jött, alakja folyton változott. Gondolatokat tört szét, értelmet csavart ki, emlékeket kevert össze. Véletlenszerű, állandóan változó, értelmetlen káoszt hagyott maga után.", eng: "He came on a purple horse, his form ever-shifting. He shattered thoughts, twisted meaning, and scrambled memories, leaving behind random, constantly shifting, senseless chaos." } },
         { id: "liar", index: 6, name: { hun: "Hazug", eng: "Liar" }, color: { hun: "Szürke", eng: "Grey" }, symbol: { hun: "tükröző kalap, ami torzítja a valóságot", eng: "a mirrored hat that distorts reality" }, wearable_item: { hun: "Kalap / Kapucni", eng: "Hat / Hood" }, item_color: { hun: "Szürke", eng: "Grey" }, item_motif: { hun: "elmosódott, tükröződő vonalak mintázata az anyagon", eng: "blurred, reflective line patterns across the fabric" }, description: { hun: "Szürke ködből lépett elő, arca nem volt, csak tükröződés. Igazat és hamisat összekevert, míg senki sem tudta, mit lát. Az emberek önként követték.", eng: "He stepped out of grey mist with no face, only reflection. He blended truth and falsehood until no one knew what they were seeing. People followed him willingly." } },
         { id: "death", index: 7, name: { hun: "Halál", eng: "Death" }, color: { hun: "Halovány zöld", eng: "Pale Green" }, symbol: { hun: "sarló, amely csak begyűjt, nem sebez", eng: "a sickle that only reaps, never wounds" }, wearable_item: { hun: "Köpeny / Sál", eng: "Cloak / Scarf" }, item_color: { hun: "Halovány zöld", eng: "Pale Green" }, item_motif: { hun: "sarló motívum a szegélyen, finoman leng a mozgásra", eng: "sickle motif along the hem, swaying gently with movement" }, description: { hun: "Halovány zöld lovon érkezett, mögötte csend járt. Nem sietett, nem fenyegetett. Csak begyűjtött mindent, amit a többiek hátrahagytak.", eng: "He arrived on a pale green horse with silence trailing behind. He neither hurried nor threatened. He simply gathered everything the others had left behind." } },
+        { id: "fanatic", index: 8, name: { hun: "Fanatikus", eng: "Fanatic" }, color: { hun: "Kék", eng: "Blue" }, symbol: { hun: "repedt kék prizma-lámpás, amely csak egyetlen fényt mutat", eng: "a cracked blue prism-lantern that reveals only a single blinding truth" }, wearable_item: { hun: "Szemüveg", eng: "Spectacles" }, item_color: { hun: "Kék", eng: "Blue" }, item_motif: { hun: "napsugárral keretezett, finoman megrepedt jégkék prizmalencse, amelyben vakító szem fénylik", eng: "sunburst-framed, finely cracked ice-blue prism lenses reflecting a blinding eye" }, description: { hun: "Jégkék lovon érkezett, hideg fénnyel a szemében. Nem kételkedett, nem kérdezett. Egyetlen megingathatatlan igazságot hirdetett — és elégetett mindenkit, aki másként látott.", eng: "He rode a frost-blue steed with cold radiance behind his lenses. He never doubted and never questioned. He preached a single unyielding truth — and burned all who saw otherwise." } },
       ],
       fauna: [
         { id: "birds", category: { hun: "Madár", eng: "Birds" }, entries: [{ name: "Kivi" }, { name: "Kakapo" }, { name: "Álmosmadár", note: "Kecskefejő / Dragon" }, { name: "Papucscsőrű" }, { name: "Ibisz" }] },
@@ -343,9 +372,9 @@
         tabs: {
           races: "Fajok & Evolúció",
           stats: "Statisztikák & Skála",
-          alliances: "Elemi Szövetségek",
+          alliances: "Elemi Szövetségek & Lore",
           demons: "Érzék-Démonok",
-          horsemen: "A 7 Lovas",
+          horsemen: "A 8 Lovas",
           fauna: "Fauna",
         },
         compareToggle: "Összehasonlító táblázat",
@@ -407,12 +436,12 @@
         tabs: {
           races: "Races & Evolutions",
           stats: "Stats & Scaling",
-          alliances: "Elemental Alliances",
+          alliances: "Alliances & Master Lore",
           demons: "Sense-Demons",
-          horsemen: "7 Horsemen",
+          horsemen: "8 Horsemen",
           fauna: "Fauna",
         },
-        compareToggle: "Compare All 7",
+        compareToggle: "Compare All 8",
         detailToggle: "Race Dossier",
         country: "Country",
         element: "Natural Element",
@@ -473,6 +502,7 @@
       stelmar: "var(--chart-4)",
       heliark: "var(--chart-6)",
       paraloid: "var(--primary)",
+      vektroid: "#38bdf8",
     };
 
     const REALM_MAP_PINS = [
@@ -517,6 +547,12 @@
         bonus: { hun: "6. Szintű Mag · +30% Minden Zsákmány", eng: "Level 6 Core · +30% All Loot" },
         fauna: ["Irukandzsi", "Szíjhal", "Vörös panda"],
         infiltrators: ["v_ale_ekor"],
+      },
+      {
+        country: "Nexalor", raceId: "vektroid", left: 50, top: 87, accent: "#38bdf8",
+        bonus: { hun: "+30% Adat & Fém (Kiber-hálózat)", eng: "+30% Data & Metal (Cyber-Grid)" },
+        fauna: ["Kéksárkány", "Kőhal", "Nagy orrú repülőkutya"],
+        infiltrators: ["v_eman", "v_ale_ekor"],
       },
     ];
 
@@ -1125,19 +1161,26 @@
             <span class="text-xs text-[var(--muted-foreground)]">${esc(u.allianceDiagramHint)}</span>
           </div>
           <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 600 350" class="w-full min-w-[460px] max-w-2xl mx-auto h-auto" role="img" aria-label="Elemental Alliances">
+            <svg viewBox="0 0 600 390" class="w-full min-w-[460px] max-w-2xl mx-auto h-auto" role="img" aria-label="Elemental Alliances">
               <circle cx="300" cy="175" r="145" fill="none" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.2" />
               <line x1="150" y1="58" x2="450" y2="58" stroke="var(--chart-6)" stroke-width="2.5" opacity="0.7" />
               <line x1="90" y1="175" x2="510" y2="175" stroke="var(--chart-1)" stroke-width="2.5" opacity="0.5" stroke-dasharray="6 4" />
               <line x1="150" y1="292" x2="450" y2="292" stroke="var(--chart-3)" stroke-width="2.5" opacity="0.7" />
+              <line x1="300" y1="221" x2="300" y2="342" stroke="#38bdf8" stroke-width="2.5" opacity="0.85" stroke-dasharray="5 3" />
               <text x="300" y="46" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[0].outcome))}</text>
               <text x="300" y="114" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[1].outcome))}</text>
-              <text x="300" y="316" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[2].outcome))}</text>
+              <text x="300" y="280" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(t(DATA.elemental_alliances[2].outcome))}</text>
+              <text x="300" y="330" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${esc(t(DATA.elemental_alliances[3].outcome))}</text>
 
               <g class="svg-node" data-open-race="paraloid">
                 <circle cx="300" cy="175" r="46" fill="var(--content)" stroke="var(--primary)" stroke-width="2.5" />
                 <text x="300" y="170" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Paraloid</text>
                 <text x="300" y="187" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${esc(state.lang === "hun" ? "Lélek · Tér" : "Soul · Space")}</text>
+              </g>
+
+              <g class="svg-node" data-open-race="vektroid">
+                <rect x="218" y="342" width="164" height="36" rx="18" fill="var(--content)" stroke="#38bdf8" stroke-width="2.2" />
+                <text x="300" y="364" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">${esc(state.lang === "hun" ? "Energia · Vektroid" : "Energy · Vektroid")}</text>
               </g>
 
               ${nodes
@@ -1158,10 +1201,10 @@
       const cards =
         alliances.length === 0
           ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`
-          : `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${alliances
                 .map((a, idx) => {
-                  const accent = idx === 0 ? "var(--chart-6)" : idx === 1 ? "var(--chart-1)" : "var(--chart-3)";
+                  const accent = idx === 0 ? "var(--chart-6)" : idx === 1 ? "var(--chart-1)" : idx === 2 ? "var(--chart-3)" : "#38bdf8";
                   return `
                     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5" style="border-top: 3px solid ${accent}">
                       <div class="text-base font-bold text-[var(--foreground)]">${esc(t(a.outcome))}</div>
@@ -1175,17 +1218,43 @@
                 .join("")}
             </div>`;
 
+      const backstoryCard = Array.isArray(DATA.master_backstory)
+        ? `
+        <section class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">✦ ${state.lang === "hun" ? "Kanonikus Mester Háttértörténet (4 Felvonás)" : "Canonical Master Backstory (4 Acts)"}</h3>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">8 × 8 × 8 Canon</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${DATA.master_backstory
+              .map(
+                (act) => `
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+                <div class="text-xs font-bold text-[var(--primary)]">${esc(t(act.title))}</div>
+                <p class="text-xs text-[var(--foreground)] leading-relaxed">${esc(t(act.body))}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+        `
+        : "";
+
       const paraloidCard = `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-bold text-[var(--foreground)]">Paraloid · ${esc(u.centerLabel)}</span>
-            <button type="button" data-open-race="paraloid" class="text-xs font-medium text-[var(--link)] hover:underline">${esc(u.detailToggle)} &rarr;</button>
+            <span class="text-sm font-bold text-[var(--foreground)]">Paraloid &amp; Vektroid · ${esc(u.centerLabel)}</span>
+            <div class="flex gap-3">
+              <button type="button" data-open-race="paraloid" class="text-xs font-medium text-[var(--link)] hover:underline">Paraloid &rarr;</button>
+              <button type="button" data-open-race="vektroid" class="text-xs font-medium text-[var(--link)] hover:underline">Vektroid &rarr;</button>
+            </div>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(t(DATA.paraloid_lore))}</p>
         </div>
       `;
 
-      return `${svgHtml}${cards}${paraloidCard}`;
+      return `${svgHtml}${cards}${backstoryCard}${paraloidCard}`;
     }
 
     function renderDemons() {
@@ -1340,8 +1409,8 @@
         return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">${esc(u.noMatches)}</div>`;
       }
 
-      const accents = ["var(--chart-1)", "var(--error)", "var(--muted-foreground)", "var(--warning)", "var(--chart-4)", "var(--chart-2)", "var(--success)"];
-      const hmSlugs = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death"];
+      const accents = ["var(--chart-1)", "var(--error)", "var(--muted-foreground)", "var(--warning)", "var(--chart-4)", "var(--chart-2)", "var(--success)", "#38bdf8"];
+      const hmSlugs = ["pestilence", "war", "famine", "calamity", "madness", "liar", "death", "fanatic"];
 
       return `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1364,7 +1433,7 @@
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <button type="button" data-zoom-src="${hmImg}" data-zoom-title="${esc(t(h.name))} — ${state.lang === "hun" ? "A 7 Lovas egyike" : "One of the 7 Horsemen"}" data-zoom-sub="${esc(t(h.symbol))}"
+                    <button type="button" data-zoom-src="${hmImg}" data-zoom-title="${esc(t(h.name))} — ${state.lang === "hun" ? "A 8 Lovas egyike" : "One of the 8 Horsemen"}" data-zoom-sub="${esc(t(h.symbol))}"
                       class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] h-60 sm:h-64 p-1.5 group block">
                       <img src="${hmImg}" alt="${esc(t(h.name))}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" />
                     </button>
@@ -1411,7 +1480,7 @@
       }
 
       const realmByFauna = {};
-      WORLD_MAP_PINS.forEach((p) => {
+      REALM_MAP_PINS.forEach((p) => {
         (p.fauna || []).forEach((fn) => {
           realmByFauna[faunaSlug(fn)] = p.country;
         });

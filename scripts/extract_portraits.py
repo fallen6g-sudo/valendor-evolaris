@@ -98,6 +98,7 @@ EVO_SHEETS = [
     ("stelmar", ASSETS / "11_Evolution_Stelmar.jpg"),
     ("heliark", ASSETS / "12_Evolution_Heliark.jpg"),
     ("paraloid", ASSETS / "13_Evolution_Paraloid.jpg"),
+    ("vektroid", ASSETS / "22_Evolution_Vektroid.jpg"),
 ]
 
 DEMON_IDS = [
@@ -358,6 +359,9 @@ def extract_evolutions():
             ("stelmar", 4): [(82, 180, 420, 620)],      # Stain's red cloak sliver on Shatall's right
             ("stelmar", 5): [(74, 190, 100, 315)],      # Still's wing/scythe tip on Stain's top-right
             ("heliark", 2): [(78, 180, 340, 580)],      # Feather's gold spark on Fa's right
+            ("vektroid", 2): [(70, 180, 360, 560)],     # Vek'tor's rifle muzzle on Al'exa's right
+            ("vektroid", 3): [(78, 190, 440, 580)],     # Gem'ini's blaster tip on Vek'tor's lower-right
+            ("vektroid", 6): [(-240, 180, 88, 142)],    # Subtitle text above Deus Ex top-left
         }
         # Floor y_min & max horizontal half-width where faint background smoke/texture stretched framing
         PER_CARD_BOUNDS = {
@@ -366,6 +370,7 @@ def extract_evolutions():
             ("stelmar", 2): (305, 102, 96),
             ("aerithar", 4): (210, 108, 104),
             ("paraloid", 2): (280, 96, 96),
+            ("vektroid", 6): (145, 180, 180),
         }
 
         for idx in range(6):
