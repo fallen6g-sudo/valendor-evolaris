@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Valendor Evolaris 3D — Akció-RPG (8 Birodalom · 8 Faj)</title>
+  <link rel="stylesheet" href="/theme.css" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07090f;
+      color: #f3ede2;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    #canvas-host {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: none;
+    }
+    .hud-glass {
+      background: rgba(12, 16, 26, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 95, 0.34);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .hud-cyan {
+      background: rgba(8, 28, 42, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .dmg-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 25;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      transition: transform 0.75s ease-out, opacity 0.75s ease-out;
+      will-change: transform, opacity;
+    }
+    .skill-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .skill-btn:active { transform: scale(0.94); }
+    .cd-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fbbf24;
+    }
+    .pulse-gold {
+      animation: pulseGold 1.4s infinite;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); }
+    }
+    #joy-base {
+      touch-action: none;
+    }
+    .serif-title {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+  </style>
+</head>
+<body>
+  <!-- Live 3D WebGL Canvas -->
+  <div id="canvas-host"></div>
+
+  <!-- Floating Damage / XP Popups Layer -->
+  <div id="float-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+  <!-- TOP BAR HUD (Always Visible During Play) -->
+  <header id="hud-top" class="hidden fixed top-0 left-0 right-0 z-30 p-2.5 sm:p-3.5 flex items-start justify-between gap-2 pointer-events-none">
+    <!-- Left: Nav + Realm Banner -->
+    <div class="flex flex-col gap-2 pointer-events-auto">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a href="/" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-200 hover:border-amber-400 no-underline">&larr; Hub</a>
+        <a href="/play" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400 no-underline">2D RPG</a>
+        <button id="btn-map" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:border-amber-400">🗺️ Birodalmak (M)</button>
+        <button id="btn-audio" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400">🔊 Hang: BE</button>
+        <button id="btn-help" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:border-amber-400">⌨️ Irányítás</button>
+        <button id="btn-lang-hud" type="button" class="hud-glass px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:border-amber-400">HUN</button>
+      </div>
+      <div class="hud-glass rounded-xl px-3.5 py-2 max-w-xs sm:max-w-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span id="realm-name" class="serif-title text-sm sm:text-base font-bold text-amber-300">Valendor</span>
+          <span id="realm-elem" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">Lét</span>
+        </div>
+        <div id="realm-whisper" class="text-[11px] italic text-slate-300 mt-0.5 leading-snug"></div>
+      </div>
+    </div>
+
+    <!-- Center: Active Boss HP Bar -->
+    <div id="boss-hud" class="hidden hud-glass rounded-xl px-3.5 py-2.5 w-full max-w-md pointer-events-auto flex items-center gap-3 border-rose-400/60">
+      <img id="boss-portrait" src="" alt="" class="w-12 h-12 rounded-lg object-cover border border-rose-400/70 shrink-0 bg-black" />
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="boss-name" class="font-bold text-rose-200 truncate">Boss</span>
+          <span id="boss-hp-txt" class="font-mono text-[11px] text-rose-300 shrink-0">0 / 0</span>
+        </div>
+        <div id="boss-sub" class="text-[10px] text-slate-300 truncate"></div>
+        <div class="h-2.5 w-full rounded-full bg-black/70 overflow-hidden mt-1 border border-rose-500/40">
+          <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-150" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Minimap + Objective Tracker -->
+    <div class="flex flex-col items-end gap-2 pointer-events-auto">
+      <div class="hud-glass rounded-xl p-1.5 flex flex-col items-center">
+        <canvas id="minimap" width="144" height="144" class="rounded-lg block cursor-pointer" title="Kattints a birodalom-térképhez"></canvas>
+        <div id="coords-txt" class="text-[10px] font-mono text-slate-400 mt-1">8 Birodalom · 3D</div>
+      </div>
+      <div class="hud-glass rounded-xl px-3 py-2 text-[11px] max-w-[205px] space-y-1">
+        <div id="obj-title" class="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Küldetés</div>
+        <div id="obj-text" class="text-slate-200 leading-snug">Gyűjts Esszenciát, lépj 6. szintre és lépj be Valendor Magjába!</div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5 border-t border-white/10">
+          <span id="stat-horsemen">Lovasok: 0/8</span>
+          <span id="stat-demons">Démonok: 0/8</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THREE-VOICE NARRATIVE / TELEMETRY BANNER -->
+  <div id="toast-box" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-30 max-w-xl w-[92%] pointer-events-none transition-all duration-300">
+    <div id="toast-inner" class="hud-glass rounded-xl px-4 py-2.5 text-center text-xs sm:text-sm leading-relaxed"></div>
+  </div>
+
+  <!-- INTERACT PROMPT (Floating above skill bar) -->
+  <div id="interact-prompt" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+    <button id="btn-interact-float" type="button" class="pulse-gold hud-glass px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-amber-200 border-amber-400">
+      [F] Interakció
+    </button>
+  </div>
+
+  <!-- BOTTOM HUD: Hero Portrait + Stats + Skills -->
+  <footer id="hud-bottom" class="hidden fixed bottom-0 left-0 right-0 z-30 p-2.5 sm:p-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
+    <!-- Hero Card -->
+    <div class="hud-glass rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 pointer-events-auto max-w-md w-full sm:w-auto">
+      <div class="relative shrink-0">
+        <img id="hero-portrait" src="/assets/portraits/evos/aerithar_lv1.jpg" alt="Hero" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-amber-400/80 bg-black" />
+        <span id="hero-lvl-badge" class="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-md bg-amber-500 text-black font-black text-[10px] shadow">Lv 1</span>
+      </div>
+      <div class="flex-1 min-w-[170px] space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div id="hero-title" class="serif-title text-sm font-bold text-amber-200 truncate">Tear · Aerithar</div>
+          <div id="hero-score" class="text-[11px] font-mono text-amber-300">0 pt</div>
+        </div>
+        <!-- HP -->
+        <div>
+          <div class="flex justify-between text-[10px] text-emerald-300 font-semibold">
+            <span>HP</span><span id="hp-txt" class="font-mono">100 / 100</span>
+          </div>
+          <div class="h-2 rounded-full bg-black/70 overflow-hidden border border-emerald-500/40">
+            <div id="hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-150" style="width:100%"></div>
+          </div>
+        </div>
+        <!-- Energy -->
+        <div>
+          <div class="flex justify-between text-[10px] text-sky-300 font-semibold">
+            <span id="mp-label">Mágia</span><span id="mp-txt" class="font-mono">100 / 100</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-black/70 overflow-hidden border border-sky-500/40">
+            <div id="mp-bar" class="h-full bg-gradient-to-r from-sky-600 to-cyan-300 transition-all duration-150" style="width:100%"></div>
+          </div>
+        </div>
+        <!-- Evolution Essence -->
+        <div>
+          <div class="flex justify-between text-[10px] text-amber-300 font-semibold">
+            <span id="evo-label">Evolúció</span><span id="evo-txt" class="font-mono">0 / 100</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-black/70 overflow-hidden border border-amber-500/40">
+            <div id="evo-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-200" style="width:0%"></div>
+          </div>
+        </div>
+        <!-- Equipped Relics -->
+        <div id="relic-strip" class="flex flex-wrap gap-1 pt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Action Bar (Skills + Evolve) -->
+    <div class="flex items-center gap-2 pointer-events-auto mx-auto sm:mx-0">
+      <button id="skill-atk" type="button" class="skill-btn hud-glass w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center p-1 hover:border-amber-400">
+        <span class="text-lg leading-none">⚔️</span>
+        <span id="lbl-atk" class="text-[10px] font-bold text-slate-200 mt-0.5">Támadás</span>
+        <span class="text-[9px] text-amber-300 font-mono">Click / J</span>
+      </button>
+      <button id="skill-1" type="button" class="skill-btn hud-glass w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center p-1 hover:border-sky-400">
+        <span class="text-lg leading-none">✨</span>
+        <span id="lbl-s1" class="text-[10px] font-bold text-sky-200 mt-0.5 truncate max-w-full">Elem</span>
+        <span class="text-[9px] text-amber-300 font-mono">[1]</span>
+        <div id="cd-1" class="cd-mask hidden"></div>
+      </button>
+      <button id="skill-2" type="button" class="skill-btn hud-glass w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center p-1 hover:border-emerald-400">
+        <span class="text-lg leading-none">🛡️</span>
+        <span id="lbl-s2" class="text-[10px] font-bold text-emerald-200 mt-0.5">Pajzs</span>
+        <span class="text-[9px] text-amber-300 font-mono">[2]</span>
+        <div id="cd-2" class="cd-mask hidden"></div>
+      </button>
+      <button id="skill-3" type="button" class="skill-btn hud-glass w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center p-1 hover:border-violet-400">
+        <span class="text-lg leading-none">💨</span>
+        <span id="lbl-s3" class="text-[10px] font-bold text-violet-200 mt-0.5">Kitérés</span>
+        <span class="text-[9px] text-amber-300 font-mono">[Shift]</span>
+        <div id="cd-3" class="cd-mask hidden"></div>
+      </button>
+      <button id="btn-evolve" type="button" class="hidden pulse-gold skill-btn bg-gradient-to-b from-amber-400 to-amber-600 text-black font-black h-14 sm:h-16 px-3.5 rounded-xl flex flex-col items-center justify-center shadow-lg">
+        <span class="text-base leading-none">⬆️</span>
+        <span id="lbl-evo-btn" class="text-[10px] uppercase tracking-wide mt-0.5">Evolúció!</span>
+        <span class="text-[9px] font-mono">[F]</span>
+      </button>
+    </div>
+
+    <!-- Mobile Touch Joystick (auto-shown on coarse pointers) -->
+    <div id="touch-joy" class="hidden fixed bottom-24 left-4 z-30 pointer-events-auto">
+      <div id="joy-base" class="w-28 h-28 rounded-full bg-white/10 border border-amber-300/40 relative flex items-center justify-center backdrop-blur-sm">
+        <div id="joy-knob" class="w-11 h-11 rounded-full bg-amber-400/80 border-2 border-white shadow-lg"></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TITLE / 8-RACE SELECTION SCREEN -->
+  <div id="start-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-gradient-to-b from-black/70 via-black/55 to-black/85 overflow-y-auto">
+    <div class="hud-glass max-w-5xl w-full rounded-2xl p-4 sm:p-6 space-y-4 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/25 pb-3">
+        <div>
+          <div id="start-kicker" class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Valendor Evolaris 3D · Third-Person Akció-RPG</div>
+          <h1 id="start-title" class="serif-title text-2xl sm:text-3xl font-black text-amber-100 mt-0.5">A 8 Birodalom 3D Világa</h1>
+          <p id="start-sub" class="text-xs sm:text-sm text-slate-300 mt-1">Válassz egyet a 8 kanonikus faj közül! Harcolj valós időben 3D-ben, lépj szintet 1→6. szintig (Isteni / Deus Ex forma), győzd le a 8 Lovast és leplezd le a 8 Érzék-Démont!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 no-underline">&larr; Hub</a>
+          <div class="inline-flex rounded-lg border border-amber-400/40 bg-black/50 p-0.5">
+            <button id="start-hun" type="button" class="px-2.5 py-1 text-xs font-bold rounded-md bg-amber-500 text-black">HUN</button>
+            <button id="start-eng" type="button" class="px-2.5 py-1 text-xs font-bold rounded-md text-slate-300">ENG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Races Grid -->
+      <div id="race-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+      <!-- Selected Race Detail + Start CTA -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-amber-400/25">
+        <div id="selected-summary" class="text-xs text-slate-200 space-y-0.5 text-center sm:text-left"></div>
+        <button id="btn-start-3d" type="button" class="pulse-gold px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-black font-black text-sm tracking-wide hover:brightness-110 shrink-0">
+          ⚔️ Belépés a 3D Világba →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORLD FAST-TRAVEL MAP MODAL (M) -->
+  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="hud-glass max-w-3xl w-full rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-400/25 pb-2.5">
+        <div>
+          <h2 id="map-title" class="serif-title text-lg font-bold text-amber-200">A 8 Birodalom 3D Portálhálózata</h2>
+          <p id="map-sub" class="text-xs text-slate-300">Fuss át a fényhidakon, vagy teleportálj azonnal bármelyik birodalomba!</p>
+        </div>
+        <button id="btn-close-map" type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold">&times;</button>
+      </div>
+      <div id="portal-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS HELP MODAL -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="hud-glass max-w-lg w-full rounded-2xl p-5 space-y-3 text-xs sm:text-sm">
+      <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+        <h2 id="help-title" class="serif-title text-lg font-bold text-amber-200">3D Irányítás</h2>
+        <button id="btn-close-help" type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold">&times;</button>
+      </div>
+      <ul id="help-list" class="space-y-1.5 text-slate-200 list-disc pl-5">
+        <li><b>W A S D / Nyilak</b>: Mozgás a 3D birodalmakban és fényhidakon</li>
+        <li><b>Egér húzás (jobb vagy bal gomb) / Q &amp; E</b>: 3D kamera forgatása, görgővel zoom</li>
+        <li><b>Bal kattintás / J / Space</b>: 3-ütéses 3D fegyver- és elem-kombó</li>
+        <li><b>1</b>: Faji Elemi Aláíró Képesség (AoE / sugár / Gem'ini drón-sorozat)</li>
+        <li><b>2</b>: Elemi Pajzs &amp; Ellentámadó Kupola</li>
+        <li><b>3 / Shift</b>: Gyors 3D kitérés (sebezhetetlen dash)</li>
+        <li><b>F</b>: Evolúció (Lv 1 → Lv 6 Isteni forma) / Érzék-Démon leleplezése / Valendor Mag rituálé</li>
+        <li><b>M</b>: 8 Birodalom gyorsutazó térkép</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CREATION LOOP VICTORY / GAME OVER MODAL -->
+  <div id="end-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="hud-glass max-w-xl w-full rounded-2xl p-6 space-y-4 text-center border-amber-400/70">
+      <div id="end-kicker" class="text-xs font-bold uppercase tracking-widest text-amber-400">6. Szintű Finálé</div>
+      <h2 id="end-title" class="serif-title text-2xl sm:text-3xl font-black text-amber-100">A Tragikus Teremtés-Hurok</h2>
+      <p id="end-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <div id="end-stats" class="grid grid-cols-3 gap-2 text-xs bg-black/40 rounded-xl p-3 border border-white/10"></div>
+      <div id="end-cloud-msg" class="text-xs text-amber-300"></div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+        <button id="btn-restart-3d" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 text-black font-black text-xs sm:text-sm hover:brightness-110">🔄 Új Ciklus (NG+)</button>
+        <button id="btn-continue-roam" type="button" class="px-5 py-2.5 rounded-xl bg-white/10 border border-amber-400/40 text-amber-100 font-bold text-xs sm:text-sm hover:bg-white/20">🌍 Szabad 3D Bejárás folytatása</button>
+        <a href="/story" class="px-4 py-2.5 rounded-xl bg-white/10 text-slate-200 font-semibold text-xs sm:text-sm no-underline hover:bg-white/20">📖 Regény</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/cloud-sync.js"></script>
+  <script type="module" src="/game3d.js"></script>
+</body>
+</html>

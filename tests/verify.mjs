@@ -64,7 +64,9 @@ function testHtmlScriptSyntax() {
       new vm.Script(code, { filename: `${file}#script-${idx + 1}` });
     });
   }
-  console.log(`PASS [1/8] JS syntax verified across ${HTML_PAGES.length} HTML apps`);
+  assert.ok(fs.existsSync(path.join(PUBLIC_DIR, 'play3d.html')), 'Missing public page: play3d.html');
+  assert.ok(fs.existsSync(path.join(PUBLIC_DIR, 'game3d.js')), 'Missing 3D engine module: game3d.js');
+  console.log(`PASS [1/8] JS syntax verified across ${HTML_PAGES.length} HTML apps + play3d.html / game3d.js`);
 }
 
 function testConceptArtAssets() {
@@ -590,6 +592,10 @@ async function testExpressServerRoutes() {
       { path: '/', type: 'text/html', contains: 'champions-widget' },
       { path: '/explorer', type: 'text/html', contains: 'explorer-world-map' },
       { path: '/play', type: 'text/html', contains: 'btn-ambient' },
+      { path: '/3d', type: 'text/html', contains: 'canvas-host' },
+      { path: '/game3d.js', type: 'javascript', contains: 'buildHeroMesh' },
+      { path: '/vendor/three/three.module.js', type: 'javascript', contains: 'WebGLRenderer' },
+      { path: '/vendor/three/three.core.js', type: 'javascript' },
       { path: '/tabletop', type: 'text/html', contains: 'btn-card-art' },
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
       { path: '/story', type: 'text/html', contains: 'story-root' },
