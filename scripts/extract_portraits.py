@@ -359,9 +359,8 @@ def extract_evolutions():
             ("stelmar", 4): [(82, 180, 420, 620)],      # Stain's red cloak sliver on Shatall's right
             ("stelmar", 5): [(74, 190, 100, 315)],      # Still's wing/scythe tip on Stain's top-right
             ("heliark", 2): [(78, 180, 340, 580)],      # Feather's gold spark on Fa's right
-            ("vektroid", 2): [(70, 180, 360, 560)],     # Vek'tor's rifle muzzle on Al'exa's right
-            ("vektroid", 3): [(78, 190, 440, 580)],     # Gem'ini's blaster tip on Vek'tor's lower-right
-            ("vektroid", 6): [(-240, 180, 88, 142)],    # Subtitle text above Deus Ex top-left
+            ("vektroid", 4): [(92, 180, 440, 560)],     # X-tray's tiny wingtip speck on Gem'ini's far right
+            ("vektroid", 6): [(-240, 180, 88, 142), (-240, -138, 430, 620)],  # Subtitle & X-tray wingtip speck
         }
         # Floor y_min & max horizontal half-width where faint background smoke/texture stretched framing
         PER_CARD_BOUNDS = {
@@ -372,6 +371,24 @@ def extract_evolutions():
             ("paraloid", 2): (280, 96, 96),
             ("vektroid", 6): (145, 180, 180),
         }
+
+        if race_id == "vektroid":
+            # Exact zero-overlap boundaries on 22_Evolution_Vektroid.jpg (v11)
+            owner_full = np.full((h, w), -1, dtype=np.int16)
+            # Characters live cleanly below subtitle band (y >= 142)
+            owner_full[142:640, 55:183] = 0       # LV 1 Si'ri
+            owner_full[142:640, 183:373] = 1      # LV 2 Al'exa (full pistol & full shield)
+            owner_full[142:640, 373:546] = 2      # LV 3 Vek'tor
+            owner_full[142:640, 546:752] = 3      # LV 4 Gem'ini (all 3 units)
+            # Diagonal wing seam between LV 5 X-tray (lower rainbow wings) and LV 6 Deus Ex (upper crystal wings)
+            owner_full[142:292, 758:958] = 4      # LV 5 X-tray upper (cannons/head)
+            owner_full[292:640, 758:1022] = 4     # LV 5 X-tray lower (full rainbow wings)
+            owner_full[142:292, 958:1290] = 5     # LV 6 Deus Ex upper (full crystal wings & halo)
+            owner_full[292:640, 1022:1290] = 5    # LV 6 Deus Ex lower
+            # Plaque row cleanly separated per nameplate span
+            plaque_seams = [55, 205, 375, 555, 752, 996, 1290]
+            for si in range(6):
+                owner_full[640:704, plaque_seams[si] : plaque_seams[si + 1]] = si
 
         for idx in range(6):
             lv = idx + 1
