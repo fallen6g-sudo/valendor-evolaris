@@ -231,13 +231,30 @@ function testPlayableRpgSimulation() {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    `${gameScript}\n;globalThis.__test = { G, CODEX, ART_MAP, REALM_NODES, REALM_BIOMES, FACTION_SIG_CARDS, SFX, getStats, buildDeck, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, toggleCodex, toggleDeck, setCodexTab, setCodexDemonForm, recordFaunaDiscovery, getCodexCounts, render };`,
+    `${gameScript}\n;globalThis.__test = { G, CODEX, ART_MAP, REALM_NODES, REALM_BIOMES, FACTION_SIG_CARDS, PROLOGUE_ACTS, SOIL_VOICES, DEUS_EX_LOGS, SFX, getStats, buildDeck, startRun, travelToRealm, openRealmEvent, resolveRealmEvent, openSpotEncounter, resolveSpotChoice, playCard, endPlayerTurn, openHorsemanEncounter, claimHorsemanRelic, forgeAlliance, evolveChampion, triggerUnionEnding, challengeBeme, exportSavePayload, loadFromCloudSave, computeLocalScore, toggleCodex, toggleDeck, openPrologue, closePrologue, setPrologueAct, nextPrologueAct, prevPrologueAct, setCodexTab, setCodexDemonForm, recordFaunaDiscovery, getCodexCounts, render };`,
     ctx,
     { filename: 'play.html' }
   );
 
   const api = ctx.__test;
   const root = getEl('game-root');
+
+  // Verify 4-Act Playable Prologue & Three-Voice Narrative tables
+  assert.equal(api.PROLOGUE_ACTS.length, 4, 'Expected 4 canonical Prologue Acts');
+  assert.equal(Object.keys(api.SOIL_VOICES).length, 7, 'Expected 6 Earth-Merged Ancient Gods + Valendor Chorus soil voices');
+  const prologueEl = getEl('prologue-modal');
+  api.openPrologue(0);
+  assert.equal(api.G.showPrologue, true);
+  assert.ok(prologueEl.innerHTML.includes('/assets/20_Six_Level6_Gods_Pantheon.jpg'), 'Prologue Act I should show Six Gods art');
+  api.nextPrologueAct();
+  assert.equal(api.G.prologueAct, 1);
+  assert.ok(prologueEl.innerHTML.includes('DEUS_EX'), 'Prologue Act II should include emotionless Deus Ex telemetry');
+  api.setPrologueAct(3);
+  assert.ok(prologueEl.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Prologue Act IV should show Valendor World Map');
+  api.nextPrologueAct(); // Act IV -> closes & marks seen
+  assert.equal(api.G.showPrologue, false);
+  assert.equal(api.G.prologueSeen, true);
+  assert.equal(prologueEl.innerHTML, '', 'Closing Prologue should clear modal markup');
 
   // Verify 48 unique tier-unlocked faction signature cards across all 8 races
   const sigEntries = Object.values(api.FACTION_SIG_CARDS).flat();
@@ -258,14 +275,16 @@ function testPlayableRpgSimulation() {
   assert.ok(root.innerHTML.includes('/assets/02_Faction_Emblems.jpg'), 'Select screen missing faction emblems banner');
   assert.ok(root.innerHTML.includes('/assets/07_Evolution_Aerithar.jpg'), 'Select screen missing Aerithar evolution sheet');
   assert.ok(root.innerHTML.includes('/assets/22_Evolution_Vektroid.jpg'), 'Select screen missing Vektroid evolution sheet');
+  assert.ok(root.innerHTML.includes('data-open-prologue="0"'), 'Select screen missing 4-Act Prologue CTA');
 
-  // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD & 7-card Lv1 deck
+  // 2. Start run as Drahmari -> starts in Khelldomar with Home-Biome +15% SPD, Dlord Soil Voice & 7-card Lv1 deck
   api.startRun('drahmari');
   assert.equal(api.G.screen, 'hub');
   assert.equal(api.G.currentRealm, 'Khelldomar');
   assert.equal(api.buildDeck().length, 7, 'Lv 1 deck should contain 6 core cards + 1 Lv1 signature card');
   const homeStats = api.getStats();
   assert.equal(homeStats.homeBiomeBonus, true);
+  assert.ok(root.innerHTML.includes('Dlord'), 'Khelldomar Hub should render Earth-Merged God Dlord soil voice');
   assert.ok(root.innerHTML.includes('/assets/01_Valendor_World_Map.jpg'), 'Hub missing interactive 8-Realm World Map');
   assert.ok(root.innerHTML.includes('/assets/portraits/relics/pestilence.jpg'), 'Hub missing individual Relic slot portrait');
   assert.ok(root.innerHTML.includes('/assets/portraits/relics/fanatic.jpg'), 'Hub missing 8th Horseman Fanatikus Relic portrait');
@@ -282,12 +301,18 @@ function testPlayableRpgSimulation() {
   // 3. Travel to Gorventhar -> run Ancient Stone Forge event -> grants opening Shield for next battle
   api.travelToRealm('Gorventhar');
   assert.equal(api.G.currentRealm, 'Gorventhar');
+  assert.ok(root.innerHTML.includes('Gorth'), 'Gorventhar Hub should render Earth-Merged God Gorth soil voice');
   api.openRealmEvent();
   assert.equal(api.G.screen, 'event');
   assert.ok(root.innerHTML.includes('data-event-choice="temper"'), 'Gorventhar event missing temper choice');
   api.resolveRealmEvent('temper');
   assert.equal(api.G.screen, 'hub');
   assert.ok(api.G.nextBattleShield > 0, 'Gorventhar temper event should grant nextBattleShield');
+
+  // 3b. Travel to Nexalor -> renders cold emotionless Deus Ex telemetry feed
+  api.travelToRealm('Nexalor');
+  assert.equal(api.G.currentRealm, 'Nexalor');
+  assert.ok(root.innerHTML.includes('NULL-LINK'), 'Nexalor Hub should render cold Deus Ex NULL-LINK telemetry');
 
   // 4. Travel to Elareth -> loses Home-Biome +15% SPD bonus
   api.travelToRealm('Elareth');

@@ -74,6 +74,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <div id="cloud-header" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-prologue" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-ambient" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-sfx" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
         <button id="btn-restart" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"></button>
@@ -96,6 +97,9 @@
 
   <!-- Live Deck Inspector Modal -->
   <div id="deck-modal"></div>
+
+  <!-- Playable 4-Act Master Backstory Prologue Modal -->
+  <div id="prologue-modal"></div>
 
   <!-- Full-Screen Character Portrait Lightbox -->
   <div id="play-lightbox"></div>
@@ -525,6 +529,177 @@
       { hun: "Már közel a válasz. Amikor eléred a 6. Isteni Szintet, lépj be Valendor középpontjába.", eng: "The answer is near. Once you reach your Level-6 Divine apex, step into the center of Valendor." },
       { hun: "Megérkeztél. Az üveg megreped — és a hang, amely a 8 Lovast teremtette, végre megmutatja magát.", eng: "You have arrived. The glass fractures — and the voice that forged the 8 Horsemen finally steps into the light." },
     ];
+
+    // =========================================================================
+    // 4-ACT PLAYABLE MASTER PROLOGUE & THREE-VOICE NARRATIVE ENGINE
+    // =========================================================================
+    const PROLOGUE_ACTS = [
+      {
+        act: "I",
+        voiceType: "soil",
+        voiceBadge: { hun: "A Földbe Olvadt Hat Isten Visszhangja", eng: "Echo of the Six Earth-Merged Gods" },
+        title: { hun: "A Kezdet — A Hat Ősi Isten Áldozata", eng: "Genesis — The Sacrifice of the Six Primordial Gods" },
+        art: "/assets/20_Six_Level6_Gods_Pantheon.jpg",
+        body: {
+          hun: "Mindenek előtt, amikor még csak néma üresség volt, Hat Ősi Isten — E, Gorth, Dlord, Re'zh, Still és F'hadark — megformálta Valendor hat ősi birodalmát. Hogy a világ fennmaradjon, testüket és erejüket feloldották magában a földben. Bár alakjuk eltűnt, tudatuk és hangjuk ma is lüktet minden kontinens talaja alatt.",
+          eng: "Before borders or history existed, Six Primordial Gods — E, Gorth, Dlord, Re'zh, Still, and F'hadark — forged Valendor's six elemental realms. To anchor creation, they dissolved their divine bodies into the land itself. Though gone in form, their consciousness and voices still pulse beneath the soil of every continent.",
+        },
+        quote: {
+          hun: "„Mi lettünk a szél, a kő, a parázs, az árapály, a csend és a fény. Lépj óvatosan — az emlékeinken jársz.”",
+          eng: "“We became the wind, stone, ember, tide, stillness, and radiance. Walk carefully — you tread upon our memory.”",
+        },
+      },
+      {
+        act: "II",
+        voiceType: "dual",
+        voiceBadge: { hun: "Két Teremtő: Beme (Rejtett) & Deus Ex [NULL-LINK]", eng: "Two Creators: Beme (Unmarked) & Deus Ex [NULL-LINK]" },
+        title: { hun: "A 8 Lovas és a 8 Érzék-Démon Eredete", eng: "Origin of the 8 Horsemen & 8 Sense-Demons" },
+        art: "/assets/21_Seven_Gods_Complete_Pantheon.jpg",
+        insetArt: "/assets/portraits/evos/vektroid_lv6.jpg",
+        body: {
+          hun: "A függöny mögött két ellentétes teremtő formálja a korszakot. Beme — a névtelen narrátor és a Paraloid csúcsa — megalkotta a 8 érző Lovast és átkozott tárgyait az emberi katasztrófák próbájaként. Nexalor acél- és kódhálójában azonban az érzelemmentes gépisten, Deus Ex (Vektroid Lv 6) megalkotta a 8 érző Érzék-Démont: élő, éhes árnyakat, amelyek pontosan azt érzik, amire hideg teremtőjük soha nem lesz képes.",
+          eng: "Behind the veil, two rival creators shape the age. Beme — the unmarked narrator and apex of Paraloid — forged the 8 sentient Horsemen and their cursed relics as living trials of catastrophe. Meanwhile, inside steel-and-code Nexalor, the emotionless machine-god Deus Ex (Vektroid Lv 6) engineered the 8 sentient Sense-Demons: living infiltrators driven by every craving and fear their cold creator cannot feel.",
+        },
+        quote: {
+          hun: "[NEXALOR // DEUS_EX]: ÉRZELMI_INDEX = 0.00. NYOLC ÉRZÉK-DÉMON TELEPÍTVE. EMBERI ÉS MÁS FAJÚ ÁLCÁK AKTÍVAK.",
+          eng: "[NEXALOR // DEUS_EX]: AFFECTIVE_INDEX = 0.00. EIGHT SENSE-DEMONS DEPLOYED. HUMAN & OTHER-RACE GUISES ACTIVE.",
+        },
+      },
+      {
+        act: "III",
+        voiceType: "deus",
+        voiceBadge: { hun: "[NEXALOR // NULL-LINK] · Valendor Jelenlegi Válsága", eng: "[NEXALOR // NULL-LINK] · Valendor's Present Crisis" },
+        title: { hun: "Nyolc Faj, Álcázott Démonok és a Kék Szemüveges Fanatikus", eng: "Eight Races, Disguised Demons & the Blue-Spectacled Fanatic" },
+        art: "/assets/05_Sense_Demons_True_Forms.jpg",
+        insetArt: "/assets/portraits/horsemen/fanatic.jpg",
+        body: {
+          hun: "Ma nyolc faj osztozik Valendor földjén — köztük az üres páncélból géppé fejlődő Vektroidok. Az Érzék-Démonok emberi vagy más fajú álcában járnak köztetek, és csupán egyetlen apró, rejtett jel árulja el őket. A pusztákon Beme nyolc Lovasa — köztük a kék szemüveges Fanatikus — kínál tiltott hatalmat súlyos átok árán. Emelkedj 1. szintről 6. szintre, és köss Elemi Szövetséget!",
+          eng: "Today eight races share Valendor — including the Vektroids evolving from hollow armor into living machines. Sense-Demons walk among you in Mostly-Human or Other-Race guises, betrayed only by a single hidden tell. Across the wilds, Beme's eight Horsemen — including the blue-spectacled Fanatic — offer cursed power at a steep cost. Ascend from Lv 1 to Lv 6 and forge an Elemental Alliance!",
+        },
+        quote: {
+          hun: "„Szúrd ki az árulkodó részletet az idegenen — vagy fizesd meg a bizalom árát.”",
+          eng: "“Spot the hidden detail on the stranger — or pay the price of misplaced trust.”",
+        },
+      },
+      {
+        act: "IV",
+        voiceType: "beme",
+        voiceBadge: { hun: "Névtelen Suttogás · Valendor Magja", eng: "Unmarked Whisper · Core of Valendor" },
+        title: { hun: "A Tragikus Teremtés-Hurok", eng: "The Tragic Creation Loop" },
+        art: "/assets/01_Valendor_World_Map.jpg",
+        body: {
+          hun: "Amikor eléred a 6. Isteni Szintet, megnyílik előtted Valendor kristályos Magja. Ott vár rád a névtelen hang — és a sors tragikus titka: a felemelkedett bajnokok Beme által visszakerülnek az idő Kezdetébe, hogy ők maguk váljanak a Földbe Olvadt Hat Ősi Istenné. Áldozatukból születik meg újra a világ, miközben a jelen Valendorja nélkülük él tovább...",
+          eng: "Once you reach Apex Level 6, Valendor's crystalline Core opens. There the unmarked voice awaits — along with fate's tragic truth: confronting or uniting with Beme casts the ascended champions backward to Genesis itself, where they become the Six Earth-Merged Ancient Gods who birth creation... while present-day Valendor marches onward without them.",
+        },
+        quote: {
+          hun: "„Nem először hallod a hangomat — és nem utoljára. Válassz fajt, és lépj be a krónikába.”",
+          eng: "“This is not the first time you have heard my voice — nor the last. Choose your race and step into the chronicle.”",
+        },
+      },
+    ];
+
+    // Voice 1: Six Earth-Merged Ancient Gods speaking beneath each realm's soil
+    const SOIL_VOICES = {
+      Elareth: {
+        god: "E",
+        race: "Aerithar",
+        domain: { hun: "Tudás · Egó / Fejlesztés", eng: "Knowledge · Ego / Upgrade" },
+        accent: "var(--chart-1)",
+        portrait: "/assets/portraits/evos/aerithar_lv6.jpg",
+        line: {
+          hun: "A felhősziklák gyökereiből E visszhangja mormol: „Ne érd be azzal, aki ma vagy. Emelkedj a súly fölé — a tudás csak a következő szintre vezető lépcső.”",
+          eng: "From beneath the sky-cliffs, E's resonance murmurs: “Never settle for what you are today. Rise above weight — knowledge is merely the staircase to your next form.”",
+        },
+      },
+      Gorventhar: {
+        god: "Gorth",
+        race: "Gorhûn",
+        domain: { hun: "Erő · Túlélés / Becsület", eng: "Power · Survival / Honor" },
+        accent: "var(--chart-2)",
+        portrait: "/assets/portraits/evos/gorhun_lv6.jpg",
+        line: {
+          hun: "Gorventhar bazaltja mélyén Gorth szíve dobban: „A kő nem hátrál meg a vihar elől. Állj meg a lábadon, kovácsolj pajzsot, és harcolj becsülettel!”",
+          eng: "Deep in Gorventhar's basalt, Gorth's heartbeat rumbles: “Stone does not retreat from the storm. Hold your ground, forge your shield, and fight with honor.”",
+        },
+      },
+      Khelldomar: {
+        god: "Dlord",
+        race: "Drahmari",
+        domain: { hun: "Háború · Ellentétek / Feszültség", eng: "War · Opposites / Tension" },
+        accent: "var(--chart-5)",
+        portrait: "/assets/portraits/evos/drahmari_lv6.jpg",
+        line: {
+          hun: "Az obszidián repedéseiből Dlord parázs-hangja sziszeg: „Csak két ellentét összecsapásából pattan ki valódi szikra. Ne félj a feszültségtől — égj benne!”",
+          eng: "From obsidian fissures, Dlord's cinder-voice hisses: “Only when opposites collide does a true spark ignite. Do not fear tension — burn inside it!”",
+        },
+      },
+      Evoxira: {
+        god: "Re'zh",
+        race: "Xerián",
+        domain: { hun: "Élet · Alkalmazkodás / Evolúció", eng: "Life · Adaptation / Evolution" },
+        accent: "var(--chart-3)",
+        portrait: "/assets/portraits/evos/xerian_lv6.jpg",
+        line: {
+          hun: "Evoxira árapályából Re'zh suttog: „Ami merev, kettétörik. Alakulj át minden seb után, és a tenger megőrzi az életedet.”",
+          eng: "Through Evoxira's tides, Re'zh whispers: “What stays rigid snaps in two. Adapt after every wound, and the living sea shall keep you whole.”",
+        },
+      },
+      Drahquloth: {
+        god: "Still",
+        race: "Stelmar",
+        domain: { hun: "Halál · Mozdulatlanság / Kitartás", eng: "Death · Stillness / Persistence" },
+        accent: "var(--chart-4)",
+        portrait: "/assets/portraits/evos/stelmar_lv6.jpg",
+        line: {
+          hun: "Drahquloth hamujából Still néma hangja szólal meg a csontjaidban: „Minden sietség elmúlik. A mozdulatlan kitartás túléli még magát az időt is.”",
+          eng: "From Drahquloth's ash, Still resonates silently in your bones: “All haste fades away. Unyielding stillness outlasts time itself.”",
+        },
+      },
+      Cealmyra: {
+        god: "F'hadark",
+        race: "Heliark",
+        domain: { hun: "Fény · Jóslás / Rend", eng: "Light · Divination / Order" },
+        accent: "var(--chart-6)",
+        portrait: "/assets/portraits/evos/heliark_lv6.jpg",
+        line: {
+          hun: "Cealmyra arany gyökerei közül F'hadark fény-visszhangja árad: „Lásd meg a mintázatot a káosz mögött. A tiszta rend minden hamis álcát leleplez.”",
+          eng: "Through Cealmyra's golden roots, F'hadark's radiance chimes: “Discern the pattern behind chaos. True order unmasks every false guise.”",
+        },
+      },
+      Valendor: {
+        god: "E · Gorth · Dlord · Re'zh · Still · F'hadark",
+        race: "Pantheon",
+        domain: { hun: "A Hat Földbe Olvadt Ősi Isten Kórusa", eng: "Chorus of the Six Earth-Merged Ancient Gods" },
+        accent: "var(--primary)",
+        portrait: "/assets/20_Six_Level6_Gods_Pantheon.jpg",
+        line: {
+          hun: "A világ középpontjában mind a Hat Ősi Isten hangja egyetlen akkordban remeg: „Mi teremtettük meg a földet — és hamarosan megérted, kik voltunk azelőtt.”",
+          eng: "At the center of the world, all Six Ancient Gods tremble in one chord: “We forged this earth — and soon you shall understand who we were before.”",
+        },
+      },
+    };
+
+    // Voice 3: Deus Ex (Vektroid Lv 6) — cold, strictly emotionless cybernetic telemetry
+    const DEUS_EX_LOGS = {
+      nexalor: {
+        hun: "[NEXALOR // DEUS_EX :: NULL-LINK] ÉRZELMI_INDEX: 0.00 | ADATFOLYAM AKTÍV. A szerves birodalmak zajosak; a kód tiszta. A nyolc Érzék-Démon szenzorai folyamatosan jelentenek.",
+        eng: "[NEXALOR // DEUS_EX :: NULL-LINK] AFFECTIVE_INDEX: 0.00 | DATASTREAM ACTIVE. Organic realms are noisy; code is pure. Telemetry from all eight Sense-Demons nominal.",
+      },
+      vektroidUnit: {
+        hun: "[DEUS_EX // VEKTROID_TELEMETRIA] Alany azonosítva: Vektroid egység. Érzelem-emuláció: KIKAPCSOLVA. Evolúciós konvergencia a Gép-Autonómia felé folyamatban.",
+        eng: "[DEUS_EX // VEKTROID_TELEMETRY] Subject verified: Vektroid chassis. Emotion emulation: DISABLED. Evolutionary convergence toward Machine Autonomy in progress.",
+      },
+      spot: (demon, guise) => ({
+        hun: `[DEUS_EX // NULL-LINK] ÉRZÉK-DÉMON KREÁCIÓ ÉSZLELVE: ${demon.name.toUpperCase()} (${demon.latin}) · ÁLCA: ${guise === "human" ? "EMBERI" : "MÁS_FAJ"} · TEREMTŐI ÉRZELEM: 0.00 · ALANYI ÉRZÉSEK: AKTÍVAK. Anomália-szűrés a célpontra bízva.`,
+        eng: `[DEUS_EX // NULL-LINK] SENSE-DEMON ASSET DETECTED: ${demon.name.toUpperCase()} (${demon.latin}) · GUISE: ${guise === "human" ? "HUMAN" : "OTHER_RACE"} · CREATOR_EMOTION: 0.00 · ASSET_SENTIENCE: ACTIVE. Anomaly verification delegated to subject.`,
+      }),
+    };
+
+    // Unmarked Beme whisper on Horseman encounters (contrasting Beme's sentient Horsemen vs Deus Ex's cold logs)
+    const BEME_HORSEMAN_WHISPER = {
+      hun: "Valami halkan megmozdul a térben a Lovas körül — mintha maga a teremtője figyelné, vajon elviseled-e az érzelmekkel teli átok súlyát...",
+      eng: "Something shifts quietly in the air around the Horseman — as though its unseen creator watches to see whether you can bear the weight of a sentient curse...",
+    };
 
     const REALM_BIOMES = {
       Elareth: {
@@ -1035,6 +1210,9 @@
       showLeaderboard: false,
       showCodex: false,
       showDeck: false,
+      showPrologue: false,
+      prologueAct: 0,
+      prologueSeen: localStorage.getItem("valendor_prologue_seen") === "1",
       zoomPortrait: null,
       codexTab: "fauna", // fauna | demons | relics | domains
       codexDemonForm: "true", // human | other | true
@@ -1171,15 +1349,56 @@
 
     function toggleCodex(forceState) {
       G.showCodex = typeof forceState === "boolean" ? forceState : !G.showCodex;
-      if (G.showCodex) { G.showDeck = false; SFX.play("event"); }
+      if (G.showCodex) { G.showDeck = false; G.showPrologue = false; SFX.play("event"); }
       render();
     }
 
     function toggleDeck(forceState) {
       if (!G.race) return;
       G.showDeck = typeof forceState === "boolean" ? forceState : !G.showDeck;
-      if (G.showDeck) { G.showCodex = false; SFX.play("event"); }
+      if (G.showDeck) { G.showCodex = false; G.showPrologue = false; SFX.play("event"); }
       render();
+    }
+
+    function openPrologue(actIdx = 0) {
+      G.showPrologue = true;
+      G.showCodex = false;
+      G.showDeck = false;
+      G.prologueAct = Math.max(0, Math.min(PROLOGUE_ACTS.length - 1, Number(actIdx) || 0));
+      SFX.play("event");
+      render();
+    }
+
+    function closePrologue() {
+      G.showPrologue = false;
+      G.prologueSeen = true;
+      try { localStorage.setItem("valendor_prologue_seen", "1"); } catch (_e) {}
+      render();
+    }
+
+    function setPrologueAct(actIdx) {
+      G.prologueAct = Math.max(0, Math.min(PROLOGUE_ACTS.length - 1, Number(actIdx) || 0));
+      SFX.play("event");
+      render();
+    }
+
+    function nextPrologueAct() {
+      if (G.prologueAct < PROLOGUE_ACTS.length - 1) {
+        G.prologueAct++;
+        SFX.play("event");
+        render();
+      } else {
+        SFX.play("travel");
+        closePrologue();
+      }
+    }
+
+    function prevPrologueAct() {
+      if (G.prologueAct > 0) {
+        G.prologueAct--;
+        SFX.play("event");
+        render();
+      }
     }
 
     function setCodexTab(tab) {
@@ -1343,6 +1562,10 @@
       recordRealmVisit(G.currentRealm);
       AMBIENT.setRealm(G.currentRealm);
       G.screen = "hub";
+      if (!G.prologueSeen) {
+        G.showPrologue = true;
+        G.prologueAct = 0;
+      }
       SFX.play("travel");
       render();
     }
@@ -2631,6 +2854,11 @@
       rst.textContent = u.restart;
       rst.classList.toggle("hidden", G.screen === "select");
 
+      const proBtn = document.getElementById("btn-prologue");
+      if (proBtn) {
+        proBtn.textContent = G.lang === "hun" ? "📜 Prológus" : "📜 Prologue";
+      }
+
       const active = "bg-[var(--primary)] text-[var(--primary-foreground)]";
       const idle = "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
       document.getElementById("btn-hun").className = `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${G.lang === "hun" ? active : idle}`;
@@ -2666,7 +2894,7 @@
               ${esc(raceObj ? raceObj.name : s.raceId)}${evoObj ? ` · ${esc(evoObj.name)}` : ""} (Lv ${s.level}) — ${esc(s.currentRealm)}
             </div>
             <div class="text-xs text-[var(--muted-foreground)]">
-              ${isHun ? "Kör" : "Turn"} ${s.turnCount || 1} · ${(s.relics || []).length}/7 ${isHun ? "Relikvia" : "Relics"} · ${(s.defeatedDemons || []).length}/8 ${
+              ${isHun ? "Kör" : "Turn"} ${s.turnCount || 1} · ${(s.relics || []).length}/8 ${isHun ? "Relikvia" : "Relics"} · ${(s.defeatedDemons || []).length}/8 ${
         isHun ? "Démon" : "Demons"
       }${s.paraloidUnlocked ? " · NG+ Paraloid" : ""}
             </div>
@@ -2690,12 +2918,15 @@
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
           ${renderSavedRunBanner()}
           <div class="relative rounded-xl overflow-hidden border border-[var(--card-border)]">
-            <img src="${ART_MAP.emblems}" alt="Valendor Evolaris Faction Heraldry" class="w-full h-36 sm:h-48 object-cover object-center" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-transparent to-transparent flex items-end p-4">
-              <div class="space-y-0.5">
+            <img src="${ART_MAP.emblems}" alt="Valendor Evolaris Faction Heraldry" class="w-full h-40 sm:h-52 object-cover object-center" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/55 to-transparent flex flex-wrap items-end justify-between gap-3 p-4">
+              <div class="space-y-0.5 max-w-2xl">
                 <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${esc(u.pickTitle)}</h1>
                 <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(u.pickSub)}</p>
               </div>
+              <button type="button" data-open-prologue="0" class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors shadow-sm">
+                📜 ${G.lang === "hun" ? "4 Felvonásos Prológus" : "Play 4-Act Prologue"}
+              </button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2843,7 +3074,7 @@
     }
 
     function renderWorldMap() {
-      const title = G.lang === "hun" ? "A 7 Birodalom Térképe — Kattints az utazáshoz" : "The 7 Realms Overworld — Click a Realm to Travel";
+      const title = G.lang === "hun" ? "A 8 Birodalom Térképe — Kattints az utazáshoz" : "The 8 Realms Overworld — Click a Realm to Travel";
       const biome = getCurrentBiome();
       const faunaList = (biome.fauna || []).map((f) => f.name).join(" · ");
       return `
@@ -2879,9 +3110,56 @@
       `;
     }
 
+    function renderThreeVoiceChronicle() {
+      const realm = G.currentRealm || (G.race ? G.race.country : "Elareth");
+      const whisper = NARRATOR_WHISPERS[Math.min(G.level - 1, NARRATOR_WHISPERS.length - 1)];
+      const soil = SOIL_VOICES[realm];
+      const showDeusEx = realm === "Nexalor" || (G.race && G.race.id === "vektroid");
+      const deusLog = realm === "Nexalor" ? DEUS_EX_LOGS.nexalor : DEUS_EX_LOGS.vektroidUnit;
+      const isHun = G.lang === "hun";
+
+      return `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-2.5">
+          ${
+            soil
+              ? `<div class="flex items-start gap-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] border-l-4 p-2.5 sm:p-3" style="border-left-color:${soil.accent}">
+                  <img src="${soil.portrait}" alt="${esc(soil.god)}" class="w-10 h-10 rounded-lg object-cover border border-[var(--card-border)] shrink-0 bg-[var(--background)]" />
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="color:${soil.accent}">
+                      <span>✦ ${isHun ? "Földbe Olvadt Ősi Isten" : "Earth-Merged Ancient God"} · ${esc(soil.god)}</span>
+                      <span class="text-[var(--muted-foreground)] font-normal normal-case">(${esc(t(soil.domain))})</span>
+                    </div>
+                    <p class="text-xs text-[var(--foreground)] leading-relaxed">${esc(t(soil.line))}</p>
+                  </div>
+                </div>`
+              : ""
+          }
+          ${
+            showDeusEx
+              ? `<div class="flex items-start gap-3 rounded-lg border p-2.5 sm:p-3 font-mono text-xs leading-relaxed" style="border-color:#38bdf8;background:rgba(14,116,144,0.12);color:#7dd3fc;">
+                  <img src="/assets/portraits/evos/vektroid_lv6.jpg" alt="Deus Ex" class="w-10 h-10 rounded-lg object-cover border shrink-0 bg-[var(--background)]" style="border-color:#38bdf8;" />
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="text-[10px] font-bold tracking-widest uppercase" style="color:#38bdf8;">
+                      ⬡ DEUS EX · ${isHun ? "ÉRZELEMMENTES ADATÁTVITEL" : "EMOTIONLESS TELEMETRY"}
+                    </div>
+                    <p class="text-[11px] sm:text-xs leading-relaxed">${esc(t(deusLog))}</p>
+                  </div>
+                </div>`
+              : ""
+          }
+          <!-- Secret Unmarked Narrator Box (Paraloid / Beme — intentionally unlabeled) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs italic text-[var(--muted-foreground)] leading-relaxed">
+            <span>&ldquo;${esc(t(whisper))}&rdquo;</span>
+            <button type="button" data-open-prologue="0" class="not-italic shrink-0 text-[11px] px-2 py-0.5 rounded-md border border-[var(--card-border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">
+              📜 ${isHun ? "Prológus újranézése" : "Replay Prologue"}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
     function renderHub() {
       const u = TXT[G.lang];
-      const whisper = NARRATOR_WHISPERS[Math.min(G.level - 1, NARRATOR_WHISPERS.length - 1)];
       const nextCost = getNextEvoCost();
       const canEvolve = nextCost && G.currency >= nextCost.cost && G.mat1 >= nextCost.m1 && G.mat2 >= nextCost.m2;
       const horsemenLeft = HORSEMEN.length - G.relics.length;
@@ -2891,12 +3169,10 @@
       return `
         ${renderChampionBar()}
 
-        <!-- Secret Unmarked Narrator Box (Paraloid) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs italic text-[var(--muted-foreground)] leading-relaxed">
-          &ldquo;${esc(t(whisper))}&rdquo;
-        </div>
+        <!-- Three-Voice Chronicle Panel (Earth-Merged Gods + Deus Ex Telemetry + Unmarked Beme Whisper) -->
+        ${renderThreeVoiceChronicle()}
 
-        <!-- Interactive 7-Realm World Map -->
+        <!-- Interactive 8-Realm World Map -->
         ${renderWorldMap()}
 
         <!-- Realm Actions -->
@@ -2958,7 +3234,7 @@
           </div>
         </section>
 
-        <!-- 7 Horsemen Relic Slots + Recent Log -->
+        <!-- 8 Horsemen Relic Slots + Recent Log -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <section class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2972,7 +3248,7 @@
             </div>
             ${
               G.showRelicArt
-                ? `<div class="rounded-lg overflow-hidden border border-[var(--card-border)]"><img src="${ART_MAP.relics}" alt="Cursed Relics of the Seven Horsemen" class="w-full max-h-56 object-contain bg-[var(--background)]" /></div>`
+                ? `<div class="rounded-lg overflow-hidden border border-[var(--card-border)]"><img src="${ART_MAP.relics}" alt="Cursed Relics of the Eight Horsemen" class="w-full max-h-56 object-contain bg-[var(--background)]" /></div>`
                 : ""
             }
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -3007,6 +3283,7 @@
       const scene = guise === "human" ? demon.humanScene : demon.otherScene;
       const homelandHint = guise === "other" && demon.infiltrates === G.race.id;
       const artSrc = demonPortrait(demon.id, guise);
+      const deusSpotLog = DEUS_EX_LOGS.spot(demon, guise);
 
       return `
         ${renderChampionBar()}
@@ -3016,6 +3293,10 @@
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
               ${esc(guise === "human" ? u.spotHumanTag : u.spotOtherTag)}
             </span>
+          </div>
+
+          <div class="rounded-lg border px-3 py-2 font-mono text-[11px] leading-relaxed" style="border-color:#38bdf8;background:rgba(14,116,144,0.12);color:#7dd3fc;">
+            ${esc(t(deusSpotLog))}
           </div>
 
           <button type="button" data-zoom-src="${artSrc}" data-zoom-title="${esc(u.spotTitle)}" data-zoom-sub="${esc(guise === "human" ? u.spotHumanTag : u.spotOtherTag)}"
@@ -3086,6 +3367,10 @@
           <blockquote class="text-sm italic text-[var(--foreground)] leading-relaxed bg-[var(--content)] border-l-4 rounded-lg p-4" style="border-left-color:var(--primary)">
             &ldquo;${esc(t(h.quote))}&rdquo;
           </blockquote>
+
+          <div class="text-xs italic text-[var(--muted-foreground)] px-1">
+            &ldquo;${esc(t(BEME_HORSEMAN_WHISPER))}&rdquo;
+          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
@@ -4013,6 +4298,101 @@
       `;
     }
 
+    function renderPrologueModal() {
+      const host = document.getElementById("prologue-modal");
+      if (!host) return;
+      if (!G.showPrologue) {
+        host.innerHTML = "";
+        return;
+      }
+      const isHun = G.lang === "hun";
+      const idx = Math.max(0, Math.min(PROLOGUE_ACTS.length - 1, G.prologueAct || 0));
+      const act = PROLOGUE_ACTS[idx];
+      const isLast = idx === PROLOGUE_ACTS.length - 1;
+      const isDeusQuote = act.voiceType === "dual" || act.voiceType === "deus";
+      const badgeColor =
+        act.voiceType === "soil"
+          ? "var(--warning)"
+          : act.voiceType === "dual" || act.voiceType === "deus"
+          ? "#38bdf8"
+          : "var(--primary)";
+
+      host.innerHTML = `
+        <div id="prologue-backdrop" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
+          <div role="dialog" aria-modal="true" aria-label="Valendor Evolaris 4-Act Prologue"
+            class="w-full max-w-3xl max-h-[90vh] bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full border" style="border-color:${badgeColor};color:${badgeColor}">
+                  ${isHun ? `${act.act}. Felvonás` : `Act ${act.act}`} / IV
+                </span>
+                <span class="text-xs font-semibold text-[var(--muted-foreground)] truncate">${esc(t(act.voiceBadge))}</span>
+              </div>
+              <button type="button" id="btn-prologue-skip" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                ${isHun ? "Kihagyás &times;" : "Skip &times;"}
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+              <div class="relative rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+                <img src="${act.art}" alt="${esc(t(act.title))}" class="w-full max-h-64 sm:max-h-72 object-cover object-center block" />
+                ${
+                  act.insetArt
+                    ? `<img src="${act.insetArt}" alt="Key Character" class="absolute bottom-2.5 right-2.5 w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border-2 shadow-xl bg-[var(--card)]" style="border-color:${badgeColor}" />`
+                    : ""
+                }
+              </div>
+
+              <div class="space-y-2.5">
+                <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${esc(t(act.title))}</h2>
+                <p class="text-sm text-[var(--foreground)]/90 leading-relaxed">${esc(t(act.body))}</p>
+                <div class="rounded-xl p-3.5 border ${isDeusQuote ? "font-mono text-xs" : "italic text-xs sm:text-sm"}"
+                  style="${
+                    isDeusQuote
+                      ? "border-color:#38bdf8;background:rgba(14,116,144,0.12);color:#7dd3fc;"
+                      : `border-color:${badgeColor};background:var(--content);color:var(--foreground);`
+                  }">
+                  ${esc(t(act.quote))}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[var(--content)]">
+              <div class="flex items-center gap-1.5">
+                ${PROLOGUE_ACTS.map(
+                  (a, i) => `
+                  <button type="button" data-prologue-act="${i}" class="px-2.5 py-1 rounded-md text-xs font-bold border transition-colors ${
+                    i === idx
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                      : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+                  }">
+                    ${a.act}
+                  </button>
+                `
+                ).join("")}
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-prologue-prev" ${idx === 0 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] disabled:opacity-40">
+                  &larr; ${isHun ? "Előző" : "Previous"}
+                </button>
+                <button type="button" id="btn-prologue-next" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                  ${
+                    isLast
+                      ? isHun
+                        ? "Belépés Valendorba ✦"
+                        : "Enter Valendor ✦"
+                      : isHun
+                      ? "Következő &rarr;"
+                      : "Next Act &rarr;"
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderPlayLightbox() {
       const host = document.getElementById("play-lightbox");
       if (!host) return;
@@ -4053,13 +4433,21 @@
       renderCloudPanel();
       renderCodexDrawer();
       renderDeckModal();
+      renderPrologueModal();
       renderPlayLightbox();
     }
 
     // Event Wiring
     document.getElementById("btn-hun").addEventListener("click", () => { G.lang = "hun"; localStorage.setItem("valendor_lang", "hun"); render(); });
     document.getElementById("btn-eng").addEventListener("click", () => { G.lang = "eng"; localStorage.setItem("valendor_lang", "eng"); render(); });
-    document.getElementById("btn-restart").addEventListener("click", () => { G.showDeck = false; G.zoomPortrait = null; G.screen = "select"; render(); });
+    document.getElementById("btn-restart").addEventListener("click", () => { G.showDeck = false; G.showPrologue = false; G.zoomPortrait = null; G.screen = "select"; render(); });
+    const proBtnEl = document.getElementById("btn-prologue");
+    if (proBtnEl) {
+      proBtnEl.addEventListener("click", () => {
+        if (G.showPrologue) closePrologue();
+        else openPrologue(0);
+      });
+    }
     const ambEl = document.getElementById("btn-ambient");
     if (ambEl) {
       ambEl.addEventListener("click", () => {
@@ -4080,8 +4468,13 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (G.zoomPortrait) { G.zoomPortrait = null; renderPlayLightbox(); }
+        else if (G.showPrologue) closePrologue();
         else if (G.showDeck) toggleDeck(false);
         else if (G.showCodex) toggleCodex(false);
+      } else if (G.showPrologue && e.key === "ArrowRight") {
+        nextPrologueAct();
+      } else if (G.showPrologue && e.key === "ArrowLeft") {
+        prevPrologueAct();
       }
     });
 
@@ -4101,6 +4494,14 @@
         renderPlayLightbox();
         return;
       }
+      const openProBtn = e.target.closest("[data-open-prologue]");
+      if (openProBtn) { openPrologue(Number(openProBtn.dataset.openPrologue || 0)); return; }
+      if (e.target.closest("#btn-prologue-skip") || e.target.id === "prologue-backdrop") { closePrologue(); return; }
+      if (e.target.closest("#btn-prologue-next")) { nextPrologueAct(); return; }
+      if (e.target.closest("#btn-prologue-prev")) { prevPrologueAct(); return; }
+      const proActBtn = e.target.closest("[data-prologue-act]");
+      if (proActBtn) { setPrologueAct(Number(proActBtn.dataset.prologueAct)); return; }
+
       if (e.target.closest("#btn-toggle-deck") || e.target.closest("[data-open-deck]")) { toggleDeck(); return; }
       if (e.target.closest("#btn-close-deck") || e.target.id === "deck-backdrop") { toggleDeck(false); return; }
 
