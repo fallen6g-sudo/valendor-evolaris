@@ -34,6 +34,23 @@ app.get('/encyclopedia', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'encyclopedia.html'));
 });
 
+app.get('/story', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'story.html'));
+});
+
+app.get('/api/story/pdf', (_req, res) => {
+  const fullPath = path.join(PUBLIC_DIR, 'downloads', 'Valendor_Evolaris_Regeny_HUN.pdf');
+  if (!fs.existsSync(fullPath)) return res.status(404).send('Story PDF not found');
+  return res.download(fullPath, 'Valendor_Evolaris_Regeny_HUN.pdf');
+});
+
+app.get('/api/story/md', (_req, res) => {
+  const mdPath = path.join(__dirname, 'docs', 'Valendor_Evolaris_Chronicle_HUN.md');
+  if (!fs.existsSync(mdPath)) return res.status(404).send('Story Markdown not found');
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  return res.sendFile(mdPath);
+});
+
 app.get('/api/encyclopedia/download', (_req, res) => {
   res.download(path.join(PUBLIC_DIR, 'encyclopedia.html'), 'Valendor_Evolaris_Encyclopedia_Offline.html');
 });

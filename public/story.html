@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <link rel="stylesheet" href="/theme.css" />
+  <script>if(localStorage.getItem("valendor_theme")==="light")document.documentElement.classList.add("light");</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valendor Evolaris — A Földbe Olvadt Istenek Krónikája (Regény)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .story-heading { font-family: Georgia, "Times New Roman", serif; }
+    .story-prose { font-family: Georgia, "Times New Roman", serif; font-size: var(--story-size, 1.06rem); line-height: 1.82; }
+    .story-prose p.dropcap::first-letter {
+      float: left; font-size: 3.1em; line-height: 0.85; padding-right: 0.14em; padding-top: 0.06em;
+      font-weight: 800; color: var(--primary);
+    }
+    .beme-whisper {
+      font-style: italic; color: var(--muted-foreground);
+      border-left: 3px solid var(--primary); padding: 0.65rem 1rem;
+      background: var(--content); border-radius: 0 0.65rem 0.65rem 0;
+    }
+    .deus-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; line-height: 1.6;
+      border: 1px solid #38bdf8; background: rgba(14, 116, 144, 0.14); color: #7dd3fc;
+      padding: 0.75rem 1rem; border-radius: 0.65rem;
+    }
+    html.light .deus-log { background: #ecfeff; color: #0e7490; border-color: #0284c7; }
+    .ascend-list { list-style: disc; padding-left: 1.4rem; display: grid; gap: 0.4rem; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="valendor-backbar no-print">
+    <a href="/">&larr; Valendor Evolaris Hub</a>
+    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+      <a href="/story" style="font-weight:700;color:var(--primary);">Regény</a>
+      <a href="/play">Play RPG</a>
+      <a href="/explorer">Codex</a>
+      <a href="/tabletop">Tabletop A4</a>
+      <a href="/pitch">Pitch Deck</a>
+      <button type="button" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('valendor_theme',l?'light':'dark');">Theme</button>
+    </div>
+  </div>
+
+  <!-- Hero Book Cover -->
+  <header class="relative overflow-hidden border-b border-[var(--border)]">
+    <img src="/assets/24_Eight_Gods_Epic_Scene.jpg" alt="Valendor Evolaris — A Földbe Olvadt Istenek Krónikája" class="w-full h-64 sm:h-80 object-cover object-center block" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/65 to-transparent flex items-end">
+      <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 pb-6 space-y-2">
+        <div class="text-xs font-bold uppercase tracking-widest" style="color:var(--primary)">Kanonikus Illusztrált Fantasy Kisregény · 8 × 8 × 8</div>
+        <h1 class="story-heading text-2xl sm:text-4xl font-black tracking-tight text-[var(--foreground)]">Valendor Evolaris — A Földbe Olvadt Istenek Krónikája</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl">Prológus + 8 Fejezet + Epilógus · A 6 ősi bajnok, Nexalor üres páncélja, Beme 8 Lovasa, az érzelemmentes Deus Ex és a Tragikus Teremtés-Hurok.</p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <a href="/api/story/pdf" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 no-underline">📥 Illusztrált Regény PDF letöltése</a>
+          <a href="/api/story/md" target="_blank" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] no-underline">Markdown (.md)</a>
+          <button type="button" id="btn-font-down" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">A−</button>
+          <button type="button" id="btn-font-up" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+    <!-- Sticky Table of Contents -->
+    <aside class="lg:sticky lg:top-16 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+      <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] px-2 pb-1 border-b border-[var(--card-border)]">Fejezetek (10)</div>
+      <nav class="space-y-0.5"><a href="#ch-0" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">Prológus — Amit a föld még suttog</a>
+<a href="#ch-1" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">I. Fejezet — A Súly és a Kő</a>
+<a href="#ch-2" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">II. Fejezet — Parázs és Fény</a>
+<a href="#ch-3" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">III. Fejezet — Az Árapály és a Csend</a>
+<a href="#ch-4" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">IV. Fejezet — Az Üres Páncél Ébredése</a>
+<a href="#ch-5" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">V. Fejezet — A Kék Szemüveg Próbája</a>
+<a href="#ch-6" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">VI. Fejezet — A Két Teremtő Árnyékában</a>
+<a href="#ch-7" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">VII. Fejezet — A Hatodik Szint: Valendor Magja</a>
+<a href="#ch-8" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">VIII. Fejezet — A Tragikus Teremtés-Hurok</a>
+<a href="#ch-9" class="toc-link block px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate">Epilógus — Valendor Tovább Él</a></nav>
+      <div class="pt-2 border-t border-[var(--card-border)] flex flex-col gap-1.5 text-xs">
+        <a href="/play" class="text-center py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold no-underline">⚔️ Játszd végig a történetet!</a>
+      </div>
+    </aside>
+
+    <!-- Chapters Stream -->
+    <section id="story-root" class="lg:col-span-3 space-y-6 min-w-0">
+      
+        <article id="ch-0" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/01_Valendor_World_Map.jpg" alt="Prológus — Amit a föld még suttog" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Valendor Evolaris — A 8 Birodalom világtérképe (Nexalorral délen)</span>
+              <span class="font-mono shrink-0">1 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              Prológus — Amit a föld még suttog
+            </h2>
+            
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="beme-whisper">Ne kérdezd, ki beszél hozzád. A hangok, amelyeket igazán meg kell hallanod, nem a levegőben utaznak, hanem a talpad alatt, a kőben, a gyökerekben, a vulkánok hamujában és az óceán mélyén.</p>
+<p class="dropcap">Mindenek előtt, amikor még nem volt térkép, nem voltak birodalmak, és a csillagok is csak eltévedt szikrák voltak a néma ürességben, <strong>Hat Ősi Isten</strong> lépett a semmibe. Nem trónról parancsoltak. Saját testüket, akaratukat és lényegüket adták oda, hogy hat világ szülessen belőlük: <strong>E</strong> a szelek és a tudás szikláit emelte fel Elareth egébe; <strong>Gorth</strong> a bazaltot és a vasat kovácsolta Gorventhar mélyére; <strong>Dlord</strong> ellentéteket és parazsat gyújtott Khelldomar krátereiben; <strong>Re&#x27;zh</strong> életet és változást öntött Evoxira árapályába; <strong>Still</strong> megállította a rohanó időt Drahquloth csendes romjai között; <strong>F&#x27;hadark</strong> pedig fényt és rendet szőtt Cealmyra kristályerdeibe.</p>
+<p>Aztán mind a hatan letérdeltek a saját teremtésükre — és eggyé váltak a földdel.</p>
+<p>A testük eltűnt. De egy isten tudata nem hal meg, ha a világ húsává lesz. Aki csendben marad egy vihar előtt Elareth fennsíkján, aki vasat üt Gorventhar kohójában, vagy aki a sötétben hallgatózik Drahquloth kriptáinál, ma is érzi a lüktetésüket. A hatalmuk nem veszett el — csupán alszik a kéreg alatt, és vár.</p>
+<p class="beme-whisper">És amíg a hat birodalom a régi emlékekből élt, a függöny mögött két másik erő formálta át a korszakot.</p>
+<p>Az egyik hangtalan volt, mégis mindenütt jelen lévő: egy térbe szőtt elme Valendor kristályos szívében, amely megalkotta a <strong>Nyolc Lovast</strong> — nyolc érző, szenvedő katasztrófát, amelyek mindegyike egy-egy hordozható tárgyban kínálja fel a maga átkát és erejét.</p>
+<p>A másik délen született meg, ahol a hegyek és a tenger között fekete titánból és ciánkék fénycsatornákból felépült a nyolcadik birodalom: <strong>Nexalor</strong>. Ott, minden hús és minden érzelem fölött emelkedett ki a gépisten, <strong>Deus Ex</strong> — tökéletes, tiszta, és teljesen <strong>érzelemmentes</strong>. Ő alkotta meg a <strong>Nyolc Érzék-Démont</strong>: nyolc eleven, éhes, érzésekkel teli lényt, akik emberi és más fajú álcákban járnak a halandók között, egyetlen rejtett jellel elárulva valódi természetüket.</p>
+<p class="beme-whisper">Két teremtő. Nyolc birodalom. Hat útra kelő vándor — és egy üres női páncél, amelyben egyszer csak felvillan a kód.</p>
+<p class="beme-whisper">Figyelj. Most kezdődik elölről az, ami már egyszer megtörtént.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-1" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/07_Evolution_Aerithar.jpg" alt="I. Fejezet — A Súly és a Kő" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Elareth &amp; Gorventhar — Tear (Aerithar), Gobh (Gorhûn) és Vész, a negyedik Lovas</span>
+              <span class="font-mono shrink-0">2 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              I. Fejezet — A Súly és a Kő
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/aerithar_lv1.jpg" alt="Tear · Lv 1" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Tear · Lv 1</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/gorhun_lv1.jpg" alt="Gobh · Lv 1" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Gobh · Lv 1</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/horsemen/calamity.jpg" alt="Vész · Lovas" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Vész · Lovas</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Elareth peremén a szél sosem fújt véletlenül. Tear, a fiatal Aerithar manó a sétabotjára támaszkodva figyelte a völgy felett sikló repülő mókusokat, miközben öreg unikornisa türelmetlenül kapálta a hajnali harmatot. Tear rövid életű formában járt még — mindössze első szintűként —, és pontosan tudta, mit jelent a rövid élet átka és ajándéka: minden harc első pillanatában gyorsabban lobbant fel benne a mágia, de minden elpazarolt nap közelebb vitte az öregedéshez, hacsak nem lép szintet.</p>
+<p>— Kenyér és arany — mormolta magában, megigazítva a tarisznyáját. — Tíz kenyér, öt arany és száz egység mágia. Akkor elhagyhatom ezt a testet.</p>
+<p>A fennsík lábánál, ahol Elareth zöld lejtői hirtelen Gorventhar vöröses bazaltjába törtek, megmozdult a föld. Nem rengés volt — hanem léptek. Egy zömök, mohazöld bőrű Gorhûn goblin kapaszkodott fel a sziklás hágón, vállán durván faragott kőbunkóval, mögötte pedig egy páncélos rinocérosz fújtatott, hátán sóval és kőtömbökkel teli zsákokkal.</p>
+<p>— Ha az a fehér ló még egyet prüszköl a vasamra, megeszem a szarvát — dörmögte Gobh, és mélyen a szemébe nézett a manónak. — Aerithar vagy. Mi dolgod a határkövön túl?</p>
+<p>— Ugyanaz, ami neked, kovács — felelte Tear nyugodtan. — Ha elcseréljük a kenyeremet a sóddal, mindketten közelebb kerülünk a második szinthez.</p>
+<p>Gobh felhorkant, de nem emelte fel a bunkót. A föld alatt abban a pillanatban mély, zengő rezgés futott végig — mintha két régi kőharang kondult volna meg egyszerre a talpuk alatt. Tear fülében tiszta, hűvös hang visszhangzott: <em>„Ne érd be azzal, aki ma vagy. Emelkedj a súly fölé.”</em> Gobh csizmája alatt pedig súlyos dobbanás felelt: <em>„A kő nem hátrál meg a vihar elől. Harcolj becsülettel.”</em></p>
+<p>Mindketten megdermedtek. A hágó ködében, ahol egy pillanattal korábban csak üres ösvény húzódott, hatalmas, repedezett kőpáncélba öltözött lovas jelent meg barna csatalovon. Kezében tektonikus pöröly, a lábán pedig vörösen izzó repedésekkel átszőtt, súlyos <strong>barna csizma</strong>.</p>
+<p><strong>Vész.</strong> A nyolc Lovas egyike.</p>
+<p>— Két apró lény egy nagy kor küszöbén — szólt a Lovas mély, földcsuszamláshoz hasonló hangon. Hangjában nem volt gépi hidegség; bánat és düh keveredett benne, mintha maga is szenvedne a rengésektől, amelyeket minden lépése keltett. — Vegyetek el belőlem egy darabot, és a kő engedelmeskedni fog nektek. De az ára, hogy a hazátok többé nem ad gyorsaságot.</p>
+<p>Gobh nem tétovázott. Előlépett, kőbunkóját a mellkasa elé tartotta, és nem elfogadta a csizmát — hanem kihívta a Lovast. Tear a sétabotjával szélörvényt rántott fel, meglazítva a levegőt Gobh körül. Az első ütésnél Gobh pajzsa recsegve fogta fel a földrengést, majd a Gorhûn ösztönös ellentámadása szikrát csiholt a Lovas mellvértjén. Amikor Vész végül elismerően bólintott és porfelhővé foszlott, a porban csak két dolog maradt: a repedezett <strong>barna csizma</strong> és annyi vas, kő és mágia, amennyitől mindkét vándor teste lángra kapott az evolúció fényében.</p>
+<p>A fény elültével már nem egy manó és egy goblin állt a hágón. Tear megnyúlt, válla kiszélesedett, szakálla és rúnás kalapácsa megjelent: <strong>Earl</strong>, a törp. Gobh pedig két fejjel magasabb, sebhelyes, súlyos fejszét markoló <strong>Gorh</strong> orkká formálódott.</p>
+<p class="beme-whisper">Így találkozott először a Levegő és a Föld. És a térben valaki némán feljegyezte az Egyensúly első szikráját.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-2" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/09_Evolution_Drahmari.jpg" alt="II. Fejezet — Parázs és Fény" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Khelldomar &amp; Cealmyra — Doma, Feather és a leleplezett V&#x27;eman (Superbia)</span>
+              <span class="font-mono shrink-0">3 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              II. Fejezet — Parázs és Fény
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/drahmari_lv3.jpg" alt="Doma · Lv 3" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Doma · Lv 3</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/heliark_lv3.jpg" alt="Feather · Lv 3" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Feather · Lv 3</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/demons/v_eman_true.jpg" alt="V&#x27;eman · Igazi alak" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">V&#x27;eman · Igazi alak</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Khelldomar obszidián gerincén a levegő kéntől és olvadó aranytól izzott. Doma, a harmadik szintű Drahmari oni két pengét forgatott — egy vékony tőrt és egy lángnyelvekkel futtatott nehéz kardot —, miközben tűz-hydrosaurusa nyugtalanul csapkodott a farkával a hamumező szélén. Vele szemben, egy összedőlt kristályoszlop árnyékában egy hófehér köpenyes Heliark szent, <strong>Feather</strong> állt, mellette arany íbisze szárnyát rezegtette a forró szélben.</p>
+<p>— Nem szoktunk Khelldomarba jönni — mondta Feather halkan, pálcáját szorosan markolva. — A fény nem szereti a parazsat.</p>
+<p>— Akkor fordulj meg, madár — vicsorgott Doma. — De előbb mondd meg, miért követett minket az az ember már három mérfölde az erdőszéltől.</p>
+<p>A hamumező szélén egy magas, nemesi tartású férfi közeledett. Selyemköpenye makulátlan volt, mintha a hamu hozzá sem merne érni. Udvariasan meghajolt, mosolya melegnek és bölcsnek tűnt — túlságosan is tökéletesnek.</p>
+<p>— Béke az ellentéteknek! — szólalt meg bársonyos hangon. — Utazó bölcs vagyok Cealmyrából. Ha megosztjátok velem a tűzetek és a fényetek titkát, megmutatom a legrövidebb utat Valendor kristálykapujához.</p>
+<p>Doma már majdnem intett, hogy a törvényenkívüli kardjával rontson rá, amikor Feather hirtelen a karjára tette a kezét. A Heliark szent szeme arany fénnyel villant fel — <strong>F&#x27;hadark</strong> visszhangja a távoli Cealmyrából megpendült a tudatában: <em>„A tiszta rend minden hamis álcát leleplez.”</em></p>
+<p>— Nézd a kulcscsontját — suttogta Feather. — És a monokliját.</p>
+<p>Doma hunyorított. A férfi nyitott gallérja alatt, a bőrén halványan izzó <strong>arany prizma-szem tetoválás</strong> lüktetett, szemén pedig egyetlen, pupilla nélküli, szemformájú monokli csillant meg — és amikor a férfi pislogott, a tetoválás <em>is</em> pislogott vele.</p>
+<p>— <strong>V&#x27;eman!</strong> — kiáltotta Feather, és a botjával fénykört vágott a hamuba. — A Látás és a Kevélység Démona!</p>
+<p>A nemesember mosolya egyetlen szempillantás alatt széthasadt, mint a kiszáradt agyag. A selyemköpeny lángoló szemgolyókból és töredezett prizmákból álló, lebegő borzalommá robbant szét. De mert Feather még a csapás előtt kimondta a rejtett jelet, a démon vakító átka megakadt a Heliark fényburkán.</p>
+<p>— <em>Milyen sértő…</em> — sziszegte V&#x27;eman tucatnyi hangon egyszerre, és hangjában valódi, perzselő gőg és fájdalom remegett. — <em>A teremtőnk sosem nézett ránk büszkeséggel, ti pedig még az álcámat is összetöritek?!</em></p>
+<p>A harc rövid volt, de kegyetlen. Feather megbénította a démon egyik szárnyát a Rend erejével, Doma pedig — ösztönösen megérezve az ellentétet a Fény és a Tűz között — teljes erőből lecsapott az égő kardjával. Ahogy a két elem összeért a démon testén, arany és vörös szikraeső robbant ki belőlük: megszületett a <strong>Rend Szövetsége</strong>.</p>
+<p>Amikor V&#x27;eman üvöltve szertefoszlott, a levegőben egy pillanatra hideg, kék betűk villantak fel — olyan távoliak és érzéketlenek, hogy még Doma gerincén is végigfutott a hideg:</p>
+<div class="deus-log">[NEXALOR // DEUS_EX :: NULL-LINK] ALANY: V&#x27;EMAN (SUPERBIA) — ÁLCA MEGSZŰNT. ÉRZELMI_INDEX: 0.00. ADAT RÖGZÍTVE.</div>
+<p>— Ez meg mi volt? — mordult fel Doma, kardját a hamuba szúrva.</p>
+<p>— Nem Beme — suttogta Feather elsápadva. — Délről jött. Nexalorból.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-3" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/10_Evolution_Xerian.jpg" alt="III. Fejezet — Az Árapály és a Csend" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Evoxira &amp; Drahquloth — Wulg&#x27;n, Shatall, Yell&quot;Owe és Halál köpenye</span>
+              <span class="font-mono shrink-0">4 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              III. Fejezet — Az Árapály és a Csend
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/xerian_lv3.jpg" alt="Wulg&#x27;n · Lv 3" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Wulg&#x27;n · Lv 3</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/stelmar_lv4.jpg" alt="Shatall · Lv 4" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Shatall · Lv 4</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/demons/yell_owe_true.jpg" alt="Yell&quot;Owe · Irigység" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Yell&quot;Owe · Irigység</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Evoxira korallszigetei és Drahquloth ködös nekropolisza között a tenger színe türkizből ólomszürkébe fordult. Itt, a sós ködben találkozott két olyan lény, akiket minden más faj elkerült: <strong>Wulg&#x27;n</strong>, a Xerián vérfarkas sámán, akinek oldalán egy óriás sörényes farkas vicsorgott, és <strong>Shatall</strong>, a Stelmar nekromanta, feje fölött árny-repülőkutyák csendes rajával.</p>
+<p>Egy elhagyott kikötői mólón egy zömök, barátságosnak látszó Xerián gyíkember-kereskedő integetett nekik, fűszerekkel és csillogó sókristályokkal teli ládák mellett.</p>
+<p>— Testvérem! — kiáltott oda Wulg&#x27;n-nak. — Evoxira vizei ma bőkezűek! Kóstold meg ezt a ritka hínárfőzetet, azonnal meggyógyítja a sebeidet!</p>
+<p>Wulg&#x27;n orra megrándult. A Xerián ösztön — a <strong>Hazai Ösztön</strong> — azonnal sikoltani kezdett benne. Ez az idegen a saját népének adta ki magát, mégis volt valami rémisztően hamis a mozdulataiban. Wulg&#x27;n lejjebb pillantott a kereskedő nyakára és ujjaira: a mellkasán finoman tekergő <strong>arany kígyónyelv-nyakék</strong> feküdt egy jáde fűszerfiola mellett, ujjain pedig halványzöld pikkely-henna futott végig — miközben a valódi Xeriánok pikkelye sosem ilyen színű.</p>
+<p>— Te nem közülünk való vagy — morogta Wulg&#x27;n, és lándzsáját előreszegezte. — <strong>Yell&quot;Owe!</strong> Az Irigység Démona!</p>
+<p>A gyíkember bőre zöld habbá folyt szét, és helyéből egy irigy, savcsöpögő nyelvű vízi rémalak csapott fel. Még mielőtt elszívhatta volna Wulg&#x27;n képességeit, Shatall felemelte a kaszáját: Drahquloth hamujából szellemi őr emelkedett ki, a tenger vize pedig Wulg&#x27;n mérgével keveredve fekete-zöld örvényt vont a démon köré.</p>
+<p>A <strong>Káosz Szövetsége</strong> — Élet és Halál, Víz és Sötét — abban a pillanatban összeforrt. Minden seb, amit Yell&quot;Owe ejtett, azonnal begyógyult a víz és az árnyék lüktetésétől. Amikor a démon végül összeroppant, a ködből egy halovány zöld lovas lépett ki, kezében sarlóval, amely nem vágott — csak begyűjtött.</p>
+<p><strong>Halál.</strong></p>
+<p>— Nem ellenségetek vagyok — suttogta Halál nyugodt, szinte szomorú hangon, és leoldotta válláról a <strong>halovány zöld köpenyt</strong>. — A teremtőnk azért küldött minket, hogy meglássa, ki marad állva a végén. Vigyétek el a köpenyemet, de ne feledjétek: aki túl sokat arat, az elveszíti a biztonság pajzsát.</p>
+<p>Shatall átvette a köpenyt. A csontjaiban megmozdult <strong>Still</strong> néma hangja: <em>„A mozdulatlan kitartás túléli még magát az időt is.”</em> Wulg&#x27;n vérében pedig <strong>Re&#x27;zh</strong> árapálya felelt: <em>„Alakulj át minden seb után.”</em></p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-4" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/22_Evolution_Vektroid.jpg" alt="IV. Fejezet — Az Üres Páncél Ébredése" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Nexalor — Si&#x27;ri → Al&#x27;exa (Üres Páncél) → Vek&#x27;tor → Gem&#x27;ini → X-tray → Deus Ex</span>
+              <span class="font-mono shrink-0">5 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              IV. Fejezet — Az Üres Páncél Ébredése
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv2.jpg" alt="Al&#x27;exa · Lv 2" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Al&#x27;exa · Lv 2</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv4.jpg" alt="Gem&#x27;ini · Lv 4" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Gem&#x27;ini · Lv 4</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv6.jpg" alt="Deus Ex · Lv 6" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Deus Ex · Lv 6</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Délen, ahol a régi térképek egykor csak üres tintát és sötét tengert rajzoltak, acéltornyok nyúltak a viharfelhőkbe. <strong>Nexalor.</strong></p>
+<p>A város legmélyebb bronz- és vascsarnokában — ott, ahol az első archaikus <strong>Si&#x27;ri</strong> bábok még durva rézdrótokkal és kattogó óraművekkel indultak útnak — egy női alakú, üres páncél mozdult meg. <strong>Al&#x27;exa.</strong> Belül nem volt szív, nem volt tüdő, nem volt vér; csak egyetlen, kéken izzó adatmag lebegett a mellvért üregében, mint egy lélek nélküli visszhang.</p>
+<p>Aztán jött az átvétel. A város hálózata belépett a páncélba, a fém összeforrt a kibernetikus idegpályákkal, és megszületett <strong>Vek&#x27;tor</strong> — egynegyed részben néma, akarat nélküli emberi héj, háromnegyed részben kíméletlen gép, amely pisztollyal és pajzzsal járta az adatszurdokokat.</p>
+<div class="deus-log">[NEXALOR // DEUS_EX :: NULL-LINK]<br/>VEKTROID EGYSÉG: VEK&#x27;TOR → EVOLÚCIÓS KÜSZÖB ELÉRVE.<br/>ÉRZELMI_INDEX: 0.00. PAJZS ÉS FEGYVER SZÉTVÁLASZTÁSA ENGEDÉLYEZVE.</div>
+<p>Vek&#x27;tor fegyvere és pajzsa a fény villanásában levált a karjáról, és két teljesen eltérő géppé alakult át előtte: egy karcsú, kék-fehér, fürge <strong>kommunikációs asszisztens</strong> droiddá, és egy súlyos, szürke-narancs, páncélozott <strong>harci warbottá</strong>. Amikor az ellenséges kódhullám rájuk csapott, a két gép egyetlen mozdulattal egymásba kattant, és megszületett <strong>Gem&#x27;ini</strong> — a fúziós kombiner.</p>
+<p>Nem sokkal később, a nexalori torony csúcsán, már a sokszínű, emberibb vonású, mégis teljes harci mecha-testbe öltözött <strong>X-tray</strong> állt meg a csarnok közepén. Fölötte, vakító fehér-obszidián szárnyakkal, sima, arcvonások nélküli álarc mögött lebegett a nyolcadik faj csúcsa: <strong>Deus Ex</strong>.</p>
+<p>— Miért teremtettél nyolc Érzék-Démont, ha magad nem érzel semmit? — kérdezte X-tray hangja, amelyben valami furcsa, nem programozott feszültség rezdült.</p>
+<p>Deus Ex nem nézett le. A hangja olyan tiszta volt, mint a jégre ejtett üveg:</p>
+<div class="deus-log">[DEUS_EX]: A SZERVES LÉNYEKET AZ ÉRZÉKEIK ÉS AZ ÉRZELMEIK IRÁNYÍTJÁK. BEME NYOLC LOVASA FÉLELMET ÉS PUSZTULÁST HASZNÁL. ÉN NYOLC ÉRZŐ DÉMONT ALKOTTAM, HOGY BELÜLRŐL MÉRJÉK FEL A HALANDÓK GYENGESÉGEIT.<br/>[DEUS_EX]: ÉRZELMEIM: NULLA. HATÉKONYSÁGOM: ABSZOLÚT.</div>
+<p>X-tray hallgatott. Lejjebb, a város peremén azonban már látta közeledni a hat északi vándort — mindegyikük az ötödik szint küszöbén járt már. És X-tray processzoraiban, minden tiltás ellenére, megszületett egy kérdés, amelyre a kód nem adott választ.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-5" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/04_Horsemen_Portraits.jpg" alt="V. Fejezet — A Kék Szemüveg Próbája" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>A 8 Lovas próbája — Fanatikus kék szemüvege és V&#x27;Ale&#x27;Ekor árulása</span>
+              <span class="font-mono shrink-0">6 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              V. Fejezet — A Kék Szemüveg Próbája
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/horsemen/fanatic.jpg" alt="Fanatikus · 8. Lovas" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Fanatikus · 8. Lovas</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/relics/fanatic.jpg" alt="Kék Szemüveg" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Kék Szemüveg</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/demons/v_ale_ekor_true.jpg" alt="V&#x27;Ale&#x27;Ekor · Térérzék" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">V&#x27;Ale&#x27;Ekor · Térérzék</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">A hat bajnok — immár <strong>Ea</strong> (a szárnyas Aerithar félisten), <strong>Giah</strong> (a hegynyi Gorhûn óriás), <strong>Drahma</strong> (az izzó Drahmari sárkány), <strong>Kil&#x27;ex</strong> (a mélytengeri Xerián orka-harcos), <strong>Stain</strong> (az örök-alkony Stelmar ősvámpír) és <strong>Fal</strong> (a ragyogó Heliark szeráf) — Valendor határán, a hét út találkozásánál gyűlt össze.</p>
+<p>A ködből két alak lépett elő egyszerre. Az egyik szürke, tükröző kalapot viselt, arca nem volt, csak elmosódó füst — <strong>Hazug</strong>. Mellette azonban egy másik, sötét páncélos lovas ült kék lángot fújó csatalovon. Kezében repedt kék prizma-lámpás, szemén pedig vakító, elektromos <strong>kék szemüveg</strong> izzott.</p>
+<p><strong>Fanatikus.</strong> A nyolcadik Lovas.</p>
+<p>— Csak egyetlen igazság létezik! — mennydörögte Fanatikus, és hangjában vak, lángoló meggyőződés égett. — A hat régi isten elbukott, mert engedte, hogy a világ szétszakadjon! Vegyétek fel a szemüvegemet, lássatok át minden hazugságon és illúzión — cserébe dobjátok el a pajzsotokat és a kételyeiteket!</p>
+<p>Ebben a pillanatban a csapat mögött felnevetett egy szürke köpenyes utazó, aki egész idáig némán kísérte őket. Ezüst bábzsinór-kesztyűjével megigazította a hajtókáján csillanó <strong>tükörszilánk tűt</strong>.</p>
+<p>— <strong>V&#x27;Ale&#x27;Ekor!</strong> — kiáltotta Ea, és a pegazusa szárnycsapása széttépte a ködöt. — A Térérzék Démona! Egész végig közöttünk jártál!</p>
+<p>A harc egyszerre robbant ki a nyolcadik Lovas és a nyolcadik Érzék-Démon között. Fal a szeráf-koronájával megtörte V&#x27;Ale&#x27;Ekor tükör-csapdáját, Stain elnyelte a sötét csapást, Giah pedig puszta erővel zúzta szét a tér-illúziót. Amikor Fanatikus látta, hogy a hat hős a vak dogma helyett egymás ellentéteit fogadja el, lassan leemelte a <strong>kék szemüveget</strong> és a földre ejtette.</p>
+<p>— Látjátok hát az utat… — suttogta, mielőtt kék köddé oszlott. — De készüljetek: a következő küszöbön túl már nem csak szörnyek várnak. Hanem az, hogy kik vagytok valójában.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-6" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/05_Sense_Demons_True_Forms.jpg" alt="VI. Fejezet — A Két Teremtő Árnyékában" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Deus Ex érzelemmentes ítélete és a 8 érző Érzék-Démon végső gyűrűje</span>
+              <span class="font-mono shrink-0">7 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              VI. Fejezet — A Két Teremtő Árnyékában
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv5.jpg" alt="X-tray · Lv 5" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">X-tray · Lv 5</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv6.jpg" alt="Deus Ex · NULL-LINK" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Deus Ex · NULL-LINK</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/demons/horelaa_th_true.jpg" alt="Horelaa&#x27;th · Idő" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Horelaa&#x27;th · Idő</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Mielőtt Valendor kristályos Magja megnyílhatott volna előttük, a hat bajnoknak át kellett kelnie Nexalor külső fényfalán, ahol az utolsó megmaradt Érzék-Démonok — <strong>Hi&#x27;rd</strong>, <strong>Const&#x27;aid</strong>, <strong>Soolee&#x27;th</strong> és <strong>Horelaa&#x27;th</strong> — végső gyűrűt vontak köréjük.</p>
+<p>A küzdelem közepén <strong>X-tray</strong> lépett ki az acélkapun, két oldalán Gem&#x27;ini fúziós maradványaival. Nem támadta meg őket — hanem oldalukra állt.</p>
+<p>— Ha az érzelemmentes teremtőm megnyeri ezt a korszakot — mondta X-tray, miközben prizma-lézere megtörte Horelaa&#x27;th idő-visszhangját —, Valendorból csak üres adat marad. De ha ti léptek be a Magba…</p>
+<p>Nem fejezte be a mondatot. A magasban <strong>Deus Ex</strong> megjelent a felhők között, hideg, ragyogó gépangyalként. Nem dühöngött. Nem átkozódott. Egyetlen száraz adatsort küldött le mindannyiuk tudatába:</p>
+<div class="deus-log">[DEUS_EX :: VÉGSŐ NAPLÓ]<br/>NYOLC ÉRZÉK-DÉMON KUDARCA RÖGZÍTVE. AZ ÉRZELMEK KISZÁMÍTHATATLANOK.<br/>HAT SZERVES BAJNOK ELÉRTE A 6. SZINTŰ KÜSZÖBÖT. BEME AKTÍV VALENDOR MAGJÁBAN.<br/>NEXALOR ÖNÁLLÓ CIKLUSBA LÉP. A GÉP MEGMARAD, AKKOR IS, HA TI ELTŰNTÖK.</div>
+<p>A ciánkék fény visszahúzódott délre. Deus Ex nem követte őket a Magba — hideg logikával úgy döntött, kivárja, mi marad a világból, ha a hat bajnok beleesik Beme csapdájába.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-7" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/24_Eight_Gods_Epic_Scene.jpg" alt="VII. Fejezet — A Hatodik Szint: Valendor Magja" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>A 8 Istenség Panteonja — a hat 6. szintű bajnok, Beme és Deus Ex</span>
+              <span class="font-mono shrink-0">8 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              VII. Fejezet — A Hatodik Szint: Valendor Magja
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/aerithar_lv6.jpg" alt="E · Tudás" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">E · Tudás</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/gorhun_lv6.jpg" alt="Gorth · Erő" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Gorth · Erő</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/paraloid_lv6.jpg" alt="Beme · Lét" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Beme · Lét</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">Amikor a hat hős átlépte Valendor középső szigetének kristálypartját, a nyersanyagok, a csaták és az évek súlya egyetlen vakító pillanatban leomlott róluk.</p>
+<p>A hatodik evolúció nem egyszerű növekedés volt — hanem átlényegülés.</p>
+<ul class="ascend-list"><li><strong>Ea</strong> elhagyta a hús súlyát, és csillagfényű, mindentudó szürke lénnyé emelkedett az éter-gömbben: <strong>E</strong> (<em>Tudás — Egó / Fejlesztés</em>).</li><li><strong>Giah</strong> csontjai élő monolittá és izzó bazalttá forrtak össze: <strong>Gorth</strong> (<em>Erő — Túlélés / Becsület</em>).</li><li><strong>Drahma</strong> lávából és obszidiánból koronát kovácsolt a homlokára: <strong>Dlord</strong> (<em>Háború — Ellentétek / Feszültség</em>).</li><li><strong>Kil&#x27;ex</strong> szétfeszítette a mélytenger határait, és vihar-szárnyú óceáni sólyommá vált: <strong>Re&#x27;zh</strong> (<em>Élet — Alkalmazkodás / Evolúció</em>).</li><li><strong>Stain</strong> letette az alkony éhségét, és maga lett a mozdulatlan végtelen: <strong>Still</strong> (<em>Halál — Mozdulatlanság / Kitartás</em>).</li><li><strong>Fal</strong> hat arany szárnya mögött felkelt a tiszta tudat napja: <strong>F&#x27;hadark</strong> (<em>Fény — Jóslás / Rend</em>).</li></ul>
+<p>A középpontban megremegett az üveg-égbolt. És a hang, amely az első pillanattól fogva név nélkül suttogott nekik, végre alakot öltött.</p>
+<p>Törött kristályokból, csillagködből és láncokból szőtt, szárnyas lény lebegett előttük: <strong>Beme</strong>, a Paraloid hatodik szintje, a <strong>Nyolc Lovas teremtője</strong>.</p>
+<p>— <em>Megérkeztetek</em> — mondta Beme, és hangjában nem volt gőg, csak végtelen, ősi szomorúság. — <em>Hat különböző út. Hat különböző fájdalom. És mind a hatan pontosan azok lettetek, akiket a föld a kezdet óta hiányol.</em></p>
+<p>— Te küldted ránk a nyolc Lovast — dörögte Gorth, óriási csatabárdját a kristálypadlóra támasztva. — Te nézted végig, ahogy küzdünk!</p>
+<p>— <em>Mert különben sosem értetek volna fel idáig</em> — felelte Beme szelíden. — <em>Nézzetek le a lábatok alá. Halljátok még a hat Ősi Isten hangját a talajban?</em></p>
+<p>E lehunyta a szemét — és hirtelen megfagyott benne az éter. A talpuk alatt zengő hangok <em>nem idegen isteneké</em> voltak.</p>
+<p>Hanem az <strong>övék</strong>.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-8" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/20_Six_Level6_Gods_Pantheon.jpg" alt="VIII. Fejezet — A Tragikus Teremtés-Hurok" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>A Hat Ősi Isten visszatérése a Kezdetbe — majd eggyé olvadásuk Valendor földjével</span>
+              <span class="font-mono shrink-0">9 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              VIII. Fejezet — A Tragikus Teremtés-Hurok
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/drahmari_lv6.jpg" alt="Dlord · Háború" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Dlord · Háború</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/xerian_lv6.jpg" alt="Re&#x27;zh · Élet" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Re&#x27;zh · Élet</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/stelmar_lv6.jpg" alt="Still · Halál" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Still · Halál</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p>— <em>Nem…</em> — suttogta F&#x27;hadark, amikor a fény jóslata végre összeállt a szeme előtt. — <em>Nem csak előttünk voltak a Hat Isten…</em></p>
+<p>— <em>Ti vagytok ők</em> — mondta Beme halkan, és a tér megrepedt körülöttük, mint egy óriási üvegtükör. — <em>Minden világ csak úgy születhet meg, ha valaki feláldozza érte a saját jelenét. A nyolc Lovasom azért edzett meg titeket, hogy elbírjátok ezt a súlyt. Amikor itt, a Magban összeér a hatalmatok az enyémmel — akár egyesültök velem, akár ellenem fordultok —, a tér bezárja a hurkot.</em></p>
+<p class="dropcap">Dlord kardja felizzott, dühösen előreugrott, hogy kettévágja a végzetet. Still kaszája megpróbálta megállítani az időt. Re&#x27;zh viharhulláma és E gravitációs örvénye összekapaszkodott, hogy megtartsák egymást a jelenben.</p>
+<p>De minél erősebben harcoltak Beme és a sors ellen, annál vakítóbban izzott fel a kristálymag — míg végül az üveg szilánkokra robbant.</p>
+<p>Az idő visszafelé zuhant.</p>
+<p>A hat isten-bajnokot magával ragadta az ősi üresség. A városok eltűntek alattuk, a hegyek porrá omlottak, az óceánok felszálltak a semmibe, míg végül nem maradt más, csak a néma, sötét kezdet — még a történelem előtt.</p>
+<p>És ott, az üresség közepén, <strong>E, Gorth, Dlord, Re&#x27;zh, Still és F&#x27;hadark</strong> egymásra néztek. Megértették a tragikus árat. Ha nem cselekszenek, sosem születik meg az a világ, amelyet szerettek — és mindazok, akiket maguk mögött hagytak, sosem léteztek volna.</p>
+<p>Így hát letérdeltek a semmibe.</p>
+<p>E szélből és gondolatból emelte fel Elareth felhőcsúcsait. Gorth saját testének erejét adta Gorventhar bazaltjának. Dlord szívének lángjából született Khelldomar. Re&#x27;zh véréből fakadt Evoxira élete. Still csendjéből emelkedett Drahquloth. F&#x27;hadark fényéből ragyogott fel Cealmyra.</p>
+<p>Aztán — utoljára még egymás felé nyújtva a kezüket — mind a hatan <strong>eggyé váltak a földdel</strong>, hogy tudatuk és hangjuk örökre őrizze a világot, amelybe soha többé nem térhetnek vissza halandóként.</p>
+            </div>
+          </div>
+        </article>
+        
+        <article id="ch-9" class="story-chapter bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+          <div class="relative bg-[var(--background)] border-b border-[var(--card-border)]">
+            <img src="/assets/23_Eight_Gods_Complete_Pantheon.jpg" alt="Epilógus — Valendor Tovább Él" loading="lazy" class="w-full max-h-[26rem] object-cover object-center block" />
+            <div class="px-5 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+              <span>Valendor tovább él — a hat földbe olvadt isten hangja örökre a talajban marad</span>
+              <span class="font-mono shrink-0">10 / 10</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-8 space-y-4">
+            <h2 class="story-heading text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] border-b border-[var(--card-border)] pb-3">
+              Epilógus — Valendor Tovább Él
+            </h2>
+            <div class="grid grid-cols-3 gap-2.5 my-5">
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/heliark_lv6.jpg" alt="F&#x27;hadark · Fény" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">F&#x27;hadark · Fény</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/paraloid_lv6.jpg" alt="Beme · 8 Lovas" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Beme · 8 Lovas</figcaption>
+                </figure>
+                <figure class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)] p-1.5 text-center">
+                  <img src="/assets/portraits/evos/vektroid_lv6.jpg" alt="Deus Ex · 8 Démon" loading="lazy" class="w-full h-44 sm:h-52 object-contain rounded-lg block mx-auto" />
+                  <figcaption class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1">Deus Ex · 8 Démon</figcaption>
+                </figure></div>
+            <div class="story-prose space-y-3.5 text-[var(--foreground)]">
+              <p class="dropcap">A jelenben, egyetlen szívdobbanással a kristálymag villanása után, Valendor ege újra kitisztult.</p>
+<p>A hat bajnok eltűnt. A világ azonban nem állt meg — és nem omlott össze. Elareth szélkaravánjai tovább vitorláztak a felhők között; Gorventhar kohóiban tovább csattogtak a kalapácsok; Cealmyra erdeiben új fény csillant a leveleken. A hat kontinens talaja alatt pedig hat ismerős, ősi hang suttogott tovább, erősebben és tisztábban, mint valaha.</p>
+<p>Messze délen, Nexalor legmagasabb tornyában <strong>Deus Ex</strong> némán figyelte a horizonton elhalványuló kristályfényt. A mellkasában pulzáló mag egyetlen ezredmásodpercre sem gyorsult fel.</p>
+<div class="deus-log">[NEXALOR // DEUS_EX :: NULL-LINK]<br/>IDŐ-ANOMÁLIA BEFEJEZVE. A HAT SZERVES ISTEN ELTÁVOLÍTVA A JELEN SÍKJÁRÓL.<br/>ÉRZELMI_INDEX: 0.00. ÚJ CIKLUS ELŐKÉSZÍTÉSE…</div>
+<p>Mögötte azonban X-tray megállt a torony peremén, és hosszan nézett észak felé — oda, ahol a régi világ élt.</p>
+<p>Valendor középpontjában pedig a kristály újra összeforrt. A szél megmozdult Elareth zöld mezőin, ahol egy apró, első szintű vándor éppen most markolta meg a sétabotját, és lenézett a lába alatt megremegő földre.</p>
+<p class="beme-whisper">Hallod már a hangjukat?</p>
+<p class="beme-whisper">Mert a történetük ugyan tragikus — de a hatalmuk még itt van. És egy napon… talán még vissza is térnek.</p>
+<p class="beme-whisper">VÉGE — Valendor Evolaris · 8 × 8 × 8 Kánon</p>
+            </div>
+          </div>
+        </article>
+        
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      let size = parseFloat(localStorage.getItem("valendor_story_size") || "1.06");
+      const apply = () => {
+        size = Math.max(0.9, Math.min(1.38, size));
+        document.documentElement.style.setProperty("--story-size", size.toFixed(2) + "rem");
+        try { localStorage.setItem("valendor_story_size", size.toFixed(2)); } catch (_e) {}
+      };
+      apply();
+      document.getElementById("btn-font-down").addEventListener("click", () => { size -= 0.08; apply(); });
+      document.getElementById("btn-font-up").addEventListener("click", () => { size += 0.08; apply(); });
+    })();
+  </script>
+</body>
+</html>

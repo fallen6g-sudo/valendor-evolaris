@@ -39,7 +39,7 @@ const EXPECTED_ASSETS = [
   '24_Eight_Gods_Epic_Scene.jpg',
 ];
 
-const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html'];
+const HTML_PAGES = ['index.html', 'explorer.html', 'play.html', 'tabletop.html', 'pitch.html', 'encyclopedia.html', 'story.html'];
 
 function extractInlineScripts(html) {
   const scripts = [];
@@ -592,6 +592,9 @@ async function testExpressServerRoutes() {
       { path: '/play', type: 'text/html', contains: 'btn-ambient' },
       { path: '/tabletop', type: 'text/html', contains: 'btn-card-art' },
       { path: '/pitch', type: 'text/html', contains: 'pitch-root' },
+      { path: '/story', type: 'text/html', contains: 'story-root' },
+      { path: '/api/story/pdf', type: 'application/pdf' },
+      { path: '/api/story/md', type: 'text/markdown', contains: 'A Földbe Olvadt Istenek Krónikája' },
       { path: '/encyclopedia', type: 'text/html', contains: 'Offline Illustrated Encyclopedia' },
       { path: '/api/encyclopedia/download', type: 'text/html', contains: 'data:image/jpeg;base64,' },
       { path: '/api/tabletop/rulebook-pdf?lang=hun', type: 'application/pdf' },

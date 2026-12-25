@@ -27,6 +27,7 @@
       </a>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <a href="/play" id="nav-play" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"></a>
+        <a href="/story" id="nav-story" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--primary)] text-[var(--secondary-foreground)] hover:opacity-90 font-semibold"></a>
         <a href="/explorer" id="nav-explorer" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         <a href="/tabletop" id="nav-tabletop" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         <a href="/pitch" id="nav-pitch" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
@@ -42,7 +43,7 @@
 
   <!-- Hero Section with Valendor World Map -->
   <section class="relative overflow-hidden border-b border-[var(--border)]">
-    <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris — The Seven Realms" class="w-full h-72 sm:h-96 object-cover object-center block" />
+    <img src="/assets/01_Valendor_World_Map.jpg" alt="Valendor Evolaris — The Eight Realms" class="w-full h-72 sm:h-96 object-cover object-center block" />
     <div class="hero-overlay absolute inset-0 flex items-end">
       <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 pb-6 sm:pb-8 space-y-2.5">
         <div id="hero-kicker" class="text-xs font-semibold uppercase tracking-widest" style="color:var(--primary)"></div>
@@ -50,6 +51,7 @@
         <p id="hero-desc" class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl leading-relaxed"></p>
         <div class="flex flex-wrap gap-2 pt-1">
           <a href="/play" id="cta-play" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"></a>
+          <a href="/story" id="cta-story" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] border border-[var(--primary)] text-[var(--secondary-foreground)] hover:opacity-90"></a>
           <a href="/explorer" id="cta-explorer" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
           <a href="#art-bible" id="cta-art" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"></a>
         </div>
@@ -64,7 +66,7 @@
     <!-- Hall of Champions Preview Widget -->
     <section id="champions-widget" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5"></section>
 
-    <!-- 14-Sheet Visual Art Bible Gallery -->
+    <!-- 24-Sheet Visual Art Bible Gallery -->
     <section id="art-bible" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -84,7 +86,9 @@
         <p id="ref-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
-        <a href="/encyclopedia" id="link-enc" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold"></a>
+        <a href="/story" id="link-story" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold"></a>
+        <a href="/api/story/pdf" id="link-story-pdf" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--primary)] text-[var(--secondary-foreground)] hover:opacity-90 font-semibold"></a>
+        <a href="/encyclopedia" id="link-enc" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-semibold"></a>
         <a href="/api/encyclopedia/download" id="link-enc-dl" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/gdd" target="_blank" id="link-gdd" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
         <a href="/api/balance" target="_blank" id="link-balance" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium"></a>
@@ -146,6 +150,7 @@
     const COPY = {
       hun: {
         navPlay: "Játék indítása",
+        navStory: "📖 Regény",
         navExplorer: "Lore Kódex",
         navTabletop: "Asztali Készlet (A4)",
         navPitch: "Pitch Deck",
@@ -153,6 +158,7 @@
         heroKicker: "8 Faj (48 Evolúció) · 8 Érzék-Démon · 8 Lovas · 29 Fauna",
         heroDesc: "Hibrid világfelfedező és kártyavezérelt RPG univerzum: a 6 földbe olvadt Isten, Beme (a 8 Lovas teremtője) és az érzelemmentes Deus Ex (a 8 Érzék-Démon teremtője) kozmikus küzdelme a tragikus Teremtés-Hurokban.",
         ctaPlay: "Játszható Prototípus indítása →",
+        ctaStory: "📖 Illusztrált Regény olvasása",
         ctaExplorer: "Kétnyelvű Kódex böngészése",
         ctaArt: "24 Lapos Art Biblia",
         themeLight: "Világos mód",
@@ -160,7 +166,7 @@
         modules: [
           { href: "/play", badge: "RPG Prototípus", title: "Játszható Vertikális Szelet", desc: "8 játszható faj (köztük Vektroid), 48 aláíró lap, 8 Lovas relikvia (Fanatikus kék Szemüveg), birodalmi zene, illusztrált fauna harcok és 6. szintű Teremtés-Hurok végjáték." },
           { href: "/explorer", badge: "Interaktív Kódex", title: "Lore & Statisztika Kódex", desc: "Mester Háttértörténet, 8 birodalmas térkép, 117 tiszta portré (48 evolúció + 24 démon + 16 lovas/relikvia + 29 fauna), Isteni Szférák és hátasok." },
-          { href: "/tabletop", badge: "Nyomtatható A4", title: "191-Elemes Asztali Doboz", desc: "Borító & Mester Háttértörténet Füzet, 2 oldalas Világtérkép, 8 faji tábla, 48 evolúciós + 48 faji akciólap, 29 fauna lap, 8 Lovas relikvia & 8 démon." },
+          { href: "/tabletop", badge: "Nyomtatható A4", title: "199-Elemes Asztali Doboz", desc: "Borító & 4 oldalas Hivatalos Szabálykönyv PDF, 2 oldalas Világtérkép, 8 faji tábla, 48 evolúciós + 48 faji lap, 29 fauna, 8 Lovas relikvia, 8 démon & 40 zseton." },
           { href: "/pitch", badge: "10 Dia · HUN/ENG", title: "Stúdió Pitch Deck", desc: "Interaktív kétnyelvű prezentáció kiadóknak & partnereknek a 8×8×8 világképpel, 24-lapos Art Bibliával és 3 220 csatás balance telemetriával." },
         ],
         artHeading: "Vizuális Art Biblia (24 Koncepciólap)",
@@ -168,6 +174,8 @@
         filters: { all: "Összes (24)", world: "Világ, Istenek, Lovasok & Démonok (11)", evos: "8 Faji Evolúciós Sor (8)", fauna: "29 Őshonos Fauna (5)" },
         refTitle: "Világadatok & Offline Kiadványok",
         refSub: "Minden rendszer ugyanabból a kétnyelvű Valendor Evolaris 8×8×8 adatbázisból építkezik.",
+        linkStory: "📖 Regény megnyitása",
+        linkStoryPdf: "📥 Illusztrált Regény PDF (11 oldal)",
         linkEnc: "📖 Enciklopédia megnyitása",
         linkEncDl: "Offline HTML letöltése",
         linkGdd: "GDD & Háttértörténet (MD)",
@@ -178,6 +186,7 @@
       },
       eng: {
         navPlay: "Play Prototype",
+        navStory: "📖 Novel (HUN)",
         navExplorer: "Lore Codex",
         navTabletop: "Tabletop Kit (A4)",
         navPitch: "Pitch Deck",
@@ -185,6 +194,7 @@
         heroKicker: "8 Races (48 Evolutions) · 8 Sense-Demons · 8 Horsemen · 29 Fauna",
         heroDesc: "A hybrid realm-exploration and card-driven RPG universe: six earth-merged Gods, Beme (creator of the 8 Horsemen), and emotionless Deus Ex (creator of the 8 Sense-Demons) locked in the tragic Creation Loop.",
         ctaPlay: "Launch Playable Prototype →",
+        ctaStory: "📖 Read Illustrated Novel",
         ctaExplorer: "Browse Bilingual Codex",
         ctaArt: "24-Sheet Art Bible",
         themeLight: "Parchment Mode",
@@ -200,6 +210,8 @@
         filters: { all: "All (24)", world: "World, Gods, Horsemen & Demons (11)", evos: "8 Race Evolution Lineups (8)", fauna: "29 Canonical Fauna (5)" },
         refTitle: "World Data & Offline Exports",
         refSub: "Every view is powered by the unified bilingual 8×8×8 Valendor Evolaris specification.",
+        linkStory: "📖 Open Novel",
+        linkStoryPdf: "📥 Illustrated Novel PDF (11 pp.)",
         linkEnc: "📖 Open Encyclopedia",
         linkEncDl: "Download Offline HTML",
         linkGdd: "Full GDD & Lore (MD)",
@@ -390,6 +402,7 @@
       document.documentElement.classList.toggle("light", state.light);
 
       document.getElementById("nav-play").textContent = c.navPlay;
+      document.getElementById("nav-story").textContent = c.navStory;
       document.getElementById("nav-explorer").textContent = c.navExplorer;
       document.getElementById("nav-tabletop").textContent = c.navTabletop;
       document.getElementById("nav-pitch").textContent = c.navPitch;
@@ -404,6 +417,7 @@
       document.getElementById("hero-kicker").textContent = c.heroKicker;
       document.getElementById("hero-desc").textContent = c.heroDesc;
       document.getElementById("cta-play").textContent = c.ctaPlay;
+      document.getElementById("cta-story").textContent = c.ctaStory;
       document.getElementById("cta-explorer").textContent = c.ctaExplorer;
       document.getElementById("cta-art").textContent = c.ctaArt;
 
@@ -454,6 +468,8 @@
 
       document.getElementById("ref-title").textContent = c.refTitle;
       document.getElementById("ref-sub").textContent = c.refSub;
+      document.getElementById("link-story").textContent = c.linkStory;
+      document.getElementById("link-story-pdf").textContent = c.linkStoryPdf;
       document.getElementById("link-enc").textContent = c.linkEnc;
       document.getElementById("link-enc-dl").textContent = c.linkEncDl;
       document.getElementById("link-gdd").textContent = c.linkGdd;
