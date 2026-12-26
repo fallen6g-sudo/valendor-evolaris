@@ -623,6 +623,11 @@ async function testExpressServerRoutes() {
       { path: '/assets/portraits/demons/v_eman_other.jpg', type: 'image/jpeg' },
       { path: '/assets/portraits/horsemen/fanatic.jpg', type: 'image/jpeg' },
       { path: '/assets/portraits/relics/fanatic.jpg', type: 'image/jpeg' },
+      { path: '/glb-studio.js', type: 'javascript', contains: 'createGlbStudio' },
+      { path: '/assets/models/manifest.json', type: 'application/json', contains: '"slots"' },
+      { path: '/assets/source3d/drahmari_lv6.jpg', type: 'image/jpeg' },
+      { path: '/api/3d/source-image/vektroid_lv1', type: 'image/jpeg' },
+      { path: '/api/3d/source-pack', type: 'application/zip' },
     ];
 
     for (const c of checks) {

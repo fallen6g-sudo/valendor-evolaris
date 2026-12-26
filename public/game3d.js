@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { buildDetailedHeroMesh, buildDetailedEnemyMesh } from '/characters3d.js';
-import { createUltraGraphics, createRealmSurfaceMaterial, createSkyscraperWindowMaterial, loadCustomGlbHero } from '/graphics3d.js';
+import { createUltraGraphics, createRealmSurfaceMaterial, createSkyscraperWindowMaterial } from '/graphics3d.js';
+import { createGlbStudio, inferSlotFromFilename } from '/glb-studio.js';
+
+const glbStudio = createGlbStudio();
 
 /* ============================================================================
    VALENDOR EVOLARIS 3D — THIRD-PERSON ACTION-RPG ENGINE
@@ -740,20 +743,22 @@ function buildRealmLandmarks(group, r) {
    HIGH-DETAIL 3D HERO & ENEMY WRAPPERS + 3D HERO TURNTABLE SHOWCASE
    ============================================================================ */
 function buildHeroMesh(raceId, level) {
-  if (customGlbTemplate) {
-    const clone = customGlbTemplate.clone(true);
-    clone.scale.setScalar(0.9 + (level - 1) * 0.12);
-    clone.userData = {
-      isCustomGlb: true,
-      mixer: customGlbTemplate.userData.mixer,
-      shieldDome: clone.children.find((c) => c.geometry && c.geometry.type === 'IcosahedronGeometry'),
-    };
-    return clone;
+  const slotKey = glbStudio.resolveHeroSlot(raceId, level);
+  if (slotKey) {
+    const scaleFactor = 0.92 + (level - 1) * 0.11;
+    const glbMesh = glbStudio.instantiate(slotKey, 2.75, scaleFactor);
+    if (glbMesh) return glbMesh;
   }
   return buildDetailedHeroMesh(raceId, level, RACE_CONFIG);
 }
 
 function buildEnemyMesh(kind, colorHex, scale = 1.0, extraId = '') {
+  const slotKey = glbStudio.resolveEnemySlot(kind, extraId);
+  if (slotKey) {
+    const baseH = kind === 'horseman' ? 3.35 : (kind === 'beme' || kind === 'deus_ex') ? 3.9 : 2.95;
+    const glbMesh = glbStudio.instantiate(slotKey, baseH, scale);
+    if (glbMesh) return glbMesh;
+  }
   return buildDetailedEnemyMesh(kind, colorHex, scale, extraId);
 }
 
@@ -1642,7 +1647,8 @@ function animate() {
         showcaseHero.position.y = hHover;
         const sud = showcaseHero.userData;
         if (sud) {
-          if (sud.mixer) sud.mixer.update(dt);
+          if (sud.updateGlbAnim) sud.updateGlbAnim(dt, elapsed, false, false);
+          else if (sud.mixer) sud.mixer.update(dt);
           if (sud.wings) sud.wings.rotation.y = Math.sin(elapsed * 3.6) * 0.14;
           if (sud.drones) sud.drones.position.y = Math.sin(elapsed * 3.0) * 0.16;
           if (sud.halo) sud.halo.rotation.z = elapsed * 0.85;
@@ -1757,7 +1763,11 @@ function updatePlayer(dt, elapsed) {
 
   const ud = player.mesh.userData;
   if (ud) {
-    if (ud.mixer) ud.mixer.update(dt);
+    if (ud.updateGlbAnim) {
+      ud.updateGlbAnim(dt, elapsed, moving, player.atkCd > 0.12);
+    } else if (ud.mixer) {
+      ud.mixer.update(dt);
+    }
     if (!ud.isCustomGlb && ud.leftLeg && ud.rightLeg && ud.leftArm && ud.rightArm) {
       if (moving && player.level < 6) {
         player.walkPhase += dt * 11;
@@ -1852,6 +1862,11 @@ function updateEnemies(dt, elapsed) {
     // Idle hover / spin for divine bosses & demons
     if (e.kind === 'god_boss' || e.kind === 'demon_true') {
       e.mesh.position.y = e.y + Math.sin(elapsed * 2.4 + e.homeX) * 0.35;
+    }
+    if (e.mesh.userData && e.mesh.userData.updateGlbAnim) {
+      const chasing = e.kind !== 'demon_disguise' && dist < e.aggroRange && dist > e.attackRange * 0.85;
+      const striking = e.cd > 1.1;
+      e.mesh.userData.updateGlbAnim(dt, elapsed, chasing, striking);
     }
 
     // AI chase & combat
@@ -2370,37 +2385,179 @@ function bindEvents() {
     });
   }
 
-  // Custom .GLB / .GLTF High-Poly 3D Character Importer
-  if ($('btn-glb-upload') && $('glb-file-input')) {
-    $('btn-glb-upload').addEventListener('click', () => $('glb-file-input').click());
-    $('glb-file-input').addEventListener('change', async (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      try {
-        customGlbTemplate = await loadCustomGlbHero(file);
-        customGlbName = file.name;
-        if ($('btn-glb-reset')) $('btn-glb-reset').classList.remove('hidden');
-        refreshShowcaseHero();
-        if (player) {
-          const oldY = player.y;
-          scene.remove(player.mesh);
-          player.mesh = buildHeroMesh(player.raceId, player.level);
-          player.mesh.position.set(player.x, oldY, player.z);
-          scene.add(player.mesh);
-        }
-        showToast(lang === 'hun' ? `📦 Saját 3D modell betöltve: ${file.name}` : `📦 Custom 3D model loaded: ${file.name}`, 'cyan', 3600);
-      } catch (err) {
-        showToast(lang === 'hun' ? `Nem sikerült betölteni a .GLB fájlt: ${err.message}` : `Failed to load .GLB: ${err.message}`, 'gold', 4000);
+  // Full Interactive .GLB 3D Character Model Studio (Multi-Slot, Persistent IndexedDB, Drag & Drop)
+  const getActiveHeroSlotKey = () => {
+    const r = (player && player.raceId) || selectedRaceId || 'vektroid';
+    const l = (player && player.level) || previewLevel || 1;
+    return `${r}_lv${l}`;
+  };
+
+  const hotSwapActiveMeshes = () => {
+    refreshShowcaseHero();
+    if (player) {
+      const oldY = player.y;
+      const oldYaw = player.yaw;
+      scene.remove(player.mesh);
+      player.mesh = buildHeroMesh(player.raceId, player.level);
+      player.mesh.position.set(player.x, oldY, player.z);
+      player.mesh.rotation.y = oldYaw;
+      scene.add(player.mesh);
+    }
+    enemies.forEach((e) => {
+      if (!e || e.dead) return;
+      const extraId = e.kind === 'horseman'
+        ? (e.id || '').replace(/^horseman_/, '')
+        : e.kind === 'god_boss'
+          ? e.id
+          : (e.demonId || '');
+      const slot = glbStudio.resolveEnemySlot(e.kind, extraId);
+      if (slot || (e.mesh && e.mesh.userData && e.mesh.userData.isCustomGlb)) {
+        const pos = e.mesh.position.clone();
+        const rotY = e.mesh.rotation.y;
+        scene.remove(e.mesh);
+        const sc = e.kind === 'horseman' ? 1.18 : e.kind === 'god_boss' ? 1.3 : 1.32;
+        e.mesh = buildEnemyMesh(e.kind, e.color, sc, extraId);
+        e.mesh.position.copy(pos);
+        e.mesh.rotation.y = rotY;
+        scene.add(e.mesh);
       }
+    });
+  };
+
+  const renderGlbStudioModal = () => {
+    const heroKey = getActiveHeroSlotKey();
+    if ($('glb-source-preview')) $('glb-source-preview').src = `/assets/source3d/${heroKey}.jpg`;
+    if ($('glb-source-label')) {
+      $('glb-source-label').textContent = lang === 'hun'
+        ? `Aktuális hős: ${heroKey}`
+        : `Active Hero: ${heroKey}`;
+    }
+    if ($('btn-dl-hero-source')) {
+      $('btn-dl-hero-source').href = `/api/3d/source-image/${heroKey}`;
+      $('btn-dl-hero-source').setAttribute('download', `${heroKey}.jpg`);
+    }
+
+    const loaded = glbStudio.listLoaded();
+    if ($('glb-count-pill')) {
+      if (loaded.length > 0) {
+        $('glb-count-pill').textContent = `${loaded.length} .GLB`;
+        $('glb-count-pill').classList.remove('hidden');
+      } else {
+        $('glb-count-pill').classList.add('hidden');
+      }
+    }
+    if ($('btn-glb-clear-all')) {
+      $('btn-glb-clear-all').classList.toggle('hidden', loaded.length === 0);
+    }
+    const listEl = $('glb-loaded-list');
+    if (!listEl) return;
+    if (loaded.length === 0) {
+      listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-2 text-center bg-white/5 rounded-lg">${
+        lang === 'hun'
+          ? 'Még nincs betöltött .GLB modell. Töltsd le balra az első karakterképet és próbáld ki Tripo3D-ben!'
+          : 'No .GLB models loaded yet. Download your hero image on the left and try Tripo3D!'
+      }</div>`;
+      return;
+    }
+    listEl.innerHTML = loaded.map((item) => `
+      <div class="flex items-center justify-between gap-2 bg-white/5 border border-cyan-400/25 rounded-lg px-2.5 py-1.5">
+        <div class="min-w-0 flex-1">
+          <div class="font-bold text-cyan-200 truncate text-[11px]">${item.slotKey} <span class="text-slate-400 font-normal">(${item.fileName})</span></div>
+          <div class="text-[10px] text-slate-400">${item.clipCount > 0 ? `🎬 ${item.clipCount} animáció` : '🗿 Statikus + élő mozgás'} · ${item.source === 'server' ? 'Szerver' : 'Helyi'}</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-glb-flip="${item.slotKey}" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-200" title="180° forgatás">🔄 180°</button>
+          <button type="button" data-glb-del="${item.slotKey}" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-[10px] font-bold text-rose-200" title="Törlés">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  const openGlbStudio = () => {
+    renderGlbStudioModal();
+    if ($('glb-studio-modal')) $('glb-studio-modal').classList.remove('hidden');
+  };
+
+  const handleGlbFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter((f) => /\.(glb|gltf)$/i.test(f.name));
+    if (!files.length) {
+      showToast(lang === 'hun' ? 'Kérlek .GLB vagy .GLTF fájlt válassz!' : 'Please drop a .GLB or .GLTF file!', 'gold', 3200);
+      return;
+    }
+    const selVal = ($('glb-slot-select') && $('glb-slot-select').value) || 'active_hero';
+    const fallbackSlot = selVal === 'active_hero' ? getActiveHeroSlotKey() : selVal;
+    let okCount = 0;
+    let lastInfo = null;
+    for (const file of files) {
+      try {
+        const targetSlot = selVal === 'active_hero'
+          ? inferSlotFromFilename(file.name, fallbackSlot)
+          : (files.length > 1 ? inferSlotFromFilename(file.name, fallbackSlot) : fallbackSlot);
+        lastInfo = await glbStudio.importFile(file, targetSlot);
+        okCount++;
+      } catch (err) {
+        showToast(lang === 'hun' ? `Hiba (${file.name}): ${err.message}` : `Error (${file.name}): ${err.message}`, 'gold', 4200);
+      }
+    }
+    if (okCount > 0) {
+      hotSwapActiveMeshes();
+      renderGlbStudioModal();
+      const msg = okCount === 1 && lastInfo
+        ? (lang === 'hun'
+            ? `📦 3D .GLB betöltve → ${lastInfo.slotKey} (${lastInfo.clipCount} animáció)`
+            : `📦 3D .GLB loaded → ${lastInfo.slotKey} (${lastInfo.clipCount} clips)`)
+        : (lang === 'hun' ? `📦 ${okCount} db 3D .GLB modell betöltve és elmentve!` : `📦 Loaded & saved ${okCount} .GLB models!`);
+      showToast(msg, 'cyan', 3800);
+    }
+  };
+
+  if ($('btn-glb-upload')) $('btn-glb-upload').addEventListener('click', openGlbStudio);
+  if ($('btn-glb-studio-hud')) $('btn-glb-studio-hud').addEventListener('click', openGlbStudio);
+  if ($('btn-close-glb')) {
+    $('btn-close-glb').addEventListener('click', () => $('glb-studio-modal').classList.add('hidden'));
+  }
+  if ($('glb-dropzone') && $('glb-file-input')) {
+    $('glb-dropzone').addEventListener('click', () => $('glb-file-input').click());
+    $('glb-dropzone').addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      $('glb-dropzone').classList.add('border-amber-400', 'bg-cyan-900/40');
+    });
+    $('glb-dropzone').addEventListener('dragleave', () => {
+      $('glb-dropzone').classList.remove('border-amber-400', 'bg-cyan-900/40');
+    });
+    $('glb-dropzone').addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      $('glb-dropzone').classList.remove('border-amber-400', 'bg-cyan-900/40');
+      handleGlbFiles(ev.dataTransfer && ev.dataTransfer.files);
+    });
+    $('glb-file-input').addEventListener('change', (ev) => {
+      handleGlbFiles(ev.target.files);
       ev.target.value = '';
     });
   }
-  if ($('btn-glb-reset')) {
-    $('btn-glb-reset').addEventListener('click', () => {
-      customGlbTemplate = null;
-      customGlbName = '';
-      $('btn-glb-reset').classList.add('hidden');
-      refreshShowcaseHero();
+  if ($('glb-loaded-list')) {
+    $('glb-loaded-list').addEventListener('click', async (ev) => {
+      const flipBtn = ev.target.closest('[data-glb-flip]');
+      if (flipBtn) {
+        await glbStudio.toggleFlip180(flipBtn.dataset.glbFlip);
+        hotSwapActiveMeshes();
+        renderGlbStudioModal();
+        return;
+      }
+      const delBtn = ev.target.closest('[data-glb-del]');
+      if (delBtn) {
+        await glbStudio.removeSlot(delBtn.dataset.glbDel);
+        hotSwapActiveMeshes();
+        renderGlbStudioModal();
+      }
+    });
+  }
+  if ($('btn-glb-clear-all')) {
+    $('btn-glb-clear-all').addEventListener('click', async () => {
+      await glbStudio.clearAllLocal();
+      hotSwapActiveMeshes();
+      renderGlbStudioModal();
+      showToast(lang === 'hun' ? 'Helyi .GLB modellek törölve.' : 'Local .GLB models cleared.', 'gold', 2600);
     });
   }
 
@@ -2524,7 +2681,7 @@ function bindEvents() {
   joyBase.addEventListener('pointerup', resetJoy);
   joyBase.addEventListener('pointercancel', resetJoy);
 
-  return { syncSkyButtons };
+  return { syncSkyButtons, openGlbStudio, renderGlbStudioModal };
 }
 
 /* ============================================================================
@@ -2539,6 +2696,11 @@ async function boot() {
   }
   initThree();
   buildShowcaseStage();
+  try {
+    await glbStudio.init();
+  } catch (_e) {
+    // Non-fatal
+  }
   const params = new URLSearchParams(window.location.search);
   const pRace = (params.get('preview') || '').toLowerCase();
   const pLvl = Number(params.get('lvl') || 0);
@@ -2547,12 +2709,16 @@ async function boot() {
   if (pLvl >= 1 && pLvl <= 6) previewLevel = pLvl;
   renderStartScreen();
   const ui = bindEvents();
+  ui.renderGlbStudioModal();
   if (pSky && ultraGfx) {
     ui.syncSkyButtons(ultraGfx.setPreset(pSky));
   }
   const autoRace = (params.get('race') || '').toLowerCase();
   if (autoRace && RACE_CONFIG[autoRace]) {
     startGameNow(autoRace, pLvl >= 1 && pLvl <= 6 ? pLvl : 1);
+  }
+  if (params.get('studio') === '1') {
+    ui.openGlbStudio();
   }
   animate();
 }

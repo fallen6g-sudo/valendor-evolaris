@@ -57,6 +57,19 @@ app.get('/api/story/md', (_req, res) => {
   return res.sendFile(mdPath);
 });
 
+app.get('/api/3d/source-pack', (_req, res) => {
+  const zipPath = path.join(PUBLIC_DIR, 'downloads', 'Valendor_3D_ImageTo3D_Pack.zip');
+  if (!fs.existsSync(zipPath)) return res.status(404).send('3D source pack not found');
+  return res.download(zipPath, 'Valendor_3D_ImageTo3D_Pack.zip');
+});
+
+app.get('/api/3d/source-image/:id', (req, res) => {
+  const safeId = String(req.params.id || '').replace(/[^a-z0-9_]/gi, '');
+  const imgPath = path.join(PUBLIC_DIR, 'assets', 'source3d', `${safeId}.jpg`);
+  if (!safeId || !fs.existsSync(imgPath)) return res.status(404).send('Source image not found');
+  return res.download(imgPath, `${safeId}.jpg`);
+});
+
 app.get('/api/encyclopedia/download', (_req, res) => {
   res.download(path.join(PUBLIC_DIR, 'encyclopedia.html'), 'Valendor_Evolaris_Encyclopedia_Offline.html');
 });
