@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildDetailedHeroMesh, buildDetailedEnemyMesh } from '/characters3d.js';
+import { buildHd2dHeroMesh, buildHd2dEnemyMesh } from '/hd2d-characters.js';
 import { createUltraGraphics, createRealmSurfaceMaterial, createSkyscraperWindowMaterial } from '/graphics3d.js';
 import { createGlbStudio, inferSlotFromFilename } from '/glb-studio.js';
 
@@ -749,17 +749,17 @@ function buildHeroMesh(raceId, level) {
     const glbMesh = glbStudio.instantiate(slotKey, 2.75, scaleFactor);
     if (glbMesh) return glbMesh;
   }
-  return buildDetailedHeroMesh(raceId, level, RACE_CONFIG);
+  return buildHd2dHeroMesh(raceId, level, RACE_CONFIG);
 }
 
 function buildEnemyMesh(kind, colorHex, scale = 1.0, extraId = '') {
   const slotKey = glbStudio.resolveEnemySlot(kind, extraId);
   if (slotKey) {
-    const baseH = kind === 'horseman' ? 3.35 : (kind === 'beme' || kind === 'deus_ex') ? 3.9 : 2.95;
+    const baseH = kind === 'horseman' ? 3.35 : (kind === 'god_boss' || kind === 'beme' || kind === 'deus_ex') ? 3.9 : 2.95;
     const glbMesh = glbStudio.instantiate(slotKey, baseH, scale);
     if (glbMesh) return glbMesh;
   }
-  return buildDetailedEnemyMesh(kind, colorHex, scale, extraId);
+  return buildHd2dEnemyMesh(kind, colorHex, scale, extraId);
 }
 
 function buildShowcaseStage() {
@@ -820,7 +820,10 @@ function refreshShowcaseHero() {
       : previewLevel === 6
       ? (lang === 'hun' ? ' · 6. Szintű Isteni Alak' : ' · Level 6 God Form')
       : '';
-    cap.textContent = `Lv ${previewLevel} · ${evoName}${special} — ${lang === 'hun' ? 'Húzd az egeret a 3D forgatáshoz!' : 'Drag mouse to spin in 3D!'}`;
+    const modeTag = (showcaseHero && showcaseHero.userData && showcaseHero.userData.isCustomGlb)
+      ? (lang === 'hun' ? '💎 Valódi 3D .GLB — Húzd az egeret a 360° forgatáshoz!' : '💎 True 3D .GLB — Drag to rotate 360°!')
+      : (lang === 'hun' ? '🎨 HD-2D Realisztikus karakter (kész a .GLB-re)' : '🎨 HD-2D Realistic Character (ready for .GLB)');
+    cap.textContent = `Lv ${previewLevel} · ${evoName}${special} — ${modeTag}`;
   }
 }
 
@@ -870,7 +873,7 @@ function populateWorld() {
       const fx = r.x + Math.cos(a) * 11;
       const fz = r.z + Math.sin(a) * 11;
       const gy = getGroundInfo(fx, fz).y;
-      const mesh = buildEnemyMesh('fauna', r.accentColor, 1.0);
+      const mesh = buildEnemyMesh('fauna', r.accentColor, 1.0, r.id);
       mesh.position.set(fx, gy, fz);
       scene.add(mesh);
       enemies.push({
@@ -896,7 +899,7 @@ function populateWorld() {
     const dx = r.x + Math.cos(2.2) * 13;
     const dz = r.z + Math.sin(2.2) * 13;
     const dgy = getGroundInfo(dx, dz).y;
-    const dMesh = buildEnemyMesh('demon_disguise', dMeta.color, 1.05);
+    const dMesh = buildEnemyMesh('demon_disguise', dMeta.color, 1.05, r.demonId);
     dMesh.position.set(dx, dgy, dz);
     scene.add(dMesh);
     enemies.push({
@@ -1322,7 +1325,7 @@ function unmaskDemon(e) {
 
   // Replace mesh with towering True Sense-Demon!
   scene.remove(e.mesh);
-  e.mesh = buildEnemyMesh('demon_true', e.color, 1.32);
+  e.mesh = buildEnemyMesh('demon_true', e.color, 1.32, e.demonId);
   e.mesh.position.set(e.x, e.y, e.z);
   scene.add(e.mesh);
 
@@ -1641,12 +1644,17 @@ function animate() {
     if (showcaseGroup) {
       showcaseGroup.visible = true;
       if (showcaseHero) {
-        if (!isDragging) showcaseYaw += dt * 0.55;
-        showcaseHero.rotation.y = showcaseYaw;
-        const hHover = previewLevel >= 6 ? 0.45 + Math.sin(elapsed * 2.8) * 0.16 : 0.04;
-        showcaseHero.position.y = hHover;
-        const sud = showcaseHero.userData;
-        if (sud) {
+        const sud = showcaseHero.userData || {};
+        if (sud.isHd2d) {
+          showcaseHero.rotation.y = 0;
+          const hHover = previewLevel >= 6 ? 0.35 + Math.sin(elapsed * 2.8) * 0.14 : 0.04;
+          showcaseHero.position.y = hHover;
+          if (sud.updateHd2dAnim) sud.updateHd2dAnim(dt, elapsed, false, false, camera);
+        } else {
+          if (!isDragging) showcaseYaw += dt * 0.55;
+          showcaseHero.rotation.y = showcaseYaw;
+          const hHover = previewLevel >= 6 ? 0.45 + Math.sin(elapsed * 2.8) * 0.16 : 0.04;
+          showcaseHero.position.y = hHover;
           if (sud.updateGlbAnim) sud.updateGlbAnim(dt, elapsed, false, false);
           else if (sud.mixer) sud.mixer.update(dt);
           if (sud.wings) sud.wings.rotation.y = Math.sin(elapsed * 3.6) * 0.14;
@@ -1763,7 +1771,9 @@ function updatePlayer(dt, elapsed) {
 
   const ud = player.mesh.userData;
   if (ud) {
-    if (ud.updateGlbAnim) {
+    if (ud.updateHd2dAnim) {
+      ud.updateHd2dAnim(dt, elapsed, moving, player.atkCd > 0.12, camera);
+    } else if (ud.updateGlbAnim) {
       ud.updateGlbAnim(dt, elapsed, moving, player.atkCd > 0.12);
     } else if (ud.mixer) {
       ud.mixer.update(dt);
@@ -1863,10 +1873,14 @@ function updateEnemies(dt, elapsed) {
     if (e.kind === 'god_boss' || e.kind === 'demon_true') {
       e.mesh.position.y = e.y + Math.sin(elapsed * 2.4 + e.homeX) * 0.35;
     }
-    if (e.mesh.userData && e.mesh.userData.updateGlbAnim) {
-      const chasing = e.kind !== 'demon_disguise' && dist < e.aggroRange && dist > e.attackRange * 0.85;
+    if (e.mesh.userData && (e.mesh.userData.updateHd2dAnim || e.mesh.userData.updateGlbAnim)) {
+      const chasing = (e.kind !== 'demon_disguise' && dist < e.aggroRange && dist > e.attackRange * 0.85) || e.kind === 'fauna';
       const striking = e.cd > 1.1;
-      e.mesh.userData.updateGlbAnim(dt, elapsed, chasing, striking);
+      if (e.mesh.userData.updateHd2dAnim) {
+        e.mesh.userData.updateHd2dAnim(dt, elapsed, chasing, striking, camera);
+      } else {
+        e.mesh.userData.updateGlbAnim(dt, elapsed, chasing, striking);
+      }
     }
 
     // AI chase & combat
@@ -2681,7 +2695,7 @@ function bindEvents() {
   joyBase.addEventListener('pointerup', resetJoy);
   joyBase.addEventListener('pointercancel', resetJoy);
 
-  return { syncSkyButtons, openGlbStudio, renderGlbStudioModal };
+  return { syncSkyButtons, openGlbStudio, renderGlbStudioModal, hotSwapActiveMeshes };
 }
 
 /* ============================================================================
@@ -2696,11 +2710,6 @@ async function boot() {
   }
   initThree();
   buildShowcaseStage();
-  try {
-    await glbStudio.init();
-  } catch (_e) {
-    // Non-fatal
-  }
   const params = new URLSearchParams(window.location.search);
   const pRace = (params.get('preview') || '').toLowerCase();
   const pLvl = Number(params.get('lvl') || 0);
@@ -2721,6 +2730,14 @@ async function boot() {
     ui.openGlbStudio();
   }
   animate();
+
+  // Hydrate persistent IndexedDB + server-hosted .GLB models without blocking initial frame
+  glbStudio.init().then((info) => {
+    if (info && info.total > 0) {
+      ui.hotSwapActiveMeshes();
+      ui.renderGlbStudioModal();
+    }
+  }).catch(() => {});
 }
 
 boot();

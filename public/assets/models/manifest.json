@@ -1,5 +1,12 @@
 {
   "version": 1,
   "description": "Server-hosted permanent .GLB character models for Valendor Evolaris /3d",
-  "slots": {}
+  "slots": {
+    "aerithar_lv6": {
+      "url": "/assets/models/aerithar_lv6.glb",
+      "name": "aerithar_lv6.glb",
+      "flipY180": false,
+      "scaleMult": 1.05
+    }
+  }
 }
